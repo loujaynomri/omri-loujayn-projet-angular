@@ -1,0 +1,17 @@
+# secrets
+.env
+
+# dependencies and builds
+node_modules/
+dist/
+.angular/
+coverage/
+
+# uploaded files (live in a Docker volume)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# misc
+*.log
+.DS_Store
+Thumbs.db
