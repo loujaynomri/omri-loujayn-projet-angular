@@ -7,7 +7,8 @@
     "start": "node server.js",
     "dev": "nodemon server.js",
     "seed:generate": "node scripts/generate-seed.js",
-    "check-covers": "node scripts/check-covers.js"
+    "check-covers": "node scripts/check-covers.js",
+    "fetch-covers": "node scripts/fetch-covers.js"
   },
   "license": "ISC",
   "dependencies": {
