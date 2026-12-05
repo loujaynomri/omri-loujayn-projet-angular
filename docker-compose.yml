@@ -1,5 +1,5 @@
 # Curio de Literatura - Docker Compose
-# For now only the database. The backend and frontend get added on Day 1 / Day 3.
+# Services: db (MySQL) + backend (Express API). The frontend gets added on Day 3.
 services:
   db:
     image: mysql:8.0
@@ -23,5 +23,26 @@ services:
       timeout: 5s
       retries: 20
 
+  backend:
+    build: ./backend
+    container_name: curio-backend
+    restart: unless-stopped
+    environment:
+      PORT: 5000
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+    ports:
+      - "${BACKEND_PORT:-5000}:5000"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - uploads_data:/app/uploads
+
 volumes:
   db_data:
+  uploads_data:
