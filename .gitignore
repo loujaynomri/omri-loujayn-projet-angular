@@ -11,6 +11,9 @@ coverage/
 backend/uploads/*
 !backend/uploads/.gitkeep
 
+# raw dataset (13 MB). The generated database/init/02-seed.sql is what gets committed.
+backend/data/books_enriched.csv
+
 # misc
 *.log
 .DS_Store
