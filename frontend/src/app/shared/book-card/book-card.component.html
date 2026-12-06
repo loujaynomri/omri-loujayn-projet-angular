@@ -1,0 +1,33 @@
+<article class="book-card">
+  <a class="cover-link" [routerLink]="['/books', book.id]" (click)="bookOpen.emit(book)"
+     [attr.aria-label]="book.title + ' by ' + book.author.name">
+    <app-cover [url]="book.coverUrl" [title]="book.title" />
+    @if (book.isTrending) { <span class="badge">Trending</span> }
+  </a>
+
+  <div class="info">
+    <h3 class="title"><a [routerLink]="['/books', book.id]" (click)="bookOpen.emit(book)">{{ book.title }}</a></h3>
+    <p class="author">{{ book.author.name }}</p>
+
+    <p class="rating">
+      @if (book.rating !== null) {
+        <span class="star" aria-hidden="true">★</span>
+        <span>{{ book.rating | number: '1.1-1' }}</span>
+        <span class="count">({{ book.ratingsCount | compactNumber }})</span>
+      } @else {
+        <span class="count">New in the catalogue</span>
+      }
+    </p>
+
+    @if (showGenres && book.genres.length) {
+      <p class="genres">{{ book.genres.slice(0, 2).join(' · ') }}</p>
+    }
+
+    @if (showActions) {
+      <div class="actions">
+        <button type="button" class="btn btn-primary btn-small" (click)="bookAdd.emit(book)">+ Add</button>
+        <button type="button" class="btn btn-ghost btn-small" (click)="bookRate.emit(book)">Rate</button>
+      </div>
+    }
+  </div>
+</article>

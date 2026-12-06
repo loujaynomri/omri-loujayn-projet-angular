@@ -1,0 +1,34 @@
+.page { padding-top: 28px; }
+.crumbs { font-size: 0.88rem; color: var(--muted); margin-bottom: 26px; display: flex; gap: 8px; flex-wrap: wrap; }
+.layout { display: grid; grid-template-columns: 300px 1fr; gap: 48px; align-items: start; }
+.cover-col { position: sticky; top: 90px; }
+.info { display: grid; gap: 16px; }
+h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); }
+.by { font-size: 1.15rem; }
+.rating { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.genres { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.meta { display: flex; gap: 32px; flex-wrap: wrap; margin: 4px 0; padding: 14px 0; border-top: 1px solid var(--sand); border-bottom: 1px solid var(--sand); }
+.meta div { display: grid; gap: 2px; }
+.meta dt { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.meta dd { margin: 0; font-weight: 600; }
+.about h2 { font-size: 1.35rem; margin-bottom: 8px; }
+.desc { white-space: pre-line; max-width: 46em; }
+.desc.clamped { display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+.more { background: none; border: 0; color: var(--wine); font-weight: 600; padding: 6px 0; }
+.join { padding: 22px; display: grid; gap: 10px; max-width: 46em; border-left: 5px solid var(--olive); }
+.join h2 { font-size: 1.25rem; }
+.join-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+.state { padding: 50px 24px; text-align: center; display: grid; gap: 14px; justify-items: center; }
+
+.sk, .sk-cover { background: linear-gradient(90deg, var(--sand) 25%, #f1e8d3 50%, var(--sand) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 10px; }
+.sk-cover { aspect-ratio: 2 / 3; }
+.sk-col { display: grid; gap: 14px; align-content: start; }
+.sk-title { height: 44px; width: 70%; }
+.sk-line { height: 14px; }
+.sk-line.short { width: 45%; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; gap: 28px; }
+  .cover-col { position: static; max-width: 230px; margin: 0 auto; }
+}

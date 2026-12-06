@@ -1,0 +1,83 @@
+<section class="hero">
+  <div class="container hero-inner">
+    <div class="hero-text">
+      <p class="eyebrow">A cabinet of stories &amp; curiosities</p>
+      <h1>Read. Remember.<br><em>Collect. Connect.</em></h1>
+      <p class="lead">Find your next book, then keep everything it made you feel: favourite quotes, images, songs.
+        Share your shelves with other readers.</p>
+
+      <app-search-bar [value]="filters().q ?? ''" (searched)="onSearch($event)" />
+
+      <div class="chips" role="group" aria-label="Popular genres">
+        @for (g of topGenres(); track g.id) {
+          <button type="button" class="chip" [class.active]="filters().genre === g.name" (click)="toggleGenre(g.name)">{{ g.name }}</button>
+        }
+      </div>
+    </div>
+
+    @if (heroBooks().length) {
+      <div class="hero-stack" aria-hidden="true">
+        @for (b of heroBooks(); track b.id; let i = $index) {
+          <div class="stack-item" [class]="'stack-' + i"><app-cover [url]="b.coverUrl" [title]="b.title" /></div>
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<div class="container">
+  @if (!hasFilters()) {
+    <app-book-strip heading="Trending now" subtitle="What readers are talking about" [books]="trending()" />
+    <app-book-strip heading="Highest rated" subtitle="Loved by thousands of readers" [books]="topRated()" />
+    <app-book-strip heading="New releases" subtitle="The most recent books in the catalogue" [books]="newReleases()" />
+  }
+
+  <section id="browse" class="browse" aria-labelledby="browse-title">
+    <header class="browse-head">
+      <h2 id="browse-title" class="section-title">{{ hasFilters() ? 'Search results' : 'Browse the catalogue' }}</h2>
+      @if (results().page; as p) {
+        <p class="muted" aria-live="polite">{{ p.total }} {{ p.total === 1 ? 'book' : 'books' }}</p>
+      }
+    </header>
+
+    <div class="browse-layout">
+      <aside>
+        <app-filter-panel [genres]="genres()" [filters]="filters()" (filtersChange)="applyFilters($event)" />
+      </aside>
+
+      <div class="results">
+        @if (results().loading) {
+          <div class="book-grid" aria-busy="true">
+            @for (s of skeletons; track s) { <div class="skeleton"><div class="sk-cover"></div><div class="sk-line"></div><div class="sk-line short"></div></div> }
+          </div>
+        } @else if (results().error) {
+          <div class="state card">
+            <h3>We could not load the books</h3>
+            <p class="muted">Check that the API is running, then try again.</p>
+            <button type="button" class="btn btn-primary" (click)="reload()">Try again</button>
+          </div>
+        } @else if (results().page; as page) {
+          @if (page.data.length === 0) {
+            <div class="state card">
+              <h3>No books match your search</h3>
+              <p class="muted">Try fewer filters or a different spelling.</p>
+              <button type="button" class="btn btn-ghost" (click)="clearAll()">Clear everything</button>
+            </div>
+          } @else {
+            <div class="book-grid">
+              @for (b of page.data; track b.id) { <app-book-card [book]="b" /> }
+            </div>
+
+            @if (page.totalPages > 1) {
+              <nav class="pager" aria-label="Pagination">
+                <button type="button" class="btn btn-ghost btn-small" [disabled]="page.page <= 1" (click)="changePage(page.page - 1)">‹ Previous</button>
+                <span>Page {{ page.page }} of {{ page.totalPages }}</span>
+                <button type="button" class="btn btn-ghost btn-small" [disabled]="page.page >= page.totalPages" (click)="changePage(page.page + 1)">Next ›</button>
+              </nav>
+            }
+          }
+        }
+      </div>
+    </div>
+  </section>
+</div>
