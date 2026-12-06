@@ -1,0 +1,44 @@
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { BookDetail, BookFilters, BookPage, BookSummary, Genre } from './models';
+
+// All the HTTP calls about books. Components never call HttpClient directly: they ask this service.
+@Injectable({ providedIn: 'root' })
+export class BookService {
+  private readonly http = inject(HttpClient);
+  private readonly url = '/api/books';
+
+  list(filters: BookFilters = {}): Observable<BookPage> {
+    let params = new HttpParams();
+    const add = (key: string, value: string | number | undefined) => {
+      if (value !== undefined && value !== '') params = params.set(key, String(value));
+    };
+    add('q', filters.q);
+    add('genre', filters.genre);
+    add('author', filters.author);
+    add('yearFrom', filters.yearFrom);
+    add('yearTo', filters.yearTo);
+    add('minRating', filters.minRating);
+    add('sort', filters.sort);
+    add('page', filters.page);
+    add('limit', filters.limit);
+    return this.http.get<BookPage>(this.url, { params });
+  }
+
+  trending(limit = 12): Observable<BookSummary[]> {
+    return this.http.get<BookSummary[]>(`${this.url}/trending`, { params: { limit } });
+  }
+
+  get(id: number): Observable<BookDetail> {
+    return this.http.get<BookDetail>(`${this.url}/${id}`);
+  }
+
+  related(id: number, limit = 8): Observable<BookSummary[]> {
+    return this.http.get<BookSummary[]>(`${this.url}/${id}/related`, { params: { limit } });
+  }
+
+  genres(): Observable<Genre[]> {
+    return this.http.get<Genre[]>('/api/genres');
+  }
+}

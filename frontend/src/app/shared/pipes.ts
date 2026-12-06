@@ -1,0 +1,22 @@
+import { Pipe, PipeTransform } from '@angular/core';
+
+// 4.34 -> "Loved it". Used next to the star rating.
+@Pipe({ name: 'ratingLabel' })
+export class RatingLabelPipe implements PipeTransform {
+  transform(rating: number | null | undefined): string {
+    if (rating === null || rating === undefined) return 'Not rated yet';
+    if (rating >= 4.5) return 'Outstanding';
+    if (rating >= 4) return 'Loved it';
+    if (rating >= 3.5) return 'Liked it';
+    return 'Mixed feelings';
+  }
+}
+
+// 4942365 -> "4.9M"
+@Pipe({ name: 'compactNumber' })
+export class CompactNumberPipe implements PipeTransform {
+  private readonly format = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+  transform(value: number | null | undefined): string {
+    return value === null || value === undefined ? '' : this.format.format(value);
+  }
+}

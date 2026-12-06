@@ -1,0 +1,5 @@
+.filters { padding: 20px; position: sticky; top: 84px; }
+h3 { font-size: 1.15rem; margin-bottom: 14px; }
+.lbl { font-weight: 600; font-size: 0.9rem; }
+.years { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+@media (max-width: 860px) { .filters { position: static; } }

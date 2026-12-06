@@ -1,0 +1,37 @@
+<form class="filters card" [formGroup]="form" aria-label="Filter books">
+  <h3>Refine</h3>
+
+  <div class="field">
+    <label for="f-genre">Genre</label>
+    <select id="f-genre" class="input" formControlName="genre">
+      <option value="">All genres</option>
+      @for (g of genres; track g.id) { <option [value]="g.name">{{ g.name }} ({{ g.bookCount }})</option> }
+    </select>
+  </div>
+
+  <div class="field">
+    <span class="lbl" id="year-label">Published</span>
+    <div class="years" role="group" aria-labelledby="year-label">
+      <input class="input" type="number" formControlName="yearFrom" placeholder="From" aria-label="Published from year" />
+      <input class="input" type="number" formControlName="yearTo" placeholder="To" aria-label="Published until year"
+             [class.invalid]="form.hasError('rangeOrder')" />
+    </div>
+    @if (form.hasError('rangeOrder')) { <span class="error-text">"From" must not be after "To".</span> }
+  </div>
+
+  <div class="field">
+    <label for="f-rating">Minimum rating</label>
+    <select id="f-rating" class="input" formControlName="minRating">
+      @for (r of ratings; track r) { <option [ngValue]="r">{{ r === 0 ? 'Any rating' : r + ' stars & up' }}</option> }
+    </select>
+  </div>
+
+  <div class="field">
+    <label for="f-sort">Sort by</label>
+    <select id="f-sort" class="input" formControlName="sort">
+      @for (s of sorts; track s.value) { <option [value]="s.value">{{ s.label }}</option> }
+    </select>
+  </div>
+
+  <button type="button" class="btn btn-ghost btn-small" (click)="reset()">Clear filters</button>
+</form>

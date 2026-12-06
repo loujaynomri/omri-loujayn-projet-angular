@@ -1,0 +1,84 @@
+<div class="container page">
+  @switch (state().status) {
+    @case ('loading') {
+      <div class="layout" aria-busy="true">
+        <div class="sk sk-cover"></div>
+        <div class="sk-col"><div class="sk sk-title"></div><div class="sk sk-line"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
+      </div>
+    }
+    @case ('notfound') {
+      <div class="state card">
+        <h1>We could not find this book</h1>
+        <p class="muted">It may have been removed from the catalogue.</p>
+        <a routerLink="/" class="btn btn-primary">Back to Discover</a>
+      </div>
+    }
+    @case ('error') {
+      <div class="state card">
+        <h1>Something went wrong</h1>
+        <p class="muted">We could not load this book. Check that the API is running and try again.</p>
+        <a routerLink="/" class="btn btn-ghost">Back to Discover</a>
+      </div>
+    }
+    @case ('ok') {
+      @if (state(); as s) {
+        @if (s.status === 'ok') {
+          <nav class="crumbs" aria-label="Breadcrumb"><a routerLink="/">Discover</a> <span aria-hidden="true">/</span> <span>{{ s.book.title }}</span></nav>
+
+          <article class="layout">
+            <div class="cover-col"><app-cover [url]="s.book.coverUrl" [title]="s.book.title" /></div>
+
+            <div class="info">
+              @if (s.book.isTrending) { <p class="eyebrow">Trending now</p> }
+              <h1>{{ s.book.title }}</h1>
+              <p class="by">by <a routerLink="/" [queryParams]="{ q: s.book.author.name }">{{ s.book.author.name }}</a></p>
+
+              <div class="rating">
+                <app-star-rating [rating]="s.book.rating" />
+                @if (s.book.rating !== null) {
+                  <strong>{{ s.book.rating | number: '1.1-1' }}</strong>
+                  <span class="muted">{{ s.book.rating | ratingLabel }} · {{ s.book.ratingsCount | compactNumber }} ratings</span>
+                } @else {
+                  <span class="muted">{{ s.book.rating | ratingLabel }}</span>
+                }
+              </div>
+
+              <ul class="genres" aria-label="Genres">
+                @for (g of s.book.genres; track g) { <li><a class="chip" routerLink="/" [queryParams]="{ genre: g }">{{ g }}</a></li> }
+              </ul>
+
+              <dl class="meta">
+                @if (s.book.publicationYear !== null) { <div><dt>First published</dt><dd>{{ s.book.publicationYear }}</dd></div> }
+                <div><dt>Language</dt><dd>{{ s.book.language }}</dd></div>
+                @if (s.book.isbn) { <div><dt>ISBN</dt><dd>{{ s.book.isbn }}</dd></div> }
+              </dl>
+
+              @if (s.book.description) {
+                <div class="about">
+                  <h2>About this book</h2>
+                  <p class="desc" [class.clamped]="!expanded() && s.book.description.length > 420">{{ s.book.description }}</p>
+                  @if (s.book.description.length > 420) {
+                    <button type="button" class="more" (click)="toggle()" [attr.aria-expanded]="expanded()">{{ expanded() ? 'Show less' : 'Read more' }}</button>
+                  }
+                </div>
+              }
+
+              @if (!auth.isLoggedIn()) {
+                <aside class="join card">
+                  <h2>Keep this book in your own library</h2>
+                  <p class="muted">Create a free account to build your shelves, rate books and collect quotes, images and songs.</p>
+                  <div class="join-actions">
+                    <a routerLink="/register" class="btn btn-primary">Join Curio</a>
+                    <a routerLink="/login" [queryParams]="{ returnUrl: '/books/' + s.book.id }" class="btn btn-ghost">Log in</a>
+                  </div>
+                </aside>
+              }
+            </div>
+          </article>
+
+          <app-book-strip heading="More like this" subtitle="Books that share its genres" [books]="related()" />
+        }
+      }
+    }
+  }
+</div>

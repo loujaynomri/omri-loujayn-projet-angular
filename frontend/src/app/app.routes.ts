@@ -1,0 +1,35 @@
+import { Routes } from '@angular/router';
+import { guestGuard } from './core/guards';
+
+// Every page is loaded on demand (lazy loading), so the first download stays small.
+export const routes: Routes = [
+  {
+    path: '',
+    pathMatch: 'full',
+    title: 'Curio · Discover',
+    loadComponent: () => import('./pages/discover/discover.page').then((m) => m.DiscoverPage),
+  },
+  { path: 'discover', redirectTo: '', pathMatch: 'full' },
+  {
+    path: 'books/:id',
+    title: 'Book · Curio',
+    loadComponent: () => import('./pages/book-detail/book-detail.page').then((m) => m.BookDetailPage),
+  },
+  {
+    path: 'login',
+    title: 'Log in · Curio',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage),
+  },
+  {
+    path: 'register',
+    title: 'Join Curio',
+    canActivate: [guestGuard],
+    loadComponent: () => import('./pages/register/register.page').then((m) => m.RegisterPage),
+  },
+  {
+    path: '**',
+    title: 'Page not found · Curio',
+    loadComponent: () => import('./pages/not-found/not-found.page').then((m) => m.NotFoundPage),
+  },
+];
