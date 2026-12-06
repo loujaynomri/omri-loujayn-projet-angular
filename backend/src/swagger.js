@@ -13,6 +13,7 @@ module.exports = swaggerJsdoc({
     servers: [{ url: 'http://localhost:5000', description: 'Local / Docker' }],
     tags: [
       { name: 'Health', description: 'API and database status' },
+      { name: 'Auth', description: 'Register, log in and who am I' },
       { name: 'Books', description: 'The shared book catalogue' },
       { name: 'Genres', description: 'Book genres' },
     ],
@@ -37,6 +38,39 @@ module.exports = swaggerJsdoc({
               },
             },
           },
+        },
+        User: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 3 },
+            username: { type: 'string', example: 'loujayn' },
+            email: { type: 'string', example: 'loujayn@example.com' },
+            role: { type: 'string', enum: ['reader', 'admin'], example: 'reader' },
+            bio: { type: 'string', nullable: true },
+            avatarPath: { type: 'string', nullable: true },
+            createdAt: { type: 'string', format: 'date-time' },
+          },
+        },
+        RegisterInput: {
+          type: 'object',
+          required: ['username', 'email', 'password'],
+          properties: {
+            username: { type: 'string', minLength: 3, maxLength: 30, example: 'bookworm_01', description: 'Letters, digits and underscore' },
+            email: { type: 'string', format: 'email', example: 'reader@example.com' },
+            password: { type: 'string', minLength: 8, maxLength: 72, example: 'Secret123', description: 'At least one letter and one digit' },
+          },
+        },
+        LoginInput: {
+          type: 'object',
+          required: ['email', 'password'],
+          properties: {
+            email: { type: 'string', example: 'admin@curio.local' },
+            password: { type: 'string', example: 'Admin123!' },
+          },
+        },
+        AuthResponse: {
+          type: 'object',
+          properties: { token: { type: 'string', description: 'JWT to send as: Authorization: Bearer <token>' }, user: { $ref: '#/components/schemas/User' } },
         },
         Genre: {
           type: 'object',

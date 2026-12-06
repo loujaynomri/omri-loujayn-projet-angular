@@ -1,5 +1,7 @@
 # Curio de Literatura - Docker Compose
 # Services: db (MySQL) + backend (Express API). The frontend gets added on Day 3.
+# Every ${VARIABLE:-default} has a development default, so `docker compose up --build` works even without a .env file.
+# Copy .env.example to .env to change passwords or ports.
 services:
   db:
     image: mysql:8.0
@@ -7,10 +9,10 @@ services:
     restart: unless-stopped
     command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
-      MYSQL_DATABASE: ${DB_NAME}
-      MYSQL_USER: ${DB_USER}
-      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-curio_root_dev}
+      MYSQL_DATABASE: ${DB_NAME:-curio}
+      MYSQL_USER: ${DB_USER:-curio_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-curio_dev}
     ports:
       - "${DB_PORT_HOST:-3307}:3306"
     volumes:
@@ -31,10 +33,12 @@ services:
       PORT: 5000
       DB_HOST: db
       DB_PORT: 3306
-      DB_NAME: ${DB_NAME}
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-      JWT_SECRET: ${JWT_SECRET}
+      DB_NAME: ${DB_NAME:-curio}
+      DB_USER: ${DB_USER:-curio_user}
+      DB_PASSWORD: ${DB_PASSWORD:-curio_dev}
+      JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-me-in-env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@curio.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-Admin123!}
     ports:
       - "${BACKEND_PORT:-5000}:5000"
     depends_on:
