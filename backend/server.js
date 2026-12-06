@@ -20,13 +20,17 @@ app.get('/swagger.json', (req, res) => res.json(swaggerSpec));
 
 // Routes
 app.use('/api/health', require('./src/routes/health'));
-// next days: /api/books, /api/auth, /api/me/library, ...
+app.use('/api/books', require('./src/routes/books'));
+app.use('/api/genres', require('./src/routes/genres'));
+// next: /api/auth, /api/me/library, ...
 
 // 404 for unknown API routes
 app.use('/api', (req, res) => res.status(404).json({ message: 'Route not found' }));
 
-// Central error handler
+// Central error handler: every error ends here and becomes a JSON response
 app.use((err, req, res, next) => {
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ message: 'Request body is not valid JSON' });
+  if (err.status) return res.status(err.status).json({ message: err.message, ...(err.errors ? { errors: err.errors } : {}) });
   console.error(err);
   res.status(500).json({ message: 'Internal server error' });
 });
@@ -34,4 +38,5 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`Curio API running on http://localhost:${PORT}`);
   console.log(`Swagger UI on http://localhost:${PORT}/swagger`);
+  if (!process.env.JWT_SECRET) console.warn('WARNING: JWT_SECRET is not set, protected routes will not work.');
 });
