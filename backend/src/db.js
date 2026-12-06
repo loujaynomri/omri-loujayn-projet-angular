@@ -6,6 +6,7 @@ const pool = mysql.createPool({
   // Local dev (node server.js): the Docker database is reachable on 127.0.0.1 and DB_PORT_HOST (3307).
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT || process.env.DB_PORT_HOST || 3307),
+  socketPath: process.env.DB_SOCKET || undefined,
   user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
   database: process.env.DB_NAME || 'curio',
