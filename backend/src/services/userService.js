@@ -1,6 +1,8 @@
 // All SQL about users lives here. Passwords are always stored hashed (bcrypt), never as text.
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const fs = require('fs');
+const path = require('path');
 const db = require('../db');
 const HttpError = require('../utils/httpError');
 
@@ -16,6 +18,9 @@ const publicUser = (r) => ({
   role: r.role,
   bio: r.bio,
   avatarPath: r.avatar_path,
+  readVisibility: r.read_visibility,
+  tbrVisibility: r.tbr_visibility,
+  readingVisibility: r.reading_visibility,
   createdAt: r.created_at,
 });
 
@@ -43,6 +48,11 @@ async function getUserById(id) {
   return rows.length ? publicUser(rows[0]) : null;
 }
 
+async function getUserByUsername(username) {
+  const [rows] = await db.query('SELECT * FROM users WHERE username = ?', [username]);
+  return rows.length ? publicUser(rows[0]) : null;
+}
+
 async function authenticate(email, password) {
   const [rows] = await db.query('SELECT * FROM users WHERE email = ?', [email]);
   const user = rows[0];
@@ -51,4 +61,46 @@ async function authenticate(email, password) {
   return publicUser(user);
 }
 
-module.exports = { createUser, getUserById, authenticate, signToken };
+const COLUMNS = { username: 'username', bio: 'bio', readVisibility: 'read_visibility', tbrVisibility: 'tbr_visibility', readingVisibility: 'reading_visibility' };
+
+async function updateProfile(id, value) {
+  if (value.username) {
+    const [dup] = await db.query('SELECT id FROM users WHERE username = ? AND id <> ?', [value.username, id]);
+    if (dup.length) throw new HttpError(409, 'Username already taken', [{ field: 'username', message: 'this username is already taken' }]);
+  }
+  const sets = []; const params = [];
+  for (const [k, col] of Object.entries(COLUMNS)) if (value[k] !== undefined) { sets.push(`${col} = ?`); params.push(value[k]); }
+  if (sets.length) await db.query(`UPDATE users SET ${sets.join(', ')} WHERE id = ?`, [...params, id]);
+  return getUserById(id);
+}
+
+async function changePassword(id, currentPassword, newPassword) {
+  const [rows] = await db.query('SELECT password_hash FROM users WHERE id = ?', [id]);
+  if (!rows.length) throw new HttpError(404, 'User not found');
+  if (!(await bcrypt.compare(currentPassword, rows[0].password_hash))) throw new HttpError(400, 'Validation failed', [{ field: 'currentPassword', message: 'current password is incorrect' }]);
+  await db.query('UPDATE users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(newPassword, COST), id]);
+}
+
+async function setAvatar(id, filePath) {
+  const [rows] = await db.query('SELECT avatar_path FROM users WHERE id = ?', [id]);
+  await db.query('UPDATE users SET avatar_path = ? WHERE id = ?', [filePath, id]);
+  removeUploadedFile(rows[0] && rows[0].avatar_path);
+  return getUserById(id);
+}
+
+// Deleting a user also deletes their uploaded files (database rows go away through ON DELETE CASCADE).
+async function deleteUser(id) {
+  const [imgs] = await db.query('SELECT file_path FROM board_images WHERE user_id = ?', [id]);
+  const [u] = await db.query('SELECT avatar_path FROM users WHERE id = ?', [id]);
+  await db.query('DELETE FROM users WHERE id = ?', [id]);
+  imgs.forEach((i) => removeUploadedFile(i.file_path));
+  removeUploadedFile(u[0] && u[0].avatar_path);
+}
+
+function removeUploadedFile(filePath) {
+  if (!filePath || !filePath.startsWith('/uploads/')) return;
+  const full = path.join(__dirname, '..', '..', 'uploads', path.basename(filePath));
+  fs.unlink(full, () => {});
+}
+
+module.exports = { createUser, getUserById, getUserByUsername, authenticate, signToken, updateProfile, changePassword, setAvatar, deleteUser, removeUploadedFile };
