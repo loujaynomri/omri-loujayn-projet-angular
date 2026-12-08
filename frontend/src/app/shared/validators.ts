@@ -29,3 +29,13 @@ export function rangeOrder(from: string, to: string): ValidatorFn {
     return typeof a === 'number' && typeof b === 'number' && a > b ? { rangeOrder: true } : null;
   };
 }
+
+// Custom validator 4 (on a whole form group): the finish date cannot be before the start date.
+// Dates from <input type="date"> are 'YYYY-MM-DD' strings, so comparing them as text is correct.
+export function dateOrder(start: string, finish: string): ValidatorFn {
+  return (group: AbstractControl): ValidationErrors | null => {
+    const a = group.get(start)?.value as string | null;
+    const b = group.get(finish)?.value as string | null;
+    return a && b && b < a ? { dateOrder: true } : null;
+  };
+}

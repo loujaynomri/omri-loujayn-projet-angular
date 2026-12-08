@@ -20,3 +20,16 @@ export class CompactNumberPipe implements PipeTransform {
     return value === null || value === undefined ? '' : this.format.format(value);
   }
 }
+
+// 'tbr' -> "Want to read", 'reading' -> "Currently reading", 'read' -> "Read"
+@Pipe({ name: 'readingStatus' })
+export class ReadingStatusPipe implements PipeTransform {
+  transform(status: string | null | undefined): string {
+    switch (status) {
+      case 'tbr': return 'Want to read';
+      case 'reading': return 'Currently reading';
+      case 'read': return 'Read';
+      default: return '';
+    }
+  }
+}

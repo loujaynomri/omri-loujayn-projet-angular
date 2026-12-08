@@ -1,0 +1,88 @@
+import { Component, EventEmitter, Input, OnChanges, Output, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { apiErrorMessages } from '../core/api-error';
+import { LibraryService } from '../core/library.service';
+import { LibraryEntry } from '../core/models';
+import { ToastService } from '../core/toast.service';
+import { dateOrder } from './validators';
+
+// Reactive form to edit what a reader says about a book: rating, review, start and finish dates.
+// Used on the book page and inside each card of My Library.
+@Component({
+  selector: 'app-entry-editor',
+  imports: [ReactiveFormsModule],
+  template: `
+    <form [formGroup]="form" (ngSubmit)="save()" class="editor">
+      <fieldset class="rating">
+        <legend>Your rating</legend>
+        @for (n of [1, 2, 3, 4, 5]; track n) {
+          <button type="button" class="star" [class.on]="(form.value.rating ?? 0) >= n" (click)="setRating(n)" [attr.aria-label]="n + ' star' + (n > 1 ? 's' : '')">★</button>
+        }
+        @if (form.value.rating) { <button type="button" class="clear" (click)="setRating(null)">clear</button> }
+      </fieldset>
+
+      <label class="field">
+        <span>Your review</span>
+        <textarea class="input" rows="4" maxlength="5000" formControlName="review" placeholder="What did you think?"></textarea>
+      </label>
+
+      <div class="dates">
+        <label class="field"><span>Started</span><input class="input" type="date" formControlName="startDate" /></label>
+        <label class="field"><span>Finished</span><input class="input" type="date" formControlName="finishDate" [class.invalid]="form.hasError('dateOrder')" /></label>
+      </div>
+      @if (form.hasError('dateOrder')) { <p class="error-text">The finish date cannot be before the start date.</p> }
+      @for (m of errors(); track m) { <p class="error-text">{{ m }}</p> }
+
+      <div class="actions">
+        <button class="btn btn-primary btn-small" type="submit" [disabled]="form.invalid || saving()">{{ saving() ? 'Saving…' : 'Save' }}</button>
+        <button class="btn btn-ghost btn-small" type="button" (click)="cancelled.emit()">Cancel</button>
+      </div>
+    </form>
+  `,
+  styles: `
+    .editor { display: grid; gap: 12px; }
+    .field { display: grid; gap: 4px; font-size: 0.85rem; font-weight: 600; }
+    .dates { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .rating { border: 0; padding: 0; margin: 0; display: flex; align-items: center; gap: 2px; }
+    .rating legend { font-size: 0.85rem; font-weight: 600; float: left; margin-right: 10px; padding: 0; line-height: 2; }
+    .star { background: none; border: 0; font-size: 1.7rem; color: var(--sand-dark); cursor: pointer; padding: 0 2px; line-height: 1; }
+    .star.on { color: var(--gold); }
+    .clear { background: none; border: 0; color: var(--muted); font-size: 0.8rem; margin-left: 8px; cursor: pointer; text-decoration: underline; }
+    .actions { display: flex; gap: 8px; }
+  `,
+})
+export class EntryEditorComponent implements OnChanges {
+  @Input({ required: true }) entry!: LibraryEntry;
+  @Output() saved = new EventEmitter<LibraryEntry>();
+  @Output() cancelled = new EventEmitter<void>();
+
+  private readonly fb = inject(FormBuilder);
+  private readonly library = inject(LibraryService);
+  private readonly toasts = inject(ToastService);
+
+  readonly saving = signal(false);
+  readonly errors = signal<string[]>([]);
+
+  readonly form = this.fb.group(
+    { rating: this.fb.control<number | null>(null), review: this.fb.control(''), startDate: this.fb.control(''), finishDate: this.fb.control('') },
+    { validators: dateOrder('startDate', 'finishDate') },
+  );
+
+  ngOnChanges(): void {
+    this.form.reset({ rating: this.entry.rating, review: this.entry.review ?? '', startDate: this.entry.startDate ?? '', finishDate: this.entry.finishDate ?? '' });
+  }
+
+  setRating(n: number | null): void { this.form.patchValue({ rating: n }); }
+
+  save(): void {
+    if (this.form.invalid) return;
+    const v = this.form.getRawValue();
+    this.saving.set(true);
+    this.errors.set([]);
+    // empty fields are sent as null so the API clears them
+    this.library.update(this.entry.id, { rating: v.rating, review: v.review?.trim() || null, startDate: v.startDate || null, finishDate: v.finishDate || null }).subscribe({
+      next: (e) => { this.saving.set(false); this.toasts.show('Saved', 'success', 2000); this.saved.emit(e); },
+      error: (err) => { this.saving.set(false); this.errors.set(apiErrorMessages(err)); },
+    });
+  }
+}
