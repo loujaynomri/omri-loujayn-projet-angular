@@ -24,7 +24,8 @@ app.use('/api/health', require('./src/routes/health'));
 app.use('/api/auth', require('./src/routes/auth'));
 app.use('/api/books', require('./src/routes/books'));
 app.use('/api/genres', require('./src/routes/genres'));
-// next: /api/me/library, ...
+app.use('/api/me/library', require('./src/routes/library'));
+app.use('/api/me', require('./src/routes/me'));
 
 // 404 for unknown API routes
 app.use('/api', (req, res) => res.status(404).json({ message: 'Route not found' }));
