@@ -63,6 +63,22 @@
                 </div>
               }
 
+              <app-shelf-panel [bookId]="s.book.id" />
+
+              @if (reviews().length) {
+                <section class="reviews">
+                  <h2>Readers say</h2>
+                  <ul>
+                    @for (r of reviews(); track r.id) {
+                      <li class="card rev">
+                        <p class="who"><strong>{{ r.user.username }}</strong> @if (r.rating) { <span class="gold">{{ '★'.repeat(r.rating) }}</span> }</p>
+                        @if (r.review) { <p class="txt">{{ r.review }}</p> }
+                      </li>
+                    }
+                  </ul>
+                </section>
+              }
+
               @if (!auth.isLoggedIn()) {
                 <aside class="join card">
                   <h2>Keep this book in your own library</h2>

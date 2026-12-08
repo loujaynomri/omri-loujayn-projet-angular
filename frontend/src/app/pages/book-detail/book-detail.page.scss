@@ -32,3 +32,10 @@ h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); }
   .layout { grid-template-columns: 1fr; gap: 28px; }
   .cover-col { position: static; max-width: 230px; margin: 0 auto; }
 }
+
+.reviews h2 { font-size: 1.35rem; margin-bottom: 10px; }
+.reviews ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; max-width: 46em; }
+.rev { padding: 14px 18px; }
+.rev .who { margin: 0 0 4px; display: flex; gap: 10px; align-items: baseline; }
+.rev .gold { color: var(--gold); letter-spacing: 2px; }
+.rev .txt { margin: 0; white-space: pre-line; }

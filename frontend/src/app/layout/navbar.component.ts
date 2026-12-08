@@ -15,6 +15,7 @@ import { AuthService } from '../core/auth.service';
 
         <ul class="links">
           <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Discover</a></li>
+          @if (auth.isLoggedIn()) { <li><a routerLink="/library" routerLinkActive="active">My library</a></li> }
         </ul>
 
         <div class="account">
