@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BookDetail, BookFilters, BookPage, BookSummary, Genre } from './models';
+import { BookDetail, BookFilters, BookPage, BookSummary, Genre, PublicReview } from './models';
 
 // All the HTTP calls about books. Components never call HttpClient directly: they ask this service.
 @Injectable({ providedIn: 'root' })
@@ -36,6 +36,10 @@ export class BookService {
 
   related(id: number, limit = 8): Observable<BookSummary[]> {
     return this.http.get<BookSummary[]>(`${this.url}/${id}/related`, { params: { limit } });
+  }
+
+  reviews(id: number): Observable<PublicReview[]> {
+    return this.http.get<PublicReview[]>(`${this.url}/${id}/reviews`);
   }
 
   genres(): Observable<Genre[]> {

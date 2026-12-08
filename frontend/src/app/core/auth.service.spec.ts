@@ -7,7 +7,7 @@ import { AuthResponse } from './models';
 
 const response: AuthResponse = {
   token: 'abc.def.ghi',
-  user: { id: 1, username: 'admin', email: 'admin@curio.local', role: 'admin', bio: null, avatarPath: null, createdAt: '2026-01-01' },
+  user: { id: 1, username: 'admin', email: 'admin@curio.local', role: 'admin', bio: null, avatarPath: null, readVisibility: 'public', tbrVisibility: 'public', readingVisibility: 'public', createdAt: '2026-01-01' },
 };
 
 describe('AuthService', () => {

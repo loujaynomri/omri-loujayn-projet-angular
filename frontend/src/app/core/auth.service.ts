@@ -38,6 +38,9 @@ export class AuthService {
     return this.http.post<AuthResponse>('/api/auth/register', { username, email, password }).pipe(tap((r) => this.setSession(r)));
   }
 
+  // Used when the API returns a fresh copy of the user (e.g. after changing a shelf's privacy)
+  setUser(user: User): void { this._user.set(user); }
+
   logout(): void {
     this.clearSession();
     this.router.navigate(['/']);
