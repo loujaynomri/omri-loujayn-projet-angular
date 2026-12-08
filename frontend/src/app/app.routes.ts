@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { guestGuard } from './core/guards';
+import { authGuard, guestGuard } from './core/guards';
 
 // Every page is loaded on demand (lazy loading), so the first download stays small.
 export const routes: Routes = [
@@ -14,6 +14,12 @@ export const routes: Routes = [
     path: 'books/:id',
     title: 'Book · Curio',
     loadComponent: () => import('./pages/book-detail/book-detail.page').then((m) => m.BookDetailPage),
+  },
+  {
+    path: 'library',
+    title: 'My library · Curio',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/library/library.page').then((m) => m.LibraryPage),
   },
   {
     path: 'login',

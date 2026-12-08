@@ -52,7 +52,44 @@ export interface User {
   role: 'reader' | 'admin';
   bio: string | null;
   avatarPath: string | null;
+  readVisibility: Visibility;
+  tbrVisibility: Visibility;
+  readingVisibility: Visibility;
   createdAt: string;
 }
 
 export interface AuthResponse { token: string; user: User; }
+
+export type Visibility = 'private' | 'public';
+export type Shelf = 'tbr' | 'reading' | 'read';
+
+// One row of the reader's personal library (a book + the reader's shelf, rating, review and dates)
+export interface LibraryEntry {
+  id: number;
+  status: Shelf;
+  rating: number | null;
+  review: string | null;
+  dateAdded: string;
+  startDate: string | null;   // 'YYYY-MM-DD'
+  finishDate: string | null;
+  book: { id: number; title: string; author: AuthorRef; coverUrl: string | null; publicationYear: number | null };
+  boardId: number | null;
+  boardVisibility: Visibility | null;
+}
+
+// What PATCH /api/me/library/:id accepts (all fields optional)
+export interface LibraryUpdate {
+  status?: Shelf;
+  rating?: number | null;
+  review?: string | null;
+  startDate?: string | null;
+  finishDate?: string | null;
+}
+
+export interface PublicReview {
+  id: number;
+  rating: number | null;
+  review: string | null;
+  date: string;
+  user: { username: string; avatarPath: string | null };
+}

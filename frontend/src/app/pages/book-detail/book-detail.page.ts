@@ -11,13 +11,14 @@ import { BookDetail } from '../../core/models';
 import { BookStripComponent } from '../../shared/book-strip.component';
 import { CoverComponent } from '../../shared/cover.component';
 import { CompactNumberPipe, RatingLabelPipe } from '../../shared/pipes';
+import { ShelfPanelComponent } from '../../shared/shelf-panel.component';
 import { StarRatingComponent } from '../../shared/star-rating.component';
 
 type DetailState = { status: 'loading' } | { status: 'ok'; book: BookDetail } | { status: 'notfound' } | { status: 'error' };
 
 @Component({
   selector: 'app-book-detail-page',
-  imports: [RouterLink, CoverComponent, StarRatingComponent, BookStripComponent, DecimalPipe, RatingLabelPipe, CompactNumberPipe],
+  imports: [RouterLink, CoverComponent, StarRatingComponent, ShelfPanelComponent, BookStripComponent, DecimalPipe, RatingLabelPipe, CompactNumberPipe],
   templateUrl: './book-detail.page.html',
   styleUrl: './book-detail.page.scss',
 })
@@ -44,6 +45,12 @@ export class BookDetailPage {
 
   readonly related = toSignal(
     toObservable(this.id).pipe(switchMap((id) => this.books.related(Number(id), 8).pipe(catchError(() => of([]))))),
+    { initialValue: [] },
+  );
+
+  // Public reviews (only from readers whose shelf is public: the API decides)
+  readonly reviews = toSignal(
+    toObservable(this.id).pipe(switchMap((id) => this.books.reviews(Number(id)).pipe(catchError(() => of([]))))),
     { initialValue: [] },
   );
 

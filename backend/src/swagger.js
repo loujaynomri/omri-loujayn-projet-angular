@@ -16,10 +16,18 @@ module.exports = swaggerJsdoc({
       { name: 'Auth', description: 'Register, log in and who am I' },
       { name: 'Books', description: 'The shared book catalogue' },
       { name: 'Genres', description: 'Book genres' },
+      { name: 'Library', description: 'My personal library: shelves, ratings, reviews, dates' },
     ],
     components: {
       securitySchemes: {
         bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+      },
+      responses: {
+        BadRequest: { description: 'Invalid input (details in errors)', content: { 'application/json': { schema: { $ref: '#/components/schemas/ValidationError' } } } },
+        Unauthorized: { description: 'Missing, invalid or expired token', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+        Forbidden: { description: 'You are logged in but this belongs to another reader', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+        NotFound: { description: 'Not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
+        Conflict: { description: 'Conflict (already exists)', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
       },
       schemas: {
         Error: {
@@ -48,6 +56,9 @@ module.exports = swaggerJsdoc({
             role: { type: 'string', enum: ['reader', 'admin'], example: 'reader' },
             bio: { type: 'string', nullable: true },
             avatarPath: { type: 'string', nullable: true },
+            readVisibility: { type: 'string', enum: ['private', 'public'] },
+            tbrVisibility: { type: 'string', enum: ['private', 'public'] },
+            readingVisibility: { type: 'string', enum: ['private', 'public'] },
             createdAt: { type: 'string', format: 'date-time' },
           },
         },
@@ -71,6 +82,55 @@ module.exports = swaggerJsdoc({
         AuthResponse: {
           type: 'object',
           properties: { token: { type: 'string', description: 'JWT to send as: Authorization: Bearer <token>' }, user: { $ref: '#/components/schemas/User' } },
+        },
+        LibraryEntry: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer', example: 7 },
+            status: { type: 'string', enum: ['tbr', 'reading', 'read'], example: 'read' },
+            rating: { type: 'integer', minimum: 1, maximum: 5, nullable: true, example: 5 },
+            review: { type: 'string', nullable: true, example: 'Could not put it down.' },
+            dateAdded: { type: 'string', format: 'date-time' },
+            startDate: { type: 'string', format: 'date', nullable: true, example: '2026-11-02' },
+            finishDate: { type: 'string', format: 'date', nullable: true, example: '2026-11-20' },
+            book: {
+              type: 'object',
+              properties: {
+                id: { type: 'integer', example: 1 }, title: { type: 'string', example: 'The Hunger Games' },
+                author: { $ref: '#/components/schemas/AuthorRef' }, coverUrl: { type: 'string', nullable: true }, publicationYear: { type: 'integer', nullable: true },
+              },
+            },
+            boardId: { type: 'integer', nullable: true, description: 'Id of the board of this book, if it exists' },
+            boardVisibility: { type: 'string', enum: ['private', 'public'], nullable: true },
+          },
+        },
+        LibraryInput: {
+          type: 'object', required: ['bookId'],
+          properties: {
+            bookId: { type: 'integer', example: 1 },
+            status: { type: 'string', enum: ['tbr', 'reading', 'read'], default: 'tbr' },
+            rating: { type: 'integer', minimum: 1, maximum: 5, nullable: true },
+            review: { type: 'string', maxLength: 5000, nullable: true },
+            startDate: { type: 'string', format: 'date', nullable: true },
+            finishDate: { type: 'string', format: 'date', nullable: true },
+          },
+        },
+        LibraryUpdate: {
+          type: 'object', description: 'Send only the fields to change',
+          properties: {
+            status: { type: 'string', enum: ['tbr', 'reading', 'read'] },
+            rating: { type: 'integer', minimum: 1, maximum: 5, nullable: true },
+            review: { type: 'string', maxLength: 5000, nullable: true },
+            startDate: { type: 'string', format: 'date', nullable: true },
+            finishDate: { type: 'string', format: 'date', nullable: true, description: 'Cannot be before startDate' },
+          },
+        },
+        PublicReview: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer' }, rating: { type: 'integer', nullable: true }, review: { type: 'string', nullable: true },
+            date: { type: 'string' }, user: { type: 'object', properties: { username: { type: 'string' }, avatarPath: { type: 'string', nullable: true } } },
+          },
         },
         Genre: {
           type: 'object',

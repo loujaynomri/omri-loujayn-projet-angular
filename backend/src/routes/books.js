@@ -5,6 +5,7 @@ const { intParam, numberParam, idParam } = require('../utils/params');
 const { requireAdmin } = require('../middleware/auth');
 const { validateBook } = require('../validators/book');
 const books = require('../services/bookService');
+const library = require('../services/libraryService');
 
 /**
  * @openapi
@@ -160,6 +161,30 @@ router.get('/:id/related', asyncHandler(async (req, res) => {
   const limit = intParam(req.query.limit, { name: 'limit', def: 6, min: 1, max: 20 });
   if (!(await books.getBook(id))) throw new HttpError(404, 'Book not found');
   res.json(await books.relatedBooks(id, limit));
+}));
+
+/**
+ * @openapi
+ * /api/books/{id}/reviews:
+ *   get:
+ *     tags: [Books]
+ *     summary: Public ratings and reviews of a book
+ *     description: Public endpoint. Only readers whose shelf is public appear here (privacy is enforced by the API). Newest first.
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: integer }, example: 1 }
+ *     responses:
+ *       200:
+ *         description: The reviews (empty list if none)
+ *         content:
+ *           application/json:
+ *             schema: { type: array, items: { $ref: '#/components/schemas/PublicReview' } }
+ *       400: { $ref: '#/components/responses/BadRequest' }
+ *       404: { $ref: '#/components/responses/NotFound' }
+ */
+router.get('/:id/reviews', asyncHandler(async (req, res) => {
+  const id = idParam(req.params.id);
+  if (!(await books.getBook(id))) throw new HttpError(404, 'Book not found');
+  res.json(await library.publicReviews(id));
 }));
 
 /**
