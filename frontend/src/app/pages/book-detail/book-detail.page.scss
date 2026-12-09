@@ -20,7 +20,7 @@ h1 { font-size: clamp(2rem, 4.5vw, 3.1rem); }
 .join-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
 .state { padding: 50px 24px; text-align: center; display: grid; gap: 14px; justify-items: center; }
 
-.sk, .sk-cover { background: linear-gradient(90deg, var(--sand) 25%, #f1e8d3 50%, var(--sand) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 10px; }
+.sk, .sk-cover { background: linear-gradient(90deg, var(--sand) 25%, var(--shimmer) 50%, var(--sand) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 10px; }
 .sk-cover { aspect-ratio: 2 / 3; }
 .sk-col { display: grid; gap: 14px; align-content: start; }
 .sk-title { height: 44px; width: 70%; }

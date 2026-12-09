@@ -22,7 +22,7 @@ h1 em { color: var(--wine); font-style: italic; }
 .pager { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 40px; font-weight: 500; }
 
 .skeleton { display: grid; gap: 10px; }
-.sk-cover, .sk-line { background: linear-gradient(90deg, var(--sand) 25%, #f1e8d3 50%, var(--sand) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 8px; }
+.sk-cover, .sk-line { background: linear-gradient(90deg, var(--sand) 25%, var(--shimmer) 50%, var(--sand) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; border-radius: 8px; }
 .sk-cover { aspect-ratio: 2 / 3; }
 .sk-line { height: 12px; }
 .sk-line.short { width: 60%; }

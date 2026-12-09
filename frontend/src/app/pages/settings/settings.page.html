@@ -1,0 +1,125 @@
+<div class="container page">
+  <!-- who am I -->
+  <header class="card me">
+    <app-avatar [username]="user().username" [size]="104" />
+    <div class="who">
+      <p class="eyebrow">Your profile</p>
+      <h1>{{ user().username }}</h1>
+      <p class="muted">{{ user().email }}</p>
+      <p class="muted small">
+        Reader since {{ user().createdAt | date: 'MMMM y' }}
+        @if (auth.isAdmin()) { <span class="role">admin</span> }
+      </p>
+    </div>
+    <button type="button" class="btn btn-ghost btn-small logout" (click)="logout()">Log out</button>
+  </header>
+
+  <!-- appearance -->
+  <section class="card block" aria-labelledby="h-look">
+    <h2 id="h-look">Appearance</h2>
+    <p class="muted">Slide the books to switch between day and night.</p>
+    <div class="look">
+      <app-theme-switch />
+      <div class="styles" role="group" aria-label="Light mode colour">
+        <span class="small muted">Light mode colour</span>
+        <div class="swatches">
+          @for (s of lightStyles; track s.key) {
+            <button type="button" class="swatch" [class.on]="theme.lightStyle() === s.key" [attr.aria-pressed]="theme.lightStyle() === s.key" (click)="theme.setLightStyle(s.key)">
+              <i [style.background]="s.color"></i>{{ s.label }}
+            </button>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- username -->
+  <section class="card block" aria-labelledby="h-user">
+    <h2 id="h-user">Username</h2>
+    <p class="muted">It must not be used by another reader.</p>
+    @if (errors().username?.length) { <div class="alert alert-error" role="alert">@for (e of errors().username; track e) { <p>{{ e }}</p> }</div> }
+    <form [formGroup]="usernameForm" (ngSubmit)="saveUsername()" novalidate>
+      <div class="field">
+        <label for="username">New username</label>
+        <input id="username" class="input" type="text" formControlName="username" autocomplete="username" maxlength="30"
+               [class.invalid]="(un.touched && un.invalid) || usernameState() === 'taken'" />
+        @if (un.touched && un.invalid) { <span class="error-text">3 to 30 characters: letters, digits or underscore.</span> }
+        @else if (usernameState() === 'taken') { <span class="error-text">This username is already taken.</span> }
+        @else if (usernameState() === 'checking') { <span class="hint">Checking…</span> }
+        @else if (usernameState() === 'free') { <span class="ok-text">✓ This username is free.</span> }
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="!canSaveUsername()">{{ busy() === 'username' ? 'Saving…' : 'Save username' }}</button>
+    </form>
+  </section>
+
+  <!-- email -->
+  <section class="card block" aria-labelledby="h-mail">
+    <h2 id="h-mail">Email</h2>
+    <p class="muted">Enter your current password to confirm it is really you.</p>
+    @if (errors().email?.length) { <div class="alert alert-error" role="alert">@for (e of errors().email; track e) { <p>{{ e }}</p> }</div> }
+    <form [formGroup]="emailForm" (ngSubmit)="saveEmail()" novalidate>
+      <div class="field">
+        <label for="email">New email</label>
+        <input id="email" class="input" type="email" formControlName="email" autocomplete="email"
+               [class.invalid]="(em.email.touched && em.email.invalid) || emailState() === 'taken'" />
+        @if (em.email.touched && em.email.invalid) { <span class="error-text">Please enter a valid email address.</span> }
+        @else if (emailState() === 'taken') { <span class="error-text">An account with this email already exists.</span> }
+        @else if (emailState() === 'checking') { <span class="hint">Checking…</span> }
+        @else if (emailState() === 'free') { <span class="ok-text">✓ This email is free.</span> }
+      </div>
+      <div class="field">
+        <label for="email-pw">Current password</label>
+        <input id="email-pw" class="input" type="password" formControlName="currentPassword" autocomplete="current-password"
+               [class.invalid]="em.currentPassword.touched && em.currentPassword.invalid" />
+        @if (em.currentPassword.touched && em.currentPassword.invalid) { <span class="error-text">Enter your current password.</span> }
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="!canSaveEmail()">{{ busy() === 'email' ? 'Saving…' : 'Save email' }}</button>
+    </form>
+  </section>
+
+  <!-- password -->
+  <section class="card block" aria-labelledby="h-pw">
+    <h2 id="h-pw">Password</h2>
+    <p class="muted">You need your old password to choose a new one.</p>
+    @if (errors().password?.length) { <div class="alert alert-error" role="alert">@for (e of errors().password; track e) { <p>{{ e }}</p> }</div> }
+    <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
+      <div class="field">
+        <label for="old-pw">Old password</label>
+        <input id="old-pw" class="input" type="password" formControlName="currentPassword" autocomplete="current-password"
+               [class.invalid]="pw.currentPassword.touched && pw.currentPassword.invalid" />
+        @if (pw.currentPassword.touched && pw.currentPassword.invalid) { <span class="error-text">Enter your old password.</span> }
+      </div>
+      <div class="field">
+        <label for="new-pw">New password</label>
+        <input id="new-pw" class="input" type="password" formControlName="newPassword" autocomplete="new-password"
+               [class.invalid]="pw.newPassword.touched && pw.newPassword.invalid" />
+        <ul class="rules" aria-label="Password rules">
+          @for (r of rules; track r.label) { <li [class.ok]="r.ok">{{ r.label }}</li> }
+        </ul>
+      </div>
+      <div class="field">
+        <label for="confirm-pw">Confirm new password</label>
+        <input id="confirm-pw" class="input" type="password" formControlName="confirmPassword" autocomplete="new-password"
+               [class.invalid]="pw.confirmPassword.touched && (pw.confirmPassword.invalid || passwordForm.hasError('fieldsMismatch'))" />
+        @if (pw.confirmPassword.touched && passwordForm.hasError('fieldsMismatch')) { <span class="error-text">The two passwords do not match.</span> }
+      </div>
+      <button type="submit" class="btn btn-primary" [disabled]="busy() === 'password'">{{ busy() === 'password' ? 'Saving…' : 'Change password' }}</button>
+    </form>
+  </section>
+
+  <!-- danger zone -->
+  <section class="card block danger-zone" aria-labelledby="h-danger">
+    <h2 id="h-danger">Delete account</h2>
+    <p class="muted">This erases your library, boards, collections and pictures for good. Enter your password to continue.</p>
+    @if (errors().delete?.length) { <div class="alert alert-error" role="alert">@for (e of errors().delete; track e) { <p>{{ e }}</p> }</div> }
+    <form [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" novalidate>
+      <div class="field">
+        <label for="del-pw">Password</label>
+        <input id="del-pw" class="input" type="password" formControlName="currentPassword" autocomplete="current-password"
+               [class.invalid]="del.touched && del.invalid" />
+        @if (del.touched && del.invalid) { <span class="error-text">Enter your password.</span> }
+      </div>
+      <button type="submit" class="btn btn-danger" [disabled]="busy() === 'delete'">{{ busy() === 'delete' ? 'Deleting…' : 'Delete my account' }}</button>
+    </form>
+  </section>
+</div>

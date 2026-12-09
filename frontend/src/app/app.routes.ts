@@ -22,6 +22,13 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/library/library.page').then((m) => m.LibraryPage),
   },
   {
+    path: 'settings',
+    title: 'Profile & settings · Curio',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/settings/settings.page').then((m) => m.SettingsPage),
+  },
+  { path: 'profile', redirectTo: 'settings', pathMatch: 'full' },
+  {
     path: 'login',
     title: 'Log in · Curio',
     canActivate: [guestGuard],

@@ -41,6 +41,9 @@ export class AuthService {
   // Used when the API returns a fresh copy of the user (e.g. after changing a shelf's privacy)
   setUser(user: User): void { this._user.set(user); }
 
+  // After the account changes (e.g. a new username means a new token), store the fresh token and user
+  updateSession(r: AuthResponse): void { this.setSession(r); }
+
   logout(): void {
     this.clearSession();
     this.router.navigate(['/']);

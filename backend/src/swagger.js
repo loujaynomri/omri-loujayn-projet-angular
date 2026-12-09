@@ -17,6 +17,7 @@ module.exports = swaggerJsdoc({
       { name: 'Books', description: 'The shared book catalogue' },
       { name: 'Genres', description: 'Book genres' },
       { name: 'Library', description: 'My personal library: shelves, ratings, reviews, dates' },
+      { name: 'Account', description: 'My settings: username, email, password, delete account' },
     ],
     components: {
       securitySchemes: {

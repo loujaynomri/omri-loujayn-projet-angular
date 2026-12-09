@@ -81,6 +81,49 @@ async function changePassword(id, currentPassword, newPassword) {
   await db.query('UPDATE users SET password_hash = ? WHERE id = ?', [await bcrypt.hash(newPassword, COST), id]);
 }
 
+// Used by the settings page to tell the reader, while typing, whether a username / email is free.
+async function isAvailable(id, { username, email }) {
+  const out = {};
+  if (username !== undefined) {
+    const [r] = await db.query('SELECT id FROM users WHERE username = ? AND id <> ?', [username, id]);
+    out.username = r.length === 0;
+  }
+  if (email !== undefined) {
+    const [r] = await db.query('SELECT id FROM users WHERE email = ? AND id <> ?', [email, id]);
+    out.email = r.length === 0;
+  }
+  return out;
+}
+
+// Throws a 400 on the "currentPassword" field when the password is wrong
+// (400 and not 401: a 401 would make the Angular interceptor think the session expired).
+async function assertPassword(id, password) {
+  const [rows] = await db.query('SELECT password_hash FROM users WHERE id = ?', [id]);
+  if (!rows.length) throw new HttpError(404, 'User not found');
+  if (!(await bcrypt.compare(password, rows[0].password_hash))) {
+    throw new HttpError(400, 'Validation failed', [{ field: 'currentPassword', message: 'current password is incorrect' }]);
+  }
+}
+
+async function changeEmail(id, email, currentPassword) {
+  await assertPassword(id, currentPassword);
+  const [dup] = await db.query('SELECT id FROM users WHERE email = ? AND id <> ?', [email, id]);
+  if (dup.length) throw new HttpError(409, 'Email already used', [{ field: 'email', message: 'an account with this email already exists' }]);
+  await db.query('UPDATE users SET email = ? WHERE id = ?', [email, id]);
+  return getUserById(id);
+}
+
+// Deleting needs the password, and the last administrator can never delete themselves.
+async function deleteAccount(id, currentPassword) {
+  await assertPassword(id, currentPassword);
+  const [[me]] = await db.query('SELECT role FROM users WHERE id = ?', [id]);
+  if (me.role === 'admin') {
+    const [[{ n }]] = await db.query("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'");
+    if (n <= 1) throw new HttpError(400, 'You are the only administrator, so this account cannot be deleted.');
+  }
+  await deleteUser(id);
+}
+
 async function setAvatar(id, filePath) {
   const [rows] = await db.query('SELECT avatar_path FROM users WHERE id = ?', [id]);
   await db.query('UPDATE users SET avatar_path = ? WHERE id = ?', [filePath, id]);
@@ -103,4 +146,4 @@ function removeUploadedFile(filePath) {
   fs.unlink(full, () => {});
 }
 
-module.exports = { createUser, getUserById, getUserByUsername, authenticate, signToken, updateProfile, changePassword, setAvatar, deleteUser, removeUploadedFile };
+module.exports = { createUser, getUserById, getUserByUsername, authenticate, signToken, updateProfile, changePassword, changeEmail, isAvailable, assertPassword, deleteAccount, setAvatar, deleteUser, removeUploadedFile };
