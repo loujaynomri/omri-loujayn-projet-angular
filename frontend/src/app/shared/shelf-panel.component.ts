@@ -2,6 +2,7 @@ import { Component, Input, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { apiErrorMessages } from '../core/api-error';
 import { AuthService } from '../core/auth.service';
+import { ConfirmService } from '../core/confirm.service';
 import { LibraryService } from '../core/library.service';
 import { Shelf } from '../core/models';
 import { ToastService } from '../core/toast.service';
@@ -75,6 +76,7 @@ export class ShelfPanelComponent {
   readonly auth = inject(AuthService);
   readonly library = inject(LibraryService);
   private readonly toasts = inject(ToastService);
+  private readonly confirm = inject(ConfirmService);
 
   readonly shelves: Shelf[] = ['tbr', 'reading', 'read'];
   readonly busy = signal(false);
@@ -92,8 +94,13 @@ export class ShelfPanelComponent {
     const e = this.entry();
     if (e && e.status !== shelf) this.run(this.library.update(e.id, { status: shelf }), 'Moved to “' + { tbr: 'Want to read', reading: 'Currently reading', read: 'Read' }[shelf] + '”');
   }
-  remove(id: number): void {
-    if (confirm('Remove this book from your library? Your rating and review will be lost.')) this.run(this.library.remove(id), 'Removed from your library');
+  async remove(id: number): Promise<void> {
+    const ok = await this.confirm.ask({
+      title: 'Remove this book?',
+      message: 'It will leave your library, and your rating, review and dates will be lost.',
+      confirmLabel: 'Remove', danger: true,
+    });
+    if (ok) this.run(this.library.remove(id), 'Removed from your library');
   }
 
   private run(obs: import('rxjs').Observable<unknown>, success: string): void {

@@ -91,7 +91,7 @@ module.exports = swaggerJsdoc({
             rating: { type: 'integer', minimum: 1, maximum: 5, nullable: true, example: 5 },
             review: { type: 'string', nullable: true, example: 'Could not put it down.' },
             dateAdded: { type: 'string', format: 'date-time' },
-            startDate: { type: 'string', format: 'date', nullable: true, example: '2026-11-02' },
+            startDate: { type: 'string', format: 'date', nullable: true, example: '2026-11-02', description: 'Not before the book release year, not in the future' },
             finishDate: { type: 'string', format: 'date', nullable: true, example: '2026-11-20' },
             book: {
               type: 'object',
@@ -122,7 +122,7 @@ module.exports = swaggerJsdoc({
             rating: { type: 'integer', minimum: 1, maximum: 5, nullable: true },
             review: { type: 'string', maxLength: 5000, nullable: true },
             startDate: { type: 'string', format: 'date', nullable: true },
-            finishDate: { type: 'string', format: 'date', nullable: true, description: 'Cannot be before startDate' },
+            finishDate: { type: 'string', format: 'date', nullable: true, description: 'Cannot be before startDate, and cannot be in the future. Sending it on a "reading" book moves the book to "read".' },
           },
         },
         PublicReview: {

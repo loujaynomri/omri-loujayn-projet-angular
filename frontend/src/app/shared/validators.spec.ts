@@ -1,5 +1,5 @@
 import { FormControl, FormGroup } from '@angular/forms';
-import { dateOrder, fieldsMatch, passwordStrength, rangeOrder } from './validators';
+import { dateOrder, dateRange, fieldsMatch, passwordStrength, rangeOrder } from './validators';
 
 describe('passwordStrength validator', () => {
   const check = (v: string) => passwordStrength(new FormControl(v));
@@ -39,4 +39,12 @@ describe('dateOrder validator', () => {
   it('accepts empty dates', () => {
     expect(group('', '').valid).toBe(true);
   });
+});
+
+describe('dateRange validator', () => {
+  const check = (v: string) => dateRange('2012-01-01', '2026-12-08')(new FormControl(v));
+  it('accepts a date inside the range', () => expect(check('2026-11-02')).toBeNull());
+  it('rejects a date before the release year', () => expect(check('2011-12-31')).toEqual({ beforeMin: true }));
+  it('rejects a date in the future', () => expect(check('2026-12-09')).toEqual({ afterMax: true }));
+  it('accepts an empty date', () => expect(check('')).toBeNull());
 });
