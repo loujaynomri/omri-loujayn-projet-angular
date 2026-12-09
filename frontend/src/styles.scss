@@ -13,12 +13,44 @@
   --muted: #7d6e62;
   --night: #191414;
   --danger: #a3261f;
+  // surfaces that change with the theme (inputs, sticky navbar, loading shimmer, error boxes)
+  --paper: #fffdf8;
+  --nav-bg: rgba(251, 247, 238, 0.92);
+  --shimmer: #f1e8d3;
+  --danger-bg: #fbe9e7;
+  --danger-border: #f0c4be;
   --radius: 14px;
   --shadow: 0 2px 12px rgba(70, 40, 25, 0.09);
   --shadow-lift: 0 10px 28px rgba(70, 40, 25, 0.18);
   --serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
+
+/* ---------- themes ----------
+   The theme is chosen in Settings and stored on <html>: data-theme="light|dark" and, for light, data-light="beige|grey".
+   Beige is the default (the :root block above). Each block below only overrides the colour variables. */
+:root[data-theme='light'][data-light='grey'] {
+  --ivory: #ebebed; --parchment: #f7f7f8; --sand: #dcdce0; --sand-dark: #c3c3c9;
+  --ink: #24242a; --muted: #6b6b73;
+  --paper: #ffffff; --nav-bg: rgba(247, 247, 248, 0.92); --shimmer: #ececf0;
+  --shadow: 0 2px 12px rgba(30, 30, 40, 0.09); --shadow-lift: 0 10px 28px rgba(30, 30, 40, 0.18);
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ivory: #1f1f22; --parchment: #2a2a2e; --sand: #38383d; --sand-dark: #4d4d54;
+  --wine: #c4505f; --wine-dark: #a63f4e; --olive: #86994a; --olive-soft: #363c27; --gold: #d3a64a;
+  --ink: #ece9e2; --muted: #a9a69f; --night: #101012; --danger: #ef6a60;
+  --paper: #232326; --nav-bg: rgba(31, 31, 34, 0.92); --shimmer: #44444a;
+  --danger-bg: #3b2321; --danger-border: #6b3631;
+  --shadow: 0 2px 12px rgba(0, 0, 0, 0.35); --shadow-lift: 0 10px 28px rgba(0, 0, 0, 0.55);
+}
+:root[data-theme='dark'] body {
+  background:
+    radial-gradient(1200px 500px at 85% -10%, rgba(196, 80, 95, 0.08), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgba(134, 153, 74, 0.07), transparent 60%),
+    var(--ivory);
+}
+body, .card, .input { transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease; }
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -82,14 +114,14 @@ button { font: inherit; cursor: pointer; }
 .field label { font-weight: 600; font-size: 0.9rem; }
 .input, select.input {
   width: 100%; padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--sand-dark);
-  background: #fffdf8; color: var(--ink); font: inherit;
+  background: var(--paper); color: var(--ink); font: inherit;
 }
 .input:focus { outline: none; border-color: var(--wine); box-shadow: 0 0 0 3px rgba(122, 31, 43, 0.15); }
 .input.invalid { border-color: var(--danger); }
 .hint { font-size: 0.82rem; color: var(--muted); }
 .error-text { font-size: 0.84rem; color: var(--danger); font-weight: 500; }
 .alert { padding: 12px 16px; border-radius: 10px; font-size: 0.92rem; }
-.alert-error { background: #fbe9e7; color: var(--danger); border: 1px solid #f0c4be; }
+.alert-error { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
 
 /* ---------- cards & headings ---------- */
 .card { background: var(--parchment); border: 1px solid var(--sand); border-radius: var(--radius); box-shadow: var(--shadow); }

@@ -13,7 +13,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
   `,
   styles: `
     :host { display: block; width: 100%; max-width: 560px; }
-    .search { width: 100%; display: flex; gap: 8px; background: #fffdf8; border: 1.5px solid var(--sand-dark); border-radius: 999px;
+    .search { width: 100%; display: flex; gap: 8px; background: var(--paper); border: 1.5px solid var(--sand-dark); border-radius: 999px;
       padding: 6px 6px 6px 22px; box-shadow: var(--shadow); }
     .search:focus-within { border-color: var(--wine); box-shadow: 0 0 0 3px rgba(122, 31, 43, 0.15); }
     .field-input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); outline: none; }
