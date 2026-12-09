@@ -47,26 +47,52 @@ async function getEntryByBook(userId, bookId) {
 
 const today = () => new Date().toISOString().slice(0, 10);
 
+// Rules linking the shelf and the dates (applied on create AND update):
+//  - "Want to read": no dates at all
+//  - "Currently reading": a start date, NO finish date yet; sending a finish date means the book is finished, so it moves to "Read"
+//  - "Read": a finish date (today if none given)
+function applyShelfRules(next, sent) {
+  if (sent.finishDate && next.status === 'reading') next.status = 'read';
+  if (next.status === 'tbr') {
+    if (sent.startDate || sent.finishDate) throw new HttpError(400, 'Validation failed', [{ field: 'startDate', message: 'a book on the Want to read shelf has no start or finish date' }]);
+    next.startDate = null; next.finishDate = null;
+  } else if (next.status === 'reading') {
+    next.finishDate = null;
+    if (!next.startDate) next.startDate = today();
+  } else if (!next.finishDate) {
+    next.finishDate = today();
+  }
+  return next;
+}
+
+// A reader cannot have started (or finished) a book before it came out. Only the release YEAR is stored,
+// so the earliest accepted date is January 1st of that year. Called only for dates the reader actually sent.
+function assertNotBeforeRelease(year, { startDate, finishDate }) {
+  if (!year) return;
+  const errors = [];
+  if (startDate && startDate < `${year}-01-01`) errors.push({ field: 'startDate', message: `startDate cannot be before the book's release year (${year})` });
+  if (finishDate && finishDate < `${year}-01-01`) errors.push({ field: 'finishDate', message: `finishDate cannot be before the book's release year (${year})` });
+  if (errors.length) throw new HttpError(400, 'Validation failed', errors);
+}
+
 async function addToLibrary(userId, { bookId, status, rating, review, startDate, finishDate }) {
-  const [book] = await db.query('SELECT id FROM books WHERE id = ?', [bookId]);
+  const [book] = await db.query('SELECT id, publication_year FROM books WHERE id = ?', [bookId]);
   if (!book.length) throw new HttpError(404, 'Book not found');
+  assertNotBeforeRelease(book[0].publication_year, { startDate, finishDate });
   const [dup] = await db.query('SELECT id FROM user_books WHERE user_id = ? AND book_id = ?', [userId, bookId]);
   if (dup.length) throw new HttpError(409, 'This book is already in your library');
-  // sensible default dates when the shelf implies them
-  if (status === 'reading' && !startDate) startDate = today();
-  if (status === 'read' && !finishDate) finishDate = today();
+  const next = applyShelfRules({ status, startDate: startDate ?? null, finishDate: finishDate ?? null }, { startDate, finishDate });
+  if (next.startDate && next.finishDate && next.finishDate < next.startDate) throw new HttpError(400, 'Validation failed', [{ field: 'finishDate', message: 'finishDate cannot be before startDate' }]);
   const [res] = await db.query(
     'INSERT INTO user_books (user_id, book_id, status, rating, review, start_date, finish_date) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    [userId, bookId, status, rating ?? null, review ?? null, startDate ?? null, finishDate ?? null]);
+    [userId, bookId, next.status, rating ?? null, review ?? null, next.startDate, next.finishDate]);
   return getEntry(userId, res.insertId);
 }
 
 async function updateEntry(userId, id, value) {
   const current = await getEntry(userId, id); // 404 / 403
-  const next = { ...current, ...value };
-  // moving to another shelf fills in the matching date if the reader did not give one
-  if (value.status === 'reading' && !next.startDate) next.startDate = today();
-  if (value.status === 'read' && !next.finishDate) next.finishDate = today();
+  assertNotBeforeRelease(current.book.publicationYear, value);
+  const next = applyShelfRules({ ...current, ...value }, value);
   if (next.startDate && next.finishDate && next.finishDate < next.startDate) throw new HttpError(400, 'Validation failed', [{ field: 'finishDate', message: 'finishDate cannot be before startDate' }]);
   await db.query('UPDATE user_books SET status = ?, rating = ?, review = ?, start_date = ?, finish_date = ? WHERE id = ? AND user_id = ?',
     [next.status, next.rating, next.review, next.startDate, next.finishDate, id, userId]);
