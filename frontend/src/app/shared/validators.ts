@@ -39,3 +39,20 @@ export function dateOrder(start: string, finish: string): ValidatorFn {
     return a && b && b < a ? { dateOrder: true } : null;
   };
 }
+
+// Local date as 'YYYY-MM-DD' (not toISOString(), which uses UTC and can be off by one day)
+export function todayLocal(): string {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+// Custom validator 5 (on one date control): not before `min` and not after `max` ('YYYY-MM-DD' strings).
+export function dateRange(min: string | null, max: string | null): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const v = control.value as string | null;
+    if (!v) return null;
+    if (min && v < min) return { beforeMin: true };
+    if (max && v > max) return { afterMax: true };
+    return null;
+  };
+}
