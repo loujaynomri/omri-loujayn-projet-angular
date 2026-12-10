@@ -90,14 +90,25 @@ export class ShelfPanelComponent {
   add(shelf: Shelf): void {
     this.run(this.library.add(this._bookId(), shelf), 'Added to your library');
   }
-  move(shelf: Shelf): void {
+  async move(shelf: Shelf): Promise<void> {
     const e = this.entry();
-    if (e && e.status !== shelf) this.run(this.library.update(e.id, { status: shelf }), 'Moved to “' + { tbr: 'Want to read', reading: 'Currently reading', read: 'Read' }[shelf] + '”');
+    if (!e || e.status === shelf) return;
+    // going back to "Want to read" deletes the board of the book, so the reader must agree first
+    if (shelf === 'tbr' && e.boardId) {
+      const ok = await this.confirm.ask({
+        title: 'Move back to “Want to read”?',
+        message: 'This book will lose its board: your quotes, pictures and songs are deleted for good.',
+        confirmLabel: 'Move and delete the board', danger: true,
+      });
+      if (!ok) return;
+    }
+    this.run(this.library.update(e.id, { status: shelf }), 'Moved to “' + { tbr: 'Want to read', reading: 'Currently reading', read: 'Read' }[shelf] + '”');
   }
   async remove(id: number): Promise<void> {
+    const hasBoard = !!this.entry()?.boardId;
     const ok = await this.confirm.ask({
       title: 'Remove this book?',
-      message: 'It will leave your library, and your rating, review and dates will be lost.',
+      message: 'It will leave your library, and your rating, review and dates will be lost' + (hasBoard ? ', together with its board (quotes, pictures and songs).' : '.'),
       confirmLabel: 'Remove', danger: true,
     });
     if (ok) this.run(this.library.remove(id), 'Removed from your library');

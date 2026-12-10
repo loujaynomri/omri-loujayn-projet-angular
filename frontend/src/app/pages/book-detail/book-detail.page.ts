@@ -1,13 +1,17 @@
 import { DecimalPipe } from '@angular/common';
-import { Component, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { catchError, map, of, startWith, switchMap } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
+import { BoardService } from '../../core/board.service';
 import { BookService } from '../../core/book.service';
+import { LibraryService } from '../../core/library.service';
 import { BookDetail } from '../../core/models';
+import { BoardCardComponent } from '../../shared/board-card.component';
+import { BoardComponent } from '../../shared/board.component';
 import { BookStripComponent } from '../../shared/book-strip.component';
 import { CoverComponent } from '../../shared/cover.component';
 import { CompactNumberPipe, RatingLabelPipe } from '../../shared/pipes';
@@ -18,7 +22,7 @@ type DetailState = { status: 'loading' } | { status: 'ok'; book: BookDetail } | 
 
 @Component({
   selector: 'app-book-detail-page',
-  imports: [RouterLink, CoverComponent, StarRatingComponent, ShelfPanelComponent, BookStripComponent, DecimalPipe, RatingLabelPipe, CompactNumberPipe],
+  imports: [RouterLink, BoardCardComponent, BoardComponent, CoverComponent, StarRatingComponent, ShelfPanelComponent, BookStripComponent, DecimalPipe, RatingLabelPipe, CompactNumberPipe],
   templateUrl: './book-detail.page.html',
   styleUrl: './book-detail.page.scss',
 })
@@ -29,6 +33,8 @@ export class BookDetailPage {
   private readonly books = inject(BookService);
   private readonly title = inject(Title);
   readonly auth = inject(AuthService);
+  readonly library = inject(LibraryService);
+  private readonly boardApi = inject(BoardService);
 
   readonly state = toSignal(
     toObservable(this.id).pipe(
@@ -54,9 +60,34 @@ export class BookDetailPage {
     { initialValue: [] },
   );
 
+  // Public boards that other readers made for this book
+  readonly bookBoards = toSignal(
+    toObservable(this.id).pipe(switchMap((id) => this.boardApi.forBook(Number(id)).pipe(map((p) => p.data), catchError(() => of([]))))),
+    { initialValue: [] },
+  );
+
   readonly expanded = signal(false);
 
+  // ----- "board mode" -----
+  // A book on the Reading or Read shelf shows ITS BOARD (the reader's own page for the book) instead of the catalogue page.
+  // A book on Want to read, or outside the library, shows the normal catalogue page. Leaving the shelves deletes the board.
+  readonly bookId = computed(() => Number(this.id()));
+  readonly entry = computed(() => this.library.entries().find((e) => e.book.id === this.bookId()));
+  readonly boardMode = computed(() => { const e = this.entry(); return !!e && (e.status === 'reading' || e.status === 'read'); });
+  // while the library is loading we do not know yet which page to show
+  readonly deciding = computed(() => this.auth.isLoggedIn() && !this.library.loaded());
+  private creating = false;
+
   constructor() {
+    this.library.ensureLoaded();
+    // Safety net: a reading / read book whose board is missing (old data) gets one created, then the library is refreshed.
+    effect(() => {
+      const e = this.entry();
+      if (e && (e.status === 'reading' || e.status === 'read') && e.boardId === null && !this.creating) {
+        this.creating = true;
+        untracked(() => this.boardApi.create(e.id).subscribe({ next: () => this.library.load().subscribe({ complete: () => (this.creating = false) }), error: () => (this.creating = false) }));
+      }
+    });
     effect(() => {
       const s = this.state();
       if (s.status === 'ok') this.title.setTitle(`${s.book.title} · Curio`);

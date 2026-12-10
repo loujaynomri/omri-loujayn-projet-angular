@@ -16,6 +16,22 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/book-detail/book-detail.page').then((m) => m.BookDetailPage),
   },
   {
+    path: 'boards/:id',
+    title: 'Board · Curio',
+    loadComponent: () => import('./pages/board/board.page').then((m) => m.BoardPage),
+  },
+  {
+    path: 'community',
+    title: 'Community · Curio',
+    loadComponent: () => import('./pages/community/community.page').then((m) => m.CommunityPage),
+  },
+  {
+    path: 'library/read/:year/:month',
+    title: 'Read this month · Curio',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/library-month/library-month.page').then((m) => m.LibraryMonthPage),
+  },
+  {
     path: 'library',
     title: 'My library · Curio',
     canActivate: [authGuard],

@@ -9,12 +9,32 @@ export interface MonthFolder { month: number; books: LibraryEntry[]; } // month:
 // The day a book counts as read. Old rows without a finish date fall back to the day they were added.
 export const readDate = (e: LibraryEntry): string => (e.finishDate ?? e.dateAdded).slice(0, 10);
 
-// Years to offer in the select: every year with a read book, plus the current one, newest first.
-export function yearsOf(entries: LibraryEntry[], currentYear: number): number[] {
-  const years = new Set<number>([currentYear]);
+// Years to offer in the select: every year from the current one back to 1950 (a reader may have read books before joining Curio),
+// plus any older year that already holds a book.
+export const FIRST_YEAR = 1950;
+export function allYears(entries: LibraryEntry[], currentYear: number, from = FIRST_YEAR): number[] {
+  const years = new Set<number>();
+  for (let y = currentYear; y >= from; y--) years.add(y);
   entries.forEach((e) => years.add(Number(readDate(e).slice(0, 4))));
   return [...years].sort((a, b) => b - a);
 }
+
+// One line per month, shown when a month holds no book
+const EMPTY_LINES = [
+  'January slept in. No pages turned.',
+  'Not a single book in February. The shelf is pretending it did not notice.',
+  'March came and went without a chapter.',
+  'April showers, but no bookish ones.',
+  'May is quiet. The bookmarks are lonely.',
+  'June is empty. Even the sun is waiting for a story.',
+  'July: zero books, maximum beach (or so we hope).',
+  'August left the library untouched.',
+  'September is blank. The new term ate the reading time.',
+  'October has no books, only spooky silence.',
+  'November is empty. Cosy blanket, no book yet.',
+  'December is bare. Maybe a book is under the tree?',
+];
+export const emptyLine = (month: number): string => EMPTY_LINES[month - 1];
 
 // 12 folders for one year. Books keep the order of the list they come from (so the sort chosen by the reader still applies).
 export function groupByMonth(entries: LibraryEntry[], year: number): MonthFolder[] {
