@@ -17,6 +17,11 @@ module.exports = swaggerJsdoc({
       { name: 'Books', description: 'The shared book catalogue' },
       { name: 'Genres', description: 'Book genres' },
       { name: 'Library', description: 'My personal library: shelves, ratings, reviews, dates' },
+      { name: 'Boards', description: 'The scrapbook of one reader for one book (exists while the book is on the reading or read shelf)' },
+      { name: 'Quotes', description: 'Favourite passages on a board' },
+      { name: 'Soundtracks', description: 'Spotify tracks, albums and playlists on a board' },
+      { name: 'Images', description: 'Moodboard pictures (2 MB, jpg / png / webp, 6 per board)' },
+      { name: 'Community', description: 'Public boards, likes and comments' },
       { name: 'Account', description: 'My settings: username, email, password, delete account' },
     ],
     components: {
@@ -132,6 +137,67 @@ module.exports = swaggerJsdoc({
             id: { type: 'integer' }, rating: { type: 'integer', nullable: true }, review: { type: 'string', nullable: true },
             date: { type: 'string' }, user: { type: 'object', properties: { username: { type: 'string' }, avatarPath: { type: 'string', nullable: true } } },
           },
+        },
+        Board: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer' }, title: { type: 'string' }, description: { type: 'string', nullable: true },
+            pinterestUrl: { type: 'string', nullable: true }, visibility: { type: 'string', enum: ['private', 'public'] },
+            commentsEnabled: { type: 'boolean' }, createdAt: { type: 'string' }, isOwner: { type: 'boolean' },
+            owner: { type: 'object', properties: { username: { type: 'string' }, avatarPath: { type: 'string', nullable: true } } },
+            book: { type: 'object', properties: { id: { type: 'integer' }, title: { type: 'string' }, author: { type: 'string' }, coverUrl: { type: 'string', nullable: true } } },
+            reading: { type: 'object', properties: { status: { type: 'string' }, rating: { type: 'integer', nullable: true }, review: { type: 'string', nullable: true }, startDate: { type: 'string', nullable: true }, finishDate: { type: 'string', nullable: true } } },
+            quotes: { type: 'array', items: { $ref: '#/components/schemas/Quote' } },
+            images: { type: 'array', items: { $ref: '#/components/schemas/BoardImage' } },
+            soundtracks: { type: 'array', items: { $ref: '#/components/schemas/Soundtrack' } },
+            likeCount: { type: 'integer' }, commentCount: { type: 'integer' }, likedByMe: { type: 'boolean' },
+          },
+        },
+        BoardInput: {
+          type: 'object',
+          properties: {
+            title: { type: 'string', maxLength: 150 }, description: { type: 'string', maxLength: 500, nullable: true },
+            pinterestUrl: { type: 'string', nullable: true, example: 'https://www.pinterest.com/me/my-board/' },
+            visibility: { type: 'string', enum: ['private', 'public'] }, commentsEnabled: { type: 'boolean' },
+          },
+        },
+        Quote: {
+          type: 'object',
+          properties: { id: { type: 'integer' }, quoteText: { type: 'string' }, pageNumber: { type: 'integer', nullable: true }, personalNote: { type: 'string', nullable: true }, style: { type: 'string', enum: ['parchment', 'wine', 'olive', 'night', 'gold'] } },
+        },
+        QuoteInput: {
+          type: 'object', required: ['quoteText'],
+          properties: { quoteText: { type: 'string', maxLength: 2000 }, pageNumber: { type: 'integer', nullable: true }, personalNote: { type: 'string', maxLength: 500, nullable: true }, style: { type: 'string', enum: ['parchment', 'wine', 'olive', 'night', 'gold'] } },
+        },
+        Soundtrack: {
+          type: 'object',
+          properties: { id: { type: 'integer' }, spotifyUrl: { type: 'string' }, title: { type: 'string', nullable: true }, description: { type: 'string', nullable: true }, mediaType: { type: 'string', enum: ['track', 'album', 'playlist'] } },
+        },
+        SoundtrackInput: {
+          type: 'object', required: ['spotifyUrl'],
+          properties: { spotifyUrl: { type: 'string', example: 'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M' }, title: { type: 'string', maxLength: 150, nullable: true }, description: { type: 'string', maxLength: 300, nullable: true } },
+        },
+        BoardImage: {
+          type: 'object',
+          properties: { id: { type: 'integer' }, filePath: { type: 'string', example: '/uploads/3f9a0c1d.jpg' }, altText: { type: 'string', nullable: true }, caption: { type: 'string', nullable: true }, displayOrder: { type: 'integer' } },
+        },
+        Comment: {
+          type: 'object',
+          properties: { id: { type: 'integer' }, body: { type: 'string' }, createdAt: { type: 'string' }, canDelete: { type: 'boolean' }, user: { type: 'object', properties: { username: { type: 'string' }, avatarPath: { type: 'string', nullable: true } } } },
+        },
+        LikeState: { type: 'object', properties: { liked: { type: 'boolean' }, likeCount: { type: 'integer' } } },
+        BoardCard: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer' }, title: { type: 'string' }, description: { type: 'string', nullable: true }, firstImage: { type: 'string', nullable: true }, quoteCount: { type: 'integer' },
+            book: { type: 'object', properties: { id: { type: 'integer' }, title: { type: 'string' }, author: { type: 'string' }, coverUrl: { type: 'string', nullable: true } } },
+            owner: { type: 'object', properties: { username: { type: 'string' }, avatarPath: { type: 'string', nullable: true } } },
+            likeCount: { type: 'integer' }, commentCount: { type: 'integer' }, likedByMe: { type: 'boolean' },
+          },
+        },
+        BoardPage: {
+          type: 'object',
+          properties: { data: { type: 'array', items: { $ref: '#/components/schemas/BoardCard' } }, page: { type: 'integer' }, limit: { type: 'integer' }, total: { type: 'integer' }, totalPages: { type: 'integer' } },
         },
         Genre: {
           type: 'object',

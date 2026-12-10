@@ -22,7 +22,37 @@
     }
     @case ('ok') {
       @if (state(); as s) {
-        @if (s.status === 'ok') {
+        @if (s.status === 'ok' && deciding()) {
+          <div class="layout" aria-busy="true">
+            <div class="sk sk-cover"></div>
+            <div class="sk-col"><div class="sk sk-title"></div><div class="sk sk-line"></div><div class="sk sk-line short"></div></div>
+          </div>
+        } @else if (s.status === 'ok' && boardMode() && entry(); as e) {
+          <nav class="crumbs" aria-label="Breadcrumb"><a routerLink="/library">My library</a> <span aria-hidden="true">/</span> <span>{{ s.book.title }}</span></nav>
+          <section class="board-hero">
+            <div class="hero-cover"><app-cover [url]="s.book.coverUrl" [title]="s.book.title" /></div>
+            <div class="hero-info">
+              <p class="eyebrow">Your board</p>
+              <h1>{{ s.book.title }}</h1>
+              <p class="by">by <a routerLink="/" [queryParams]="{ q: s.book.author.name }">{{ s.book.author.name }}</a></p>
+              <ul class="genres" aria-label="Genres">
+                @for (g of s.book.genres; track g) { <li><span class="chip">{{ g }}</span></li> }
+              </ul>
+              <app-shelf-panel [bookId]="s.book.id" />
+            </div>
+          </section>
+          @if (e.boardId) {
+            <app-board [boardId]="e.boardId" [editable]="true" />
+          } @else {
+            <p class="muted" aria-busy="true">Preparing your board…</p>
+          }
+          @if (s.book.description) {
+            <details class="about-book">
+              <summary>About this book</summary>
+              <p class="desc">{{ s.book.description }}</p>
+            </details>
+          }
+        } @else if (s.status === 'ok') {
           <nav class="crumbs" aria-label="Breadcrumb"><a routerLink="/">Discover</a> <span aria-hidden="true">/</span> <span>{{ s.book.title }}</span></nav>
 
           <article class="layout">
@@ -76,6 +106,15 @@
                       </li>
                     }
                   </ul>
+                </section>
+              }
+
+              @if (bookBoards().length) {
+                <section class="reviews">
+                  <h2>Boards by readers</h2>
+                  <div class="mason">
+                    @for (b of bookBoards(); track b.id) { <app-board-card [board]="b" /> }
+                  </div>
                 </section>
               }
 

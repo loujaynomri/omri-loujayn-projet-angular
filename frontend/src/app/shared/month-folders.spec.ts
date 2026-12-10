@@ -1,5 +1,5 @@
 import { LibraryEntry } from '../core/models';
-import { groupByMonth, latestMonthWithBooks, yearsOf } from './month-folders';
+import { allYears, emptyLine, groupByMonth, latestMonthWithBooks } from './month-folders';
 
 const book = (id: number, finishDate: string | null): LibraryEntry => ({
   id, status: 'read', rating: null, review: null, dateAdded: '2026-12-01T10:00:00', startDate: null, finishDate,
@@ -20,9 +20,20 @@ describe('month folders', () => {
     expect(groupByMonth(list, 2026)[11].books.map((b) => b.id)).toEqual([4]); // December
   });
 
-  it('lists the years, newest first, and always includes the current year', () => {
-    expect(yearsOf(list, 2026)).toEqual([2026, 2025]);
-    expect(yearsOf([], 2026)).toEqual([2026]);
+  it('lists every year from now back to 1950, newest first', () => {
+    const y = allYears(list, 2026);
+    expect(y[0]).toBe(2026);
+    expect(y[y.length - 1]).toBe(1950);
+    expect(y.length).toBe(77);
+    expect(y).toContain(1999);
+  });
+
+  it('adds a year older than 1950 when a book was read then', () => {
+    expect(allYears([book(9, '1948-05-01')], 2026).at(-1)).toBe(1948);
+  });
+
+  it('has a funny line for each month', () => {
+    for (let m = 1; m <= 12; m++) expect(emptyLine(m).length).toBeGreaterThan(10);
   });
 
   it('finds the latest month with books', () => {
