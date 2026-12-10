@@ -1,6 +1,14 @@
 const { isDate } = require('./common');
 const STATUSES = ['tbr', 'reading', 'read'];
 
+// Latest date accepted: today + 1 day. The extra day avoids refusing a reader whose local date is
+// already "tomorrow" compared to the server clock (time zones).
+function latestAllowedDate() {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
+}
+
 // body of POST (create=true) and PATCH (create=false) /api/me/library
 function validateLibraryEntry(body, create) {
   const errors = [];
@@ -31,6 +39,7 @@ function validateLibraryEntry(body, create) {
     if (b[f] === undefined) continue;
     if (b[f] === null || b[f] === '') value[f] = null;
     else if (!isDate(b[f])) fail(f, `${f} must be a date like 2026-12-31 (or null)`);
+    else if (b[f] > latestAllowedDate()) fail(f, `${f} cannot be in the future`);
     else value[f] = b[f];
   }
   if (value.startDate && value.finishDate && value.finishDate < value.startDate) fail('finishDate', 'finishDate cannot be before startDate');
