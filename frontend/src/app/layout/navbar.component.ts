@@ -17,6 +17,7 @@ import { AvatarComponent } from '../shared/avatar.component';
 
         <ul class="links">
           <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Discover</a></li>
+          <li><a routerLink="/community" routerLinkActive="active">Community</a></li>
           @if (auth.isLoggedIn()) { <li><a routerLink="/library" routerLinkActive="active">My library</a></li> }
         </ul>
 

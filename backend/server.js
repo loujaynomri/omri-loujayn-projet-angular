@@ -8,12 +8,17 @@ const cors = require('cors');
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./src/swagger');
 const { ensureDefaultAccounts } = require('./src/services/defaultAccounts');
+const { UPLOAD_DIR } = require('./src/middleware/upload');
+const boardService = require('./src/services/boardService');
 
 const app = express();
 const PORT = process.env.PORT || process.env.BACKEND_PORT || 5000;
 
 app.use(cors({ origin: ['http://localhost:4200'] }));
 app.use(express.json());
+
+// Uploaded images (moodboards). 'nosniff' makes the browser treat them as images only, never as a page or script.
+app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: '7d', setHeaders: (res) => res.set('X-Content-Type-Options', 'nosniff') }));
 
 // Swagger UI (API documentation)
 app.use('/swagger', swaggerUi.serve, swaggerUi.setup(swaggerSpec, { customSiteTitle: 'Curio API docs' }));
@@ -26,6 +31,7 @@ app.use('/api/books', require('./src/routes/books'));
 app.use('/api/genres', require('./src/routes/genres'));
 app.use('/api/me/library', require('./src/routes/library'));
 app.use('/api/me', require('./src/routes/me'));
+app.use('/api', require('./src/routes/boards')); // boards, quotes, soundtracks, images, comments, likes, community
 
 // 404 for unknown API routes
 app.use('/api', (req, res) => res.status(404).json({ message: 'Route not found' }));
@@ -42,5 +48,8 @@ app.listen(PORT, () => {
   console.log(`Curio API running on http://localhost:${PORT}`);
   console.log(`Swagger UI on http://localhost:${PORT}/swagger`);
   if (!process.env.JWT_SECRET) console.warn('WARNING: JWT_SECRET is not set, protected routes will not work.');
-  ensureDefaultAccounts().catch((e) => console.error('Could not create the default accounts:', e.message));
+  ensureDefaultAccounts()
+    .then(() => boardService.backfillBoards())
+    .then((n) => { if (n) console.log(`Created ${n} missing board(s) for books already on the reading / read shelves`); })
+    .catch((e) => console.error('Start-up tasks failed:', e.message));
 });

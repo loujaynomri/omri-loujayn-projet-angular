@@ -1,6 +1,7 @@
 // A reader's personal library (table user_books). Every query is filtered by the owner's id.
 const db = require('../db');
 const HttpError = require('../utils/httpError');
+const boards = require('./boardService');
 
 const SORTS = { added: 'ub.date_added', title: 'b.title', author: 'a.name', rating: 'ub.rating', finished: 'ub.finish_date' };
 
@@ -86,6 +87,7 @@ async function addToLibrary(userId, { bookId, status, rating, review, startDate,
   const [res] = await db.query(
     'INSERT INTO user_books (user_id, book_id, status, rating, review, start_date, finish_date) VALUES (?, ?, ?, ?, ?, ?, ?)',
     [userId, bookId, next.status, rating ?? null, review ?? null, next.startDate, next.finishDate]);
+  if (next.status !== 'tbr') await boards.ensureBoard(res.insertId);
   return getEntry(userId, res.insertId);
 }
 
@@ -96,12 +98,15 @@ async function updateEntry(userId, id, value) {
   if (next.startDate && next.finishDate && next.finishDate < next.startDate) throw new HttpError(400, 'Validation failed', [{ field: 'finishDate', message: 'finishDate cannot be before startDate' }]);
   await db.query('UPDATE user_books SET status = ?, rating = ?, review = ?, start_date = ?, finish_date = ? WHERE id = ? AND user_id = ?',
     [next.status, next.rating, next.review, next.startDate, next.finishDate, id, userId]);
+  // the board follows the shelf: reading / read -> a board exists; tbr -> the board (quotes, songs, images) is deleted
+  if (next.status === 'tbr') await boards.deleteBoardOfEntry(id); else await boards.ensureBoard(id);
   return getEntry(userId, id);
 }
 
 async function removeEntry(userId, id) {
   await getEntry(userId, id);
-  await db.query('DELETE FROM user_books WHERE id = ? AND user_id = ?', [id, userId]); // the board is deleted by ON DELETE CASCADE
+  await boards.deleteBoardOfEntry(id); // deletes the board and its image files
+  await db.query('DELETE FROM user_books WHERE id = ? AND user_id = ?', [id, userId]);
 }
 
 // Public reviews of a book: only from readers whose shelf for that status is public.

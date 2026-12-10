@@ -93,3 +93,58 @@ export interface PublicReview {
   date: string;
   user: { username: string; avatarPath: string | null };
 }
+
+// ---------- Boards (the scrapbook of one reader for one book) ----------
+export type QuoteStyle = 'parchment' | 'wine' | 'olive' | 'night' | 'gold';
+export type SoundtrackType = 'track' | 'album' | 'playlist';
+
+export interface BoardQuote { id: number; quoteText: string; pageNumber: number | null; personalNote: string | null; style: QuoteStyle; }
+export interface BoardImage { id: number; filePath: string; altText: string | null; caption: string | null; displayOrder: number; }
+export interface BoardSoundtrack { id: number; spotifyUrl: string; title: string | null; description: string | null; mediaType: SoundtrackType; }
+
+export interface Board {
+  id: number;
+  title: string;
+  description: string | null;
+  pinterestUrl: string | null;
+  visibility: Visibility;
+  commentsEnabled: boolean;
+  createdAt: string;
+  isOwner: boolean;
+  owner: { username: string; avatarPath: string | null };
+  book: { id: number; title: string; author: string; coverUrl: string | null };
+  reading: { status: Shelf; rating: number | null; review: string | null; startDate: string | null; finishDate: string | null };
+  quotes: BoardQuote[];
+  images: BoardImage[];
+  soundtracks: BoardSoundtrack[];
+  likeCount: number;
+  commentCount: number;
+  likedByMe: boolean;
+}
+
+export interface BoardUpdate {
+  title?: string;
+  description?: string | null;
+  pinterestUrl?: string | null;
+  visibility?: Visibility;
+  commentsEnabled?: boolean;
+}
+
+export interface QuoteInput { quoteText: string; pageNumber: number | null; personalNote: string | null; style: QuoteStyle; }
+
+// ---------- Community ----------
+export interface BoardCard {
+  id: number;
+  title: string;
+  description: string | null;
+  firstImage: string | null;
+  quoteCount: number;
+  book: { id: number; title: string; author: string; coverUrl: string | null };
+  owner: { username: string; avatarPath: string | null };
+  likeCount: number;
+  commentCount: number;
+  likedByMe: boolean;
+}
+export interface BoardCardPage { data: BoardCard[]; page: number; limit: number; total: number; totalPages: number; }
+export interface BoardComment { id: number; body: string; createdAt: string; canDelete: boolean; user: { username: string; avatarPath: string | null }; }
+export interface LikeState { liked: boolean; likeCount: number; }
