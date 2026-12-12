@@ -2,10 +2,11 @@ const router = require('express').Router();
 const asyncHandler = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
 const { intParam, numberParam, idParam } = require('../utils/params');
-const { requireAdmin } = require('../middleware/auth');
+const { requireAdmin, requireAuth, optionalAuth } = require('../middleware/auth');
 const { validateBook } = require('../validators/book');
 const books = require('../services/bookService');
 const library = require('../services/libraryService');
+const bookComments = require('../services/bookCommentService');
 
 /**
  * @openapi
@@ -22,6 +23,7 @@ const library = require('../services/libraryService');
  *       - { in: query, name: author, schema: { type: string }, description: "Part of the author's name", example: Maas }
  *       - { in: query, name: yearFrom, schema: { type: integer }, description: "Published in or after this year", example: 2010 }
  *       - { in: query, name: yearTo, schema: { type: integer }, description: "Published in or before this year", example: 2024 }
+ *       - { in: query, name: year, schema: { type: integer }, description: "Published exactly in this year (overrides yearFrom / yearTo)", example: 2014 }
  *       - { in: query, name: language, schema: { type: string }, description: "Language name", example: English }
  *       - { in: query, name: minRating, schema: { type: number, minimum: 0, maximum: 5 }, description: "Minimum average rating", example: 4 }
  *       - { in: query, name: trending, schema: { type: boolean }, description: "Only trending books" }
@@ -57,6 +59,7 @@ router.get('/', asyncHandler(async (req, res) => {
     author: text(author, 'author'),
     yearFrom: req.query.yearFrom === undefined ? undefined : intParam(req.query.yearFrom, { name: 'yearFrom', min: -3000, max: 3000 }),
     yearTo: req.query.yearTo === undefined ? undefined : intParam(req.query.yearTo, { name: 'yearTo', min: -3000, max: 3000 }),
+    year: req.query.year === undefined ? undefined : intParam(req.query.year, { name: 'year', min: -3000, max: 3000 }),
     language: text(language, 'language'),
     minRating: numberParam(req.query.minRating, { name: 'minRating', min: 0, max: 5 }),
     trending: trending === 'true',
@@ -185,6 +188,66 @@ router.get('/:id/reviews', asyncHandler(async (req, res) => {
   const id = idParam(req.params.id);
   if (!(await books.getBook(id))) throw new HttpError(404, 'Book not found');
   res.json(await library.publicReviews(id));
+}));
+
+/**
+ * @openapi
+ * /api/books/{id}/comments:
+ *   get:
+ *     tags: [Books]
+ *     summary: Comments under a book
+ *     description: Public, no login needed. Newest first.
+ *     parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
+ *     security: [{}, { bearerAuth: [] }]
+ *     responses:
+ *       200: { description: The comments, content: { application/json: { schema: { type: array, items: { type: object } } } } }
+ *       404: { $ref: '#/components/responses/NotFound' }
+ *   post:
+ *     tags: [Books]
+ *     summary: Comment a book
+ *     description: Needs an account.
+ *     security: [{ bearerAuth: [] }]
+ *     parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
+ *     requestBody:
+ *       required: true
+ *       content: { application/json: { schema: { type: object, required: [body], properties: { body: { type: string, maxLength: 1000 } } } } }
+ *     responses:
+ *       201: { description: The new comment, content: { application/json: { schema: { type: object } } } }
+ *       400: { $ref: '#/components/responses/BadRequest' }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       404: { $ref: '#/components/responses/NotFound' }
+ */
+router.get('/:id/comments', optionalAuth, asyncHandler(async (req, res) => {
+  const id = idParam(req.params.id);
+  if (!(await books.getBook(id))) throw new HttpError(404, 'Book not found');
+  res.json(await bookComments.list(id, req.user));
+}));
+router.post('/:id/comments', requireAuth, asyncHandler(async (req, res) => {
+  const body = req.body && typeof req.body.body === 'string' ? req.body.body.trim() : '';
+  if (!body || body.length > 1000) throw new HttpError(400, 'Validation failed', [{ field: 'body', message: 'the comment must be 1 to 1000 characters' }]);
+  res.status(201).json(await bookComments.add(idParam(req.params.id), req.user, body));
+}));
+
+/**
+ * @openapi
+ * /api/books/{id}/comments/{commentId}:
+ *   delete:
+ *     tags: [Books]
+ *     summary: Delete a comment under a book
+ *     description: Its author or an administrator.
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: integer } }
+ *       - { in: path, name: commentId, required: true, schema: { type: integer } }
+ *     responses:
+ *       204: { description: Deleted }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/NotFound' }
+ */
+router.delete('/:id/comments/:commentId', requireAuth, asyncHandler(async (req, res) => {
+  await bookComments.remove(idParam(req.params.id), idParam(req.params.commentId), req.user);
+  res.status(204).end();
 }));
 
 /**

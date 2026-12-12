@@ -53,7 +53,7 @@ async function withGenres(rows) {
 const likeEscape = (s) => s.replace(/[\\%_]/g, '\\$&');
 
 // ---------- list with search, filters, sorting and pagination ----------
-async function listBooks({ q, genres, author, yearFrom, yearTo, language, minRating, trending, sort, order, page, limit }) {
+async function listBooks({ q, genres, author, year, yearFrom, yearTo, language, minRating, trending, sort, order, page, limit }) {
   const where = [];
   const params = [];
 
@@ -67,8 +67,11 @@ async function listBooks({ q, genres, author, yearFrom, yearTo, language, minRat
     params.push(genres);
   }
   if (author) { where.push('a.name LIKE ?'); params.push(`%${likeEscape(author)}%`); }
-  if (yearFrom !== undefined) { where.push('b.publication_year >= ?'); params.push(yearFrom); }
-  if (yearTo !== undefined) { where.push('b.publication_year <= ?'); params.push(yearTo); }
+  if (year !== undefined) { where.push('b.publication_year = ?'); params.push(year); } // exact year wins over the range
+  else {
+    if (yearFrom !== undefined) { where.push('b.publication_year >= ?'); params.push(yearFrom); }
+    if (yearTo !== undefined) { where.push('b.publication_year <= ?'); params.push(yearTo); }
+  }
   if (language) { where.push('b.language = ?'); params.push(language); }
   if (minRating !== undefined) { where.push(`${RATING} >= ?`); params.push(minRating); }
   if (trending) where.push('b.is_trending = 1');

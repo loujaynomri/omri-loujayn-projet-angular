@@ -69,8 +69,10 @@ CREATE TABLE user_books (
   rating      TINYINT NULL CHECK (rating BETWEEN 1 AND 5),
   review      TEXT NULL,
   date_added  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  start_date  DATE NULL,
+  start_date  DATE NULL,                               -- a month-only date is stored as the 1st (start) or last day (finish) of the month
+  start_precision  ENUM('day','month') NOT NULL DEFAULT 'day',
   finish_date DATE NULL,
+  finish_precision ENUM('day','month') NOT NULL DEFAULT 'day',
   UNIQUE KEY uq_user_book (user_id, book_id),          -- a book only once per library
   FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
@@ -171,6 +173,18 @@ CREATE TABLE collection_likes (
   PRIMARY KEY (user_id, collection_id),
   FOREIGN KEY (user_id)       REFERENCES users(id)       ON DELETE CASCADE,
   FOREIGN KEY (collection_id) REFERENCES collections(id) ON DELETE CASCADE
+);
+
+-- comments under a book (everybody reads, readers with an account write)
+CREATE TABLE book_comments (
+  id         INT AUTO_INCREMENT PRIMARY KEY,
+  book_id    INT NOT NULL,
+  user_id    INT NOT NULL,
+  body       VARCHAR(1000) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (book_id) REFERENCES books(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_book_comments_book (book_id)
 );
 
 -- ---------- CHALLENGES ----------

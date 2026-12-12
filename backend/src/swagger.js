@@ -22,6 +22,8 @@ module.exports = swaggerJsdoc({
       { name: 'Soundtracks', description: 'Spotify tracks, albums and playlists on a board' },
       { name: 'Images', description: 'Moodboard pictures (2 MB, jpg / png / webp, 6 per board)' },
       { name: 'Community', description: 'Public boards, likes and comments' },
+      { name: 'Readers', description: 'Public profile of a reader (what they chose to share)' },
+      { name: 'Spotify', description: 'Title, cover and colour of Spotify links' },
       { name: 'Account', description: 'My settings: username, email, password, delete account' },
     ],
     components: {
@@ -97,8 +99,10 @@ module.exports = swaggerJsdoc({
             rating: { type: 'integer', minimum: 1, maximum: 5, nullable: true, example: 5 },
             review: { type: 'string', nullable: true, example: 'Could not put it down.' },
             dateAdded: { type: 'string', format: 'date-time' },
-            startDate: { type: 'string', format: 'date', nullable: true, example: '2026-11-02', description: 'Not before the book release year, not in the future' },
-            finishDate: { type: 'string', format: 'date', nullable: true, example: '2026-11-20' },
+            startDate: { type: 'string', nullable: true, example: '2026-11', description: "'YYYY-MM-DD', or 'YYYY-MM' when the reader only remembers the month. Not before the book release year, not in the future" },
+            startPrecision: { type: 'string', enum: ['day', 'month'] },
+            finishDate: { type: 'string', nullable: true, example: '2026-11-20', description: "'YYYY-MM-DD' or 'YYYY-MM'" },
+            finishPrecision: { type: 'string', enum: ['day', 'month'] },
             book: {
               type: 'object',
               properties: {
@@ -117,8 +121,9 @@ module.exports = swaggerJsdoc({
             status: { type: 'string', enum: ['tbr', 'reading', 'read'], default: 'tbr' },
             rating: { type: 'integer', minimum: 1, maximum: 5, nullable: true },
             review: { type: 'string', maxLength: 5000, nullable: true },
-            startDate: { type: 'string', format: 'date', nullable: true },
-            finishDate: { type: 'string', format: 'date', nullable: true },
+            startDate: { type: 'string', nullable: true, example: '2026-03', description: "'YYYY-MM-DD' or 'YYYY-MM' (month and year only)" },
+            finishDate: { type: 'string', nullable: true, example: '2026-04-18', description: "'YYYY-MM-DD' or 'YYYY-MM' (month and year only)" },
+
           },
         },
         LibraryUpdate: {

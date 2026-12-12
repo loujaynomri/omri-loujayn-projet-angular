@@ -1,4 +1,4 @@
-const { isDate } = require('./common');
+const { parsePartial } = require('../utils/dates');
 const STATUSES = ['tbr', 'reading', 'read'];
 
 // Latest date accepted: today + 1 day. The extra day avoids refusing a reader whose local date is
@@ -35,12 +35,15 @@ function validateLibraryEntry(body, create) {
     else if (typeof b.review !== 'string' || b.review.length > 5000) fail('review', 'review must be text of at most 5000 characters');
     else value.review = b.review.trim();
   }
+  // Dates: 'YYYY-MM' (the reader only remembers the month and the year) or 'YYYY-MM-DD'. See utils/dates.js.
   for (const f of ['startDate', 'finishDate']) {
     if (b[f] === undefined) continue;
-    if (b[f] === null || b[f] === '') value[f] = null;
-    else if (!isDate(b[f])) fail(f, `${f} must be a date like 2026-12-31 (or null)`);
-    else if (b[f] > latestAllowedDate()) fail(f, `${f} cannot be in the future`);
-    else value[f] = b[f];
+    const precisionKey = f === 'startDate' ? 'startPrecision' : 'finishPrecision';
+    if (b[f] === null || b[f] === '') { value[f] = null; value[precisionKey] = 'day'; continue; }
+    const p = parsePartial(b[f], f === 'startDate' ? 'start' : 'finish');
+    if (!p) fail(f, `${f} must be a month like 2026-03 or a date like 2026-03-15 (or null)`);
+    else if (p.precision === 'month' ? b[f] > latestAllowedDate().slice(0, 7) : b[f] > latestAllowedDate()) fail(f, `${f} cannot be in the future`);
+    else { value[f] = p.date; value[precisionKey] = p.precision; }
   }
   if (value.startDate && value.finishDate && value.finishDate < value.startDate) fail('finishDate', 'finishDate cannot be before startDate');
   if (!create && !Object.keys(value).length && !errors.length) fail('body', 'send at least one field to update');
