@@ -6,14 +6,14 @@ import { LibraryEntry, Shelf } from '../core/models';
 import { ToastService } from '../core/toast.service';
 import { CoverComponent } from './cover.component';
 import { EntryEditorComponent } from './entry-editor.component';
-import { ReadingStatusPipe } from './pipes';
-import { todayLocal } from './validators';
+import { ReadDatePipe, ReadingStatusPipe } from './pipes';
+import { ShelfDates, ShelfDatesComponent } from './shelf-dates.component';
 
 // One book of the library: cover, shelf selector, rating, review, dates, edit and remove.
 // Used by the shelves of My Library and by the "books read in <month>" page.
 @Component({
   selector: 'app-library-card',
-  imports: [RouterLink, CoverComponent, EntryEditorComponent, ReadingStatusPipe],
+  imports: [RouterLink, CoverComponent, EntryEditorComponent, ReadingStatusPipe, ReadDatePipe, ShelfDatesComponent],
   host: { role: 'listitem' },
   template: `
     @let e = entry();
@@ -30,21 +30,19 @@ import { todayLocal } from './validators';
           </select>
         </label>
 
-        @if (editing()) {
+        @if (pending(); as p) {
+          <app-shelf-dates [shelf]="p" [publicationYear]="e.book.publicationYear" [startValue]="e.startDate" [finishValue]="e.finishDate" [busy]="saving()" (confirmed)="confirmDates($event)" (cancelled)="pending.set(null)" />
+        } @else if (editing()) {
           <app-entry-editor [entry]="e" (saved)="editing.set(false)" (cancelled)="editing.set(false)" />
         } @else {
           @if (e.rating) { <p class="stars">{{ '★'.repeat(e.rating) }}<span class="off">{{ '★'.repeat(5 - e.rating) }}</span></p> }
           @if (e.review) { <p class="review">{{ e.review }}</p> }
 
           @if (e.status === 'reading') {
-            <p class="muted small">{{ e.startDate ? 'Started ' + e.startDate : 'Started today' }}</p>
-            <label class="finish">
-              <span>Finished on</span>
-              <input class="input" type="date" [min]="finishMin()" [max]="today" (change)="finish($any($event.target))" [attr.aria-label]="'Finish date of ' + e.book.title" />
-            </label>
-            <p class="muted small">Pick the day you finished it and it moves to “Read”.</p>
+            <p class="muted small">{{ e.startDate ? 'Started ' + (e.startDate | readDate) : 'Started today' }}</p>
+            <button type="button" class="btn btn-ghost btn-small finish" (click)="pending.set('read')" [attr.aria-label]="'I finished ' + e.book.title">I finished it</button>
           } @else if (e.status === 'read' && (e.startDate || e.finishDate)) {
-            <p class="muted small">{{ e.startDate ? 'Started ' + e.startDate : '' }}{{ e.startDate && e.finishDate ? ' · ' : '' }}{{ e.finishDate ? 'Finished ' + e.finishDate : '' }}</p>
+            <p class="muted small">{{ e.startDate ? 'Started ' + (e.startDate | readDate) : '' }}{{ e.startDate && e.finishDate ? ' · ' : '' }}{{ e.finishDate ? 'Finished ' + (e.finishDate | readDate) : '' }}</p>
           }
           <div class="row">
             <button type="button" class="btn btn-ghost btn-small" (click)="editing.set(true)">{{ e.status === 'tbr' ? 'Rate & review' : 'Edit details' }}</button>
@@ -64,7 +62,7 @@ import { todayLocal } from './validators';
     .stars .off { color: var(--sand-dark); }
     .review { white-space: pre-line; margin: 0; font-size: 0.92rem; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
     .small { font-size: 0.82rem; margin: 0; }
-    .finish { display: grid; gap: 4px; font-size: 0.85rem; font-weight: 600; }
+    .finish { justify-self: start; }
     .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
     .link-danger { background: none; border: 0; color: var(--danger); text-decoration: underline; cursor: pointer; font: inherit; font-size: 0.85rem; }
     .sr-only { position: absolute; left: -999px; }
@@ -81,26 +79,18 @@ export class LibraryCardComponent {
   private readonly confirm = inject(ConfirmService);
 
   readonly shelves: Shelf[] = ['tbr', 'reading', 'read'];
-  readonly today = todayLocal();
   readonly editing = signal(false);
+  // the shelf just chosen (Reading / Read): we ask WHEN (month and year at least) before saving
+  readonly pending = signal<'reading' | 'read' | null>(null);
+  readonly saving = signal(false);
 
-  // earliest finish date: the day it was started, or January 1st of the release year
-  finishMin(): string | null {
-    const e = this.entry();
-    const release = e.book.publicationYear ? `${e.book.publicationYear}-01-01` : null;
-    return e.startDate && (!release || e.startDate > release) ? e.startDate : release;
-  }
-
-  // Picking a finish date on a "Currently reading" book: the API moves it to "Read"
-  finish(input: HTMLInputElement): void {
-    const v = input.value;
-    if (!v) return;
-    const min = this.finishMin();
-    if (v > this.today) { input.value = ''; this.toasts.show('The finish date cannot be in the future.', 'error'); return; }
-    if (min && v < min) { input.value = ''; this.toasts.show(`The finish date cannot be before ${min}.`, 'error'); return; }
-    this.library.update(this.entry().id, { finishDate: v }).subscribe({
-      next: (u) => { this.toasts.show('Finished! Moved to “Read”.', 'success', 2600); this.changed.emit(u); },
-      error: () => { input.value = ''; this.toasts.show('Could not save the finish date.', 'error'); },
+  confirmDates(d: ShelfDates): void {
+    const shelf = this.pending();
+    if (!shelf) return;
+    this.saving.set(true);
+    this.library.update(this.entry().id, { status: shelf, startDate: d.startDate, finishDate: d.finishDate }).subscribe({
+      next: (u) => { this.saving.set(false); this.pending.set(null); this.toasts.show(shelf === 'read' ? 'Moved to “Read”.' : 'Moved to “Currently reading”.', 'success', 2400); this.changed.emit(u); },
+      error: () => { this.saving.set(false); this.toasts.show('Could not save these dates.', 'error'); },
     });
   }
 
@@ -116,6 +106,7 @@ export class LibraryCardComponent {
       });
       if (!ok) { select.value = e.status; return; } // put the dropdown back
     }
+    if (status !== 'tbr') { select.value = e.status; this.pending.set(status); return; } // asks when, then saves
     this.library.update(e.id, { status }).subscribe({
       next: (u) => this.changed.emit(u),
       error: () => { select.value = e.status; this.toasts.show('Could not move this book.', 'error'); },

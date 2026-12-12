@@ -23,7 +23,7 @@ import { LikeButtonComponent } from './like-button.component';
         <p class="book">{{ board().book.title }} <span class="muted">by {{ board().book.author }}</span></p>
         @if (board().description) { <p class="desc">{{ board().description }}</p> }
         <div class="foot">
-          <span class="who"><app-avatar [username]="board().owner.username" [size]="26" /> {{ board().owner.username }}</span>
+          <a class="who" [routerLink]="['/profile', board().owner.username]" [attr.aria-label]="'Profile of ' + board().owner.username"><app-avatar [username]="board().owner.username" [size]="26" /> {{ board().owner.username }}</a>
           <span class="stats">
             <app-like-button [boardId]="board().id" [startLiked]="board().likedByMe" [startCount]="board().likeCount" />
             <span class="muted small" [attr.aria-label]="board().commentCount + ' comments'">💬 {{ board().commentCount }}</span>
@@ -44,6 +44,7 @@ import { LikeButtonComponent } from './like-button.component';
     .desc { margin: 0; font-size: 0.88rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
     .who { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+    .who:hover { color: var(--wine); }
     .stats { display: inline-flex; align-items: center; gap: 10px; }
     .small { font-size: 0.85rem; }
   `,

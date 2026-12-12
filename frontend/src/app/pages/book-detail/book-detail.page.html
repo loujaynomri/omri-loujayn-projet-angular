@@ -38,7 +38,7 @@
               <ul class="genres" aria-label="Genres">
                 @for (g of s.book.genres; track g) { <li><span class="chip">{{ g }}</span></li> }
               </ul>
-              <app-shelf-panel [bookId]="s.book.id" />
+              <app-shelf-panel [bookId]="s.book.id" [bookYear]="s.book.publicationYear" />
             </div>
           </section>
           @if (e.boardId) {
@@ -52,6 +52,7 @@
               <p class="desc">{{ s.book.description }}</p>
             </details>
           }
+          <app-book-comments class="discussion" [bookId]="s.book.id" />
         } @else if (s.status === 'ok') {
           <nav class="crumbs" aria-label="Breadcrumb"><a routerLink="/">Discover</a> <span aria-hidden="true">/</span> <span>{{ s.book.title }}</span></nav>
 
@@ -93,7 +94,7 @@
                 </div>
               }
 
-              <app-shelf-panel [bookId]="s.book.id" />
+              <app-shelf-panel [bookId]="s.book.id" [bookYear]="s.book.publicationYear" />
 
               @if (reviews().length) {
                 <section class="reviews">
@@ -101,7 +102,7 @@
                   <ul>
                     @for (r of reviews(); track r.id) {
                       <li class="card rev">
-                        <p class="who"><strong>{{ r.user.username }}</strong> @if (r.rating) { <span class="gold">{{ '★'.repeat(r.rating) }}</span> }</p>
+                        <p class="who"><a [routerLink]="['/profile', r.user.username]"><strong>{{ r.user.username }}</strong></a> @if (r.rating) { <span class="gold">{{ '★'.repeat(r.rating) }}</span> }</p>
                         @if (r.review) { <p class="txt">{{ r.review }}</p> }
                       </li>
                     }
@@ -117,6 +118,8 @@
                   </div>
                 </section>
               }
+
+              <app-book-comments class="discussion" [bookId]="s.book.id" />
 
               @if (!auth.isLoggedIn()) {
                 <aside class="join card">

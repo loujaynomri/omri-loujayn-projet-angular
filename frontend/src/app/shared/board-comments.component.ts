@@ -39,7 +39,7 @@ import { AvatarComponent } from './avatar.component';
             <li class="card c">
               <app-avatar [username]="c.user.username" [size]="34" />
               <div class="main">
-                <p class="who"><strong>{{ c.user.username }}</strong> <span class="muted">{{ c.createdAt.slice(0, 10) }}</span></p>
+                <p class="who"><a [routerLink]="['/profile', c.user.username]"><strong>{{ c.user.username }}</strong></a> <span class="muted">{{ c.createdAt.slice(0, 10) }}</span></p>
                 <p class="txt">{{ c.body }}</p>
               </div>
               @if (c.canDelete) { <button type="button" class="del" (click)="remove(c)" [attr.aria-label]="'Delete the comment of ' + c.user.username">Delete</button> }

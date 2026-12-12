@@ -36,7 +36,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
               <header class="visit card">
                 <a [routerLink]="['/books', b.book.id]" class="vcover"><app-cover [url]="b.book.coverUrl" [title]="b.book.title" /></a>
                 <div>
-                  <p class="eyebrow">A board by {{ b.owner.username }}</p>
+                  <p class="eyebrow">A board by <a [routerLink]="['/profile', b.owner.username]">{{ b.owner.username }}</a></p>
                   <h1>{{ b.title }}</h1>
                   <p class="muted">for <strong>{{ b.book.title }}</strong> by {{ b.book.author }}</p>
                   @if (b.description) { <p>{{ b.description }}</p> }

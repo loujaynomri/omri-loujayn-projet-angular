@@ -20,6 +20,7 @@ export function filtersFromParams(params: ParamReader): BookFilters {
     q: params.get('q')?.trim() || undefined,
     genre: params.get('genre') || undefined,
     author: params.get('author') || undefined,
+    year: toInt(params.get('year')),
     yearFrom: toInt(params.get('yearFrom')),
     yearTo: toInt(params.get('yearTo')),
     minRating: minRating && !Number.isNaN(Number(minRating)) && Number(minRating) > 0 ? Number(minRating) : undefined,
@@ -34,6 +35,7 @@ export function filtersToParams(f: BookFilters): Record<string, string | number>
   if (f.q) out['q'] = f.q;
   if (f.genre) out['genre'] = f.genre;
   if (f.author) out['author'] = f.author;
+  if (f.year !== undefined) out['year'] = f.year;
   if (f.yearFrom !== undefined) out['yearFrom'] = f.yearFrom;
   if (f.yearTo !== undefined) out['yearTo'] = f.yearTo;
   if (f.minRating) out['minRating'] = f.minRating;

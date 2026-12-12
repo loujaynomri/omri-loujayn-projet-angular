@@ -113,14 +113,11 @@ async function changeEmail(id, email, currentPassword) {
   return getUserById(id);
 }
 
-// Deleting needs the password, and the last administrator can never delete themselves.
+// Deleting needs the password. An administrator account can never be deleted from here (the settings page does not even offer it).
 async function deleteAccount(id, currentPassword) {
-  await assertPassword(id, currentPassword);
   const [[me]] = await db.query('SELECT role FROM users WHERE id = ?', [id]);
-  if (me.role === 'admin') {
-    const [[{ n }]] = await db.query("SELECT COUNT(*) AS n FROM users WHERE role = 'admin'");
-    if (n <= 1) throw new HttpError(400, 'You are the only administrator, so this account cannot be deleted.');
-  }
+  if (me && me.role === 'admin') throw new HttpError(403, 'An administrator account cannot be deleted');
+  await assertPassword(id, currentPassword);
   await deleteUser(id);
 }
 
@@ -143,7 +140,7 @@ async function deleteUser(id) {
 function removeUploadedFile(filePath) {
   if (!filePath || !filePath.startsWith('/uploads/')) return;
   const full = path.join(__dirname, '..', '..', 'uploads', path.basename(filePath));
-  fs.unlink(full, () => {});
+  fs.unlink(full, (err) => { if (err && err.code !== 'ENOENT') console.error('Could not delete', full, err.message); });
 }
 
 module.exports = { createUser, getUserById, getUserByUsername, authenticate, signToken, updateProfile, changePassword, changeEmail, isAvailable, assertPassword, deleteAccount, setAvatar, deleteUser, removeUploadedFile };

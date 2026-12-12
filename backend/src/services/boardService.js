@@ -4,13 +4,14 @@ const db = require('../db');
 const fs = require('fs');
 const HttpError = require('../utils/httpError');
 const { removeUploadedFile } = require('./userService');
+const { displayDate } = require('../utils/dates');
 
 const MAX_IMAGES = 6;
 
 // Loads a board with its owner and book. Throws 404.
 async function loadBoard(id) {
   const [rows] = await db.query(
-    `SELECT bd.*, ub.user_id AS owner_id, ub.id AS ub_id, ub.rating, ub.review, ub.status, ub.start_date, ub.finish_date,
+    `SELECT bd.*, ub.user_id AS owner_id, ub.id AS ub_id, ub.rating, ub.review, ub.status, ub.start_date, ub.start_precision, ub.finish_date, ub.finish_precision,
             b.id AS book_id, b.title AS book_title, b.cover_url, a.name AS author_name, u.username, u.avatar_path
      FROM boards bd JOIN user_books ub ON ub.id = bd.user_book_id
      JOIN books b ON b.id = ub.book_id JOIN authors a ON a.id = b.author_id JOIN users u ON u.id = ub.user_id
@@ -61,7 +62,7 @@ async function getBoard(id, user) {
     isOwner: !!user && user.id === b.owner_id,
     owner: { username: b.username, avatarPath: b.avatar_path },
     book: { id: b.book_id, title: b.book_title, author: b.author_name, coverUrl: b.cover_url },
-    reading: { status: b.status, rating: b.rating, review: b.review, startDate: b.start_date, finishDate: b.finish_date },
+    reading: { status: b.status, rating: b.rating, review: b.review, startDate: displayDate(b.start_date, b.start_precision), finishDate: displayDate(b.finish_date, b.finish_precision) },
     quotes: quotes.map(mapQuote), images: images.map(mapImage), soundtracks: sounds.map(mapSound),
     likeCount: n.likes.get(id) || 0, commentCount: n.comments.get(id) || 0, likedByMe: n.liked.has(id),
   };
@@ -202,8 +203,9 @@ async function setLike(boardId, user, liked) {
 }
 
 // ---------- lists of PUBLIC boards (community, book page, profile) ----------
-async function listPublicBoards(user, { sort = 'newest', bookId, username, page = 1, limit = 12 }) {
+async function listPublicBoards(user, { sort = 'newest', bookId, username, q, page = 1, limit = 12 }) {
   const where = ["bd.visibility = 'public'"]; const params = [];
+  if (q) { const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`; where.push('(b.title LIKE ? OR a.name LIKE ? OR bd.title LIKE ? OR u.username LIKE ?)'); params.push(like, like, like, like); }
   if (bookId) { where.push('ub.book_id = ?'); params.push(bookId); }
   if (username) { where.push('u.username = ?'); params.push(username); }
   const base = `FROM boards bd JOIN user_books ub ON ub.id = bd.user_book_id JOIN books b ON b.id = ub.book_id JOIN authors a ON a.id = b.author_id JOIN users u ON u.id = ub.user_id

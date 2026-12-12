@@ -3,16 +3,17 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { ConfirmService } from '../core/confirm.service';
 import { AvatarComponent } from '../shared/avatar.component';
+import { LogoComponent } from '../shared/logo.component';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, RouterLinkActive, AvatarComponent],
+  imports: [RouterLink, RouterLinkActive, AvatarComponent, LogoComponent],
   template: `
     <header class="bar">
       <nav class="container inner" aria-label="Main">
         <a routerLink="/" class="brand" aria-label="Curio de Literatura, home">
-          <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#7a1f2b"/><path d="M10 6h12v20l-6-5-6 5z" fill="#f6efe0"/></svg>
-          <span>Curio</span>
+          <app-logo [size]="40" />
+          <span class="word">Curio<small>de Literatura</small></span>
         </a>
 
         <ul class="links">
@@ -38,18 +39,24 @@ import { AvatarComponent } from '../shared/avatar.component';
     </header>
   `,
   styles: `
-    .bar { position: sticky; top: 0; z-index: 50; background: var(--nav-bg); backdrop-filter: blur(8px); border-bottom: 1px solid var(--sand); }
+    /* the bar ends with a stitched seam, like the spine of a notebook */
+    .bar { position: sticky; top: 0; z-index: 50; background: var(--nav-bg); backdrop-filter: blur(8px); border-bottom: 2px dashed color-mix(in srgb, var(--wine) 28%, var(--sand)); }
     .inner { display: flex; align-items: center; gap: 28px; min-height: 66px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 10px; font-family: var(--serif); font-weight: 700; font-size: 1.55rem; color: var(--wine); text-decoration: none !important; }
-    .links { display: flex; gap: 6px; list-style: none; margin: 0; padding: 0; flex: 1; }
-    .links a { padding: 8px 14px; border-radius: 999px; color: var(--ink); font-weight: 500; }
-    .links a:hover { background: var(--sand); text-decoration: none; }
-    .links a.active { background: var(--olive-soft); color: var(--olive); }
+    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none !important; color: var(--wine); }
+    .brand app-logo { transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
+    .brand:hover app-logo { transform: rotate(-9deg) scale(1.08); }
+    .word { display: grid; font-family: var(--serif); font-weight: 700; font-size: 1.65rem; line-height: 1; letter-spacing: -0.01em; }
+    .word small { font-family: var(--sans); font-weight: 500; font-style: italic; font-size: 0.66rem; letter-spacing: 0.16em; text-transform: lowercase; color: var(--muted); margin-top: 3px; }
+    .links { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; flex: 1; }
+    /* links are underlined with a "highlighter pen" stroke */
+    .links a { position: relative; padding: 8px 12px; color: var(--ink); font-weight: 500; border-radius: 6px; background: linear-gradient(transparent 62%, color-mix(in srgb, var(--gold) 55%, transparent) 62% 90%, transparent 90%) no-repeat 0 100% / 0% 100%; transition: background-size 0.3s ease, color 0.2s; }
+    .links a:hover { background-size: 100% 100%; text-decoration: none; }
+    .links a.active { background-size: 100% 100%; font-weight: 700; color: var(--wine); }
     .account { display: flex; align-items: center; gap: 10px; }
-    .who { display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--ink); padding: 3px 10px 3px 4px; border-radius: 999px; }
-    .who:hover, .who.active { background: var(--sand); text-decoration: none; }
+    .who { display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--ink); padding: 3px 12px 3px 4px; border-radius: 999px; border: 1.5px solid transparent; }
+    .who:hover, .who.active { background: var(--parchment); border-color: var(--sand-dark); text-decoration: none; }
     .role { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; background: var(--wine); color: #fff; padding: 2px 8px; border-radius: 999px; }
-    @media (max-width: 560px) { .name { display: none; } .inner { gap: 12px; } }
+    @media (max-width: 560px) { .name, .word small { display: none; } .inner { gap: 12px; } }
   `,
 })
 export class NavbarComponent {

@@ -10,6 +10,8 @@ const swaggerSpec = require('./src/swagger');
 const { ensureDefaultAccounts } = require('./src/services/defaultAccounts');
 const { UPLOAD_DIR } = require('./src/middleware/upload');
 const boardService = require('./src/services/boardService');
+const { ensureSchema } = require('./src/services/migrate');
+const { sweepOrphanUploads } = require('./src/services/uploadsCleanup');
 
 const app = express();
 const PORT = process.env.PORT || process.env.BACKEND_PORT || 5000;
@@ -29,6 +31,8 @@ app.use('/api/health', require('./src/routes/health'));
 app.use('/api/auth', require('./src/routes/auth'));
 app.use('/api/books', require('./src/routes/books'));
 app.use('/api/genres', require('./src/routes/genres'));
+app.use('/api/users', require('./src/routes/users'));
+app.use('/api/spotify', require('./src/routes/spotify'));
 app.use('/api/me/library', require('./src/routes/library'));
 app.use('/api/me', require('./src/routes/me'));
 app.use('/api', require('./src/routes/boards')); // boards, quotes, soundtracks, images, comments, likes, community
@@ -48,8 +52,12 @@ app.listen(PORT, () => {
   console.log(`Curio API running on http://localhost:${PORT}`);
   console.log(`Swagger UI on http://localhost:${PORT}/swagger`);
   if (!process.env.JWT_SECRET) console.warn('WARNING: JWT_SECRET is not set, protected routes will not work.');
-  ensureDefaultAccounts()
+  ensureSchema()
+    .then((done) => { if (done.length) console.log(`Database updated: ${done.join(', ')}`); })
+    .then(() => ensureDefaultAccounts())
     .then(() => boardService.backfillBoards())
     .then((n) => { if (n) console.log(`Created ${n} missing board(s) for books already on the reading / read shelves`); })
+    .then(() => sweepOrphanUploads())
+    .then((n) => { if (n) console.log(`Deleted ${n} unused picture file(s) from the uploads folder`); })
     .catch((e) => console.error('Start-up tasks failed:', e.message));
 });

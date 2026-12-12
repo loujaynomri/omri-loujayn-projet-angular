@@ -424,6 +424,8 @@ router.delete('/boards/:id/like', requireAuth, asyncHandler(async (req, res) => 
  *     description: Only public boards are returned. Used by the Community page and the Discover teaser.
  *     parameters:
  *       - { in: query, name: sort, schema: { type: string, enum: [newest, liked], default: newest } }
+ *       - { in: query, name: q, schema: { type: string }, description: Search the boards by book title, author, board title or reader name }
+ *       - { in: query, name: username, schema: { type: string }, description: Only the public boards of this reader }
  *       - { in: query, name: page, schema: { type: integer, default: 1 } }
  *       - { in: query, name: limit, schema: { type: integer, default: 12, maximum: 50 } }
  *     security: [{}, { bearerAuth: [] }]
@@ -436,8 +438,9 @@ router.delete('/boards/:id/like', requireAuth, asyncHandler(async (req, res) => 
 router.get('/community/boards', optionalAuth, asyncHandler(async (req, res) => {
   const sort = req.query.sort || 'newest';
   if (!['newest', 'liked'].includes(sort)) throw new HttpError(400, '"sort" must be newest or liked');
+  const txt = (v, name) => { if (v === undefined) return undefined; if (typeof v !== 'string') throw new HttpError(400, `"${name}" must be a single text value`); return v.trim().slice(0, 100) || undefined; };
   res.json(await boards.listPublicBoards(req.user, {
-    sort, page: intParam(req.query.page, { name: 'page', def: 1, max: 100000 }), limit: intParam(req.query.limit, { name: 'limit', def: 12, max: 50 }),
+    sort, q: txt(req.query.q, 'q'), username: txt(req.query.username, 'username'), page: intParam(req.query.page, { name: 'page', def: 1, max: 100000 }), limit: intParam(req.query.limit, { name: 'limit', def: 12, max: 50 }),
   }));
 }));
 

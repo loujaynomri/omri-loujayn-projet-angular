@@ -20,6 +20,7 @@ export class LoginPage {
     password: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
   });
 
+  readonly showPassword = signal(false);
   readonly submitting = signal(false);
   readonly errors = signal<string[]>([]);
 

@@ -25,7 +25,7 @@
 
       <div class="field">
         <label for="password">Password</label>
-        <input id="password" class="input" type="password" formControlName="password" autocomplete="new-password"
+        <input id="password" class="input" [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="new-password"
                [class.invalid]="f.password.touched && f.password.invalid" />
         <ul class="rules" aria-label="Password rules">
           @for (r of rules; track r.label) { <li [class.ok]="r.ok">{{ r.label }}</li> }
@@ -34,9 +34,10 @@
 
       <div class="field">
         <label for="confirm">Confirm password</label>
-        <input id="confirm" class="input" type="password" formControlName="confirm" autocomplete="new-password"
+        <input id="confirm" class="input" [type]="showPassword() ? 'text' : 'password'" formControlName="confirm" autocomplete="new-password"
                [class.invalid]="f.confirm.touched && (f.confirm.invalid || form.hasError('fieldsMismatch'))" />
         @if (f.confirm.touched && form.hasError('fieldsMismatch')) { <span class="error-text">The two passwords do not match.</span> }
+        <label class="show"><input type="checkbox" [checked]="showPassword()" (change)="showPassword.set($any($event.target).checked)" /> Show passwords</label>
       </div>
 
       <button type="submit" class="btn btn-primary wide" [disabled]="submitting()">{{ submitting() ? 'Creating your account…' : 'Create account' }}</button>

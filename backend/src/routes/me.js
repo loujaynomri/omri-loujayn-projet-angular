@@ -164,7 +164,7 @@ router.put('/password', requireAuth, asyncHandler(async (req, res) => {
  *   delete:
  *     tags: [Account]
  *     summary: Delete my account
- *     description: Needs the password. Permanently removes the reader, their library, boards, collections and uploaded pictures. The last administrator cannot be deleted.
+ *     description: Needs the password. Permanently removes the reader, their library, boards, collections and uploaded pictures. Administrator accounts cannot be deleted (403).
  *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true

@@ -26,6 +26,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/community/community.page').then((m) => m.CommunityPage),
   },
   {
+    path: 'profile/:username',
+    title: 'Reader · Curio',
+    loadComponent: () => import('./pages/reader-profile/reader-profile.page').then((m) => m.ReaderProfilePage),
+  },
+  {
     path: 'library/read/:year/:month',
     title: 'Read this month · Curio',
     canActivate: [authGuard],

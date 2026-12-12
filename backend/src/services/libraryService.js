@@ -2,6 +2,7 @@
 const db = require('../db');
 const HttpError = require('../utils/httpError');
 const boards = require('./boardService');
+const { displayDate } = require('../utils/dates');
 
 const SORTS = { added: 'ub.date_added', title: 'b.title', author: 'a.name', rating: 'ub.rating', finished: 'ub.finish_date' };
 
@@ -11,8 +12,10 @@ const map = (r) => ({
   rating: r.rating,
   review: r.review,
   dateAdded: r.date_added,
-  startDate: r.start_date,
-  finishDate: r.finish_date,
+  startDate: displayDate(r.start_date, r.start_precision),     // 'YYYY-MM' when only the month is known
+  startPrecision: r.start_precision || 'day',
+  finishDate: displayDate(r.finish_date, r.finish_precision),
+  finishPrecision: r.finish_precision || 'day',
   book: { id: r.book_id, title: r.title, author: { id: r.author_id, name: r.author_name }, coverUrl: r.cover_url, publicationYear: r.publication_year },
   boardId: r.board_id || null,
   boardVisibility: r.board_visibility || null,
@@ -56,12 +59,12 @@ function applyShelfRules(next, sent) {
   if (sent.finishDate && next.status === 'reading') next.status = 'read';
   if (next.status === 'tbr') {
     if (sent.startDate || sent.finishDate) throw new HttpError(400, 'Validation failed', [{ field: 'startDate', message: 'a book on the Want to read shelf has no start or finish date' }]);
-    next.startDate = null; next.finishDate = null;
+    next.startDate = null; next.finishDate = null; next.startPrecision = 'day'; next.finishPrecision = 'day';
   } else if (next.status === 'reading') {
-    next.finishDate = null;
-    if (!next.startDate) next.startDate = today();
+    next.finishDate = null; next.finishPrecision = 'day';
+    if (!next.startDate) { next.startDate = today(); next.startPrecision = 'day'; }
   } else if (!next.finishDate) {
-    next.finishDate = today();
+    next.finishDate = today(); next.finishPrecision = 'day';
   }
   return next;
 }
@@ -76,28 +79,31 @@ function assertNotBeforeRelease(year, { startDate, finishDate }) {
   if (errors.length) throw new HttpError(400, 'Validation failed', errors);
 }
 
-async function addToLibrary(userId, { bookId, status, rating, review, startDate, finishDate }) {
+async function addToLibrary(userId, { bookId, status, rating, review, startDate, finishDate, startPrecision = 'day', finishPrecision = 'day' }) {
   const [book] = await db.query('SELECT id, publication_year FROM books WHERE id = ?', [bookId]);
   if (!book.length) throw new HttpError(404, 'Book not found');
   assertNotBeforeRelease(book[0].publication_year, { startDate, finishDate });
   const [dup] = await db.query('SELECT id FROM user_books WHERE user_id = ? AND book_id = ?', [userId, bookId]);
   if (dup.length) throw new HttpError(409, 'This book is already in your library');
-  const next = applyShelfRules({ status, startDate: startDate ?? null, finishDate: finishDate ?? null }, { startDate, finishDate });
+  const next = applyShelfRules({ status, startDate: startDate ?? null, finishDate: finishDate ?? null, startPrecision, finishPrecision }, { startDate, finishDate });
   if (next.startDate && next.finishDate && next.finishDate < next.startDate) throw new HttpError(400, 'Validation failed', [{ field: 'finishDate', message: 'finishDate cannot be before startDate' }]);
   const [res] = await db.query(
-    'INSERT INTO user_books (user_id, book_id, status, rating, review, start_date, finish_date) VALUES (?, ?, ?, ?, ?, ?, ?)',
-    [userId, bookId, next.status, rating ?? null, review ?? null, next.startDate, next.finishDate]);
+    'INSERT INTO user_books (user_id, book_id, status, rating, review, start_date, start_precision, finish_date, finish_precision) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+    [userId, bookId, next.status, rating ?? null, review ?? null, next.startDate, next.startPrecision, next.finishDate, next.finishPrecision]);
   if (next.status !== 'tbr') await boards.ensureBoard(res.insertId);
   return getEntry(userId, res.insertId);
 }
 
 async function updateEntry(userId, id, value) {
-  const current = await getEntry(userId, id); // 404 / 403
-  assertNotBeforeRelease(current.book.publicationYear, value);
+  await getEntry(userId, id); // 404 / 403
+  // work on the RAW stored values (a month is stored as a real date), not on the 'YYYY-MM' shown to the client
+  const [[r]] = await db.query(`${SELECT} WHERE ub.id = ?`, [id]);
+  assertNotBeforeRelease(r.publication_year, value);
+  const current = { status: r.status, rating: r.rating, review: r.review, startDate: r.start_date, startPrecision: r.start_precision, finishDate: r.finish_date, finishPrecision: r.finish_precision };
   const next = applyShelfRules({ ...current, ...value }, value);
   if (next.startDate && next.finishDate && next.finishDate < next.startDate) throw new HttpError(400, 'Validation failed', [{ field: 'finishDate', message: 'finishDate cannot be before startDate' }]);
-  await db.query('UPDATE user_books SET status = ?, rating = ?, review = ?, start_date = ?, finish_date = ? WHERE id = ? AND user_id = ?',
-    [next.status, next.rating, next.review, next.startDate, next.finishDate, id, userId]);
+  await db.query('UPDATE user_books SET status = ?, rating = ?, review = ?, start_date = ?, start_precision = ?, finish_date = ?, finish_precision = ? WHERE id = ? AND user_id = ?',
+    [next.status, next.rating, next.review, next.startDate, next.startPrecision, next.finishDate, next.finishPrecision, id, userId]);
   // the board follows the shelf: reading / read -> a board exists; tbr -> the board (quotes, songs, images) is deleted
   if (next.status === 'tbr') await boards.deleteBoardOfEntry(id); else await boards.ensureBoard(id);
   return getEntry(userId, id);

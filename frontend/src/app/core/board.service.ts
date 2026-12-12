@@ -32,8 +32,12 @@ export class BoardService {
   deleteImage(id: number): Observable<void> { return this.http.delete<void>(`/api/images/${id}`); }
 
   // ----- community: public boards, likes, comments -----
-  community(sort: 'newest' | 'liked', page: number, limit = 12): Observable<BoardCardPage> {
-    return this.http.get<BoardCardPage>('/api/community/boards', { params: { sort, page, limit } });
+  // q: search a book title, an author or a board title · username: only the public boards of one reader
+  community(sort: 'newest' | 'liked', page: number, limit = 12, extra: { q?: string; username?: string } = {}): Observable<BoardCardPage> {
+    const params: Record<string, string | number> = { sort, page, limit };
+    if (extra.q) params['q'] = extra.q;
+    if (extra.username) params['username'] = extra.username;
+    return this.http.get<BoardCardPage>('/api/community/boards', { params });
   }
   forBook(bookId: number): Observable<BoardCardPage> { return this.http.get<BoardCardPage>(`/api/books/${bookId}/boards`); }
   like(id: number): Observable<LikeState> { return this.http.put<LikeState>(`/api/boards/${id}/like`, {}); }
