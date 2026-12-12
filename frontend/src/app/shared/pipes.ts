@@ -1,4 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
+import { formatReadDate } from './partial-date';
 
 // 4.34 -> "Loved it". Used next to the star rating.
 @Pipe({ name: 'ratingLabel' })
@@ -32,4 +33,10 @@ export class ReadingStatusPipe implements PipeTransform {
       default: return '';
     }
   }
+}
+
+// '2026-03' -> "March 2026", '2026-03-15' -> "15 March 2026" (a reader may only remember the month)
+@Pipe({ name: 'readDate' })
+export class ReadDatePipe implements PipeTransform {
+  transform(value: string | null | undefined): string { return formatReadDate(value); }
 }

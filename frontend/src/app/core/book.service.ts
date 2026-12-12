@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { BookDetail, BookFilters, BookPage, BookSummary, Genre, PublicReview } from './models';
+import { BookDetail, BookFilters, BookPage, BookSummary, Genre, PublicReview, BoardComment } from './models';
 
 // All the HTTP calls about books. Components never call HttpClient directly: they ask this service.
 @Injectable({ providedIn: 'root' })
@@ -17,6 +17,7 @@ export class BookService {
     add('q', filters.q);
     add('genre', filters.genre);
     add('author', filters.author);
+    add('year', filters.year);
     add('yearFrom', filters.yearFrom);
     add('yearTo', filters.yearTo);
     add('minRating', filters.minRating);
@@ -41,6 +42,11 @@ export class BookService {
   reviews(id: number): Observable<PublicReview[]> {
     return this.http.get<PublicReview[]>(`${this.url}/${id}/reviews`);
   }
+
+  // Comments under a book: everybody reads them, only logged-in readers write them
+  comments(id: number): Observable<BoardComment[]> { return this.http.get<BoardComment[]>(`${this.url}/${id}/comments`); }
+  addComment(id: number, body: string): Observable<BoardComment> { return this.http.post<BoardComment>(`${this.url}/${id}/comments`, { body }); }
+  deleteComment(id: number, commentId: number): Observable<void> { return this.http.delete<void>(`${this.url}/${id}/comments/${commentId}`); }
 
   genres(): Observable<Genre[]> {
     return this.http.get<Genre[]>('/api/genres');

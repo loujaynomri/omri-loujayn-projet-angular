@@ -20,6 +20,11 @@
   </div>
 
   <div class="field">
+    <label for="f-year">Or the exact year</label>
+    <input id="f-year" class="input" type="number" formControlName="year" placeholder="e.g. 2014" aria-label="Published in exactly this year" />
+  </div>
+
+  <div class="field">
     <label for="f-rating">Minimum rating</label>
     <select id="f-rating" class="input" formControlName="minRating">
       @for (r of ratings; track r) { <option [ngValue]="r">{{ r === 0 ? 'Any rating' : r + ' stars & up' }}</option> }

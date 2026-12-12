@@ -4,13 +4,14 @@ import { apiErrorMessages } from '../core/api-error';
 import { LibraryService } from '../core/library.service';
 import { LibraryEntry } from '../core/models';
 import { ToastService } from '../core/toast.service';
-import { dateOrder, dateRange, todayLocal } from './validators';
+import { MonthYearPickerComponent } from './month-year-picker.component';
+import { readDateOrder, readDateRange } from './partial-date';
 
 // Reactive form to edit what a reader says about a book: rating, review, start and finish dates.
 // Used on the book page and inside each card of My Library.
 @Component({
   selector: 'app-entry-editor',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, MonthYearPickerComponent],
   template: `
     <form [formGroup]="form" (ngSubmit)="save()" class="editor">
       <fieldset class="rating">
@@ -28,12 +29,14 @@ import { dateOrder, dateRange, todayLocal } from './validators';
 
       @if (entry.status !== 'tbr') {
         <div class="dates">
-          <label class="field"><span>Started</span><input class="input" type="date" formControlName="startDate" [min]="minDate()" [max]="maxDate" [class.invalid]="form.controls.startDate.invalid" /></label>
-          <label class="field"><span>Finished</span><input class="input" type="date" formControlName="finishDate" [min]="minFinish()" [max]="maxDate" [class.invalid]="form.hasError('dateOrder') || form.controls.finishDate.invalid" /></label>
+          <app-month-year-picker label="Started" [minYear]="entry.book.publicationYear" [value]="form.controls.startDate.value" (valueChange)="setDate('startDate', $event)" />
+          <app-month-year-picker label="Finished" [minYear]="entry.book.publicationYear" [value]="form.controls.finishDate.value" (valueChange)="setDate('finishDate', $event)" />
         </div>
+        <p class="hint">The month and the year are enough: choose the day only if you remember it.</p>
         @if (entry.status === 'reading') { <p class="hint">Add a finish date and this book moves to “Read”.</p> }
       }
       @for (c of dateControls; track c.key) {
+        @if (form.controls[c.key].hasError('needMonth')) { <p class="error-text">{{ c.label }}: please choose the month too.</p> }
         @if (form.controls[c.key].hasError('beforeMin')) { <p class="error-text">{{ c.label }} cannot be before the book came out ({{ entry.book.publicationYear }}).</p> }
         @if (form.controls[c.key].hasError('afterMax')) { <p class="error-text">{{ c.label }} cannot be in the future.</p> }
       }
@@ -71,21 +74,18 @@ export class EntryEditorComponent implements OnChanges {
   readonly saving = signal(false);
   readonly errors = signal<string[]>([]);
 
-  // Dates: not in the future, and not before the first day of the book's release year
-  readonly maxDate = todayLocal();
+  // Dates: month + year at least (the day is optional), not in the future, not before the release year of the book
   readonly dateControls = [{ key: 'startDate', label: 'The start date' }, { key: 'finishDate', label: 'The finish date' }] as const;
-  // a finish date cannot be before the start date either
-  minFinish(): string | null { const a = this.form.controls.startDate.value; const m = this.minDate(); return a && (!m || a > m) ? a : m; }
-  minDate(): string | null { return this.entry?.book.publicationYear ? `${this.entry.book.publicationYear}-01-01` : null; }
+  private minYear(): number | null { return this.entry?.book.publicationYear ?? null; }
 
   readonly form = this.fb.group(
     {
       rating: this.fb.control<number | null>(null),
       review: this.fb.control(''),
-      startDate: this.fb.control('', { validators: [(c) => dateRange(this.minDate(), this.maxDate)(c)] }),
-      finishDate: this.fb.control('', { validators: [(c) => dateRange(this.minDate(), this.maxDate)(c)] }),
+      startDate: this.fb.control('', { validators: [readDateRange(() => this.minYear())] }),
+      finishDate: this.fb.control('', { validators: [readDateRange(() => this.minYear())] }),
     },
-    { validators: dateOrder('startDate', 'finishDate') },
+    { validators: readDateOrder('startDate', 'finishDate') },
   );
 
   ngOnChanges(): void {
@@ -93,6 +93,7 @@ export class EntryEditorComponent implements OnChanges {
   }
 
   setRating(n: number | null): void { this.form.patchValue({ rating: n }); }
+  setDate(key: 'startDate' | 'finishDate', value: string): void { this.form.controls[key].setValue(value); this.form.controls[key].markAsDirty(); }
 
   save(): void {
     if (this.form.invalid) return;

@@ -37,6 +37,7 @@ export interface BookFilters {
   q?: string;
   genre?: string;
   author?: string;
+  year?: number;      // exact publication year (overrides yearFrom / yearTo)
   yearFrom?: number;
   yearTo?: number;
   minRating?: number;
@@ -70,8 +71,10 @@ export interface LibraryEntry {
   rating: number | null;
   review: string | null;
   dateAdded: string;
-  startDate: string | null;   // 'YYYY-MM-DD'
+  startDate: string | null;   // 'YYYY-MM-DD', or 'YYYY-MM' when the reader only remembers the month
+  startPrecision?: 'day' | 'month';
   finishDate: string | null;
+  finishPrecision?: 'day' | 'month';
   book: { id: number; title: string; author: AuthorRef; coverUrl: string | null; publicationYear: number | null };
   boardId: number | null;
   boardVisibility: Visibility | null;
@@ -148,3 +151,14 @@ export interface BoardCard {
 export interface BoardCardPage { data: BoardCard[]; page: number; limit: number; total: number; totalPages: number; }
 export interface BoardComment { id: number; body: string; createdAt: string; canDelete: boolean; user: { username: string; avatarPath: string | null }; }
 export interface LikeState { liked: boolean; likeCount: number; }
+
+// ---------- Other readers ----------
+export interface ReaderProfile {
+  username: string; avatarPath: string | null; bio: string | null; createdAt: string; publicBoards: number;
+  shelves: Record<Shelf, { public: boolean; count: number | null }>;   // a private shelf shows no number
+}
+export interface ShelfEntry { id: number; rating: number | null; startDate: string | null; finishDate: string | null; book: { id: number; title: string; author: string; coverUrl: string | null }; }
+export interface PublicShelf { public: boolean; entries: ShelfEntry[]; }
+
+// Spotify: title, cover and main colour of a link (colour = null when Spotify could not be reached)
+export interface SpotifyMeta { type: SoundtrackType; title: string | null; thumbnailUrl: string | null; accent: string | null; }

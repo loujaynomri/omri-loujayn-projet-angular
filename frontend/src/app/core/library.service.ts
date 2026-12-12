@@ -40,8 +40,11 @@ export class LibraryService {
     return this.http.get<LibraryEntry[]>(this.url).pipe(tap((list) => { this._entries.set(list); this._loaded.set(true); }));
   }
 
-  add(bookId: number, status: Shelf): Observable<LibraryEntry> {
-    return this.http.post<LibraryEntry>(this.url, { bookId, status }).pipe(tap((e) => this._entries.update((l) => [e, ...l])));
+  add(bookId: number, status: Shelf, dates: { startDate?: string | null; finishDate?: string | null } = {}): Observable<LibraryEntry> {
+    const body: Record<string, unknown> = { bookId, status };
+    if (dates.startDate) body['startDate'] = dates.startDate;
+    if (dates.finishDate) body['finishDate'] = dates.finishDate;
+    return this.http.post<LibraryEntry>(this.url, body).pipe(tap((e) => this._entries.update((l) => [e, ...l])));
   }
 
   update(id: number, changes: LibraryUpdate): Observable<LibraryEntry> {
