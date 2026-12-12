@@ -3,6 +3,6 @@
 <main id="main">
   <router-outlet />
 </main>
-<app-footer />
+@if (!hideFooter()) { <app-footer /> }
 <app-toasts />
 <app-confirm-dialog />

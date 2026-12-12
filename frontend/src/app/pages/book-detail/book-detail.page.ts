@@ -12,6 +12,7 @@ import { LibraryService } from '../../core/library.service';
 import { BookDetail } from '../../core/models';
 import { BoardCardComponent } from '../../shared/board-card.component';
 import { BoardComponent } from '../../shared/board.component';
+import { BookCommentsComponent } from '../../shared/book-comments.component';
 import { BookStripComponent } from '../../shared/book-strip.component';
 import { CoverComponent } from '../../shared/cover.component';
 import { CompactNumberPipe, RatingLabelPipe } from '../../shared/pipes';
@@ -22,7 +23,7 @@ type DetailState = { status: 'loading' } | { status: 'ok'; book: BookDetail } | 
 
 @Component({
   selector: 'app-book-detail-page',
-  imports: [RouterLink, BoardCardComponent, BoardComponent, CoverComponent, StarRatingComponent, ShelfPanelComponent, BookStripComponent, DecimalPipe, RatingLabelPipe, CompactNumberPipe],
+  imports: [RouterLink, BoardCardComponent, BoardComponent, BookCommentsComponent, CoverComponent, StarRatingComponent, ShelfPanelComponent, BookStripComponent, DecimalPipe, RatingLabelPipe, CompactNumberPipe],
   templateUrl: './book-detail.page.html',
   styleUrl: './book-detail.page.scss',
 })

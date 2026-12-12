@@ -19,9 +19,10 @@
 
       <div class="field">
         <label for="password">Password</label>
-        <input id="password" class="input" type="password" formControlName="password" autocomplete="current-password"
+        <input id="password" class="input" [type]="showPassword() ? 'text' : 'password'" formControlName="password" autocomplete="current-password"
                [class.invalid]="f.password.touched && f.password.invalid" />
         @if (f.password.touched && f.password.errors?.['required']) { <span class="error-text">Please enter your password.</span> }
+        <label class="show"><input type="checkbox" [checked]="showPassword()" (change)="showPassword.set($any($event.target).checked)" /> Show password</label>
       </div>
 
       <button type="submit" class="btn btn-primary wide" [disabled]="submitting()">{{ submitting() ? 'Logging in…' : 'Log in' }}</button>

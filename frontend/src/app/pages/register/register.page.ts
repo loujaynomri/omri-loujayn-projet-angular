@@ -32,6 +32,8 @@ export class RegisterPage {
   get f() { return this.form.controls; }
 
   // Live checklist under the password field
+  readonly showPassword = signal(false);
+
   get rules() {
     const v = this.f.password.value;
     return [

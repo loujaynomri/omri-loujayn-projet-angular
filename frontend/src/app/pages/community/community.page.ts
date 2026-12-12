@@ -19,6 +19,10 @@ type Sort = 'newest' | 'liked';
           <h1>Community</h1>
           <p class="muted lead">Quotes, moodboards and playlists that readers chose to share.</p>
         </div>
+        <label class="find">
+          <span class="sr-only">Search the boards by book, author or reader</span>
+          <input class="input" type="search" placeholder="Search a book, an author or a reader…" [ngModel]="query()" (ngModelChange)="onQuery($event)" maxlength="100" />
+        </label>
         <label class="sort">
           <span>Sort by</span>
           <select class="input" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
@@ -32,6 +36,12 @@ type Sort = 'newest' | 'liked';
         <p class="muted" aria-busy="true">Opening the shelves…</p>
       } @else if (failed()) {
         <div class="card state"><h2>Could not load the community</h2><p class="muted">Please try again in a moment.</p></div>
+      } @else if (!items().length && q()) {
+        <div class="card state">
+          <h2>No board for “{{ q() }}” yet</h2>
+          <p class="muted">Nobody shared a matching board. Try another title, author or reader, or make the first one!</p>
+          <button type="button" class="btn btn-ghost" (click)="onQuery('')">Clear the search</button>
+        </div>
       } @else if (!items().length) {
         <div class="card state">
           <h2>No public boards yet</h2>
@@ -39,7 +49,7 @@ type Sort = 'newest' | 'liked';
           <a routerLink="/library" class="btn btn-primary">Go to my library</a>
         </div>
       } @else {
-        <p class="muted total" aria-live="polite">{{ total() }} {{ total() === 1 ? 'board' : 'boards' }}</p>
+        <p class="muted total" aria-live="polite">{{ total() }} {{ total() === 1 ? 'board' : 'boards' }}@if (q()) { for “{{ q() }}” }</p>
         <div class="mason">
           @for (b of items(); track b.id) { <app-board-card [board]="b" /> }
         </div>
@@ -54,6 +64,8 @@ type Sort = 'newest' | 'liked';
     .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
     h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
     .lead { margin: 4px 0 0; }
+    .find { flex: 1; min-width: 220px; max-width: 420px; }
+    .sr-only { position: absolute; left: -999px; }
     .sort { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem; }
     .sort .input { width: auto; }
     .total { margin: 0 0 14px; font-size: 0.9rem; }
@@ -67,6 +79,9 @@ export class CommunityPage {
   private readonly boards = inject(BoardService);
 
   readonly sort = signal<Sort>('newest');
+  readonly query = signal('');   // what is typed
+  readonly q = signal('');       // what is searched (0.4 s after the last key)
+  private timer: ReturnType<typeof setTimeout> | undefined;
   readonly items = signal<BoardCard[]>([]);
   readonly page = signal(1);
   readonly totalPages = signal(1);
@@ -78,18 +93,25 @@ export class CommunityPage {
     // changing the sort starts again from page 1
     effect(() => {
       const sort = this.sort();
-      untracked(() => { this.items.set([]); this.page.set(1); this.fetch(sort, 1); });
+      const q = this.q();
+      untracked(() => { this.items.set([]); this.page.set(1); this.fetch(sort, 1, q); });
     });
   }
 
-  more(): void { this.fetch(this.sort(), this.page() + 1); }
+  onQuery(v: string): void {
+    this.query.set(v);
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.q.set(v.trim()), 400);
+  }
 
-  private fetch(sort: Sort, page: number): void {
+  more(): void { this.fetch(this.sort(), this.page() + 1, this.q()); }
+
+  private fetch(sort: Sort, page: number, q: string): void {
     this.loading.set(true);
     this.failed.set(false);
-    this.boards.community(sort, page).subscribe({
+    this.boards.community(sort, page, 12, { q }).subscribe({
       next: (r) => {
-        if (sort !== this.sort()) return; // the reader changed the sort meanwhile
+        if (sort !== this.sort() || q !== this.q()) return; // the reader changed the sort or the search meanwhile
         this.items.update((l) => (page === 1 ? r.data : [...l, ...r.data]));
         this.page.set(r.page); this.totalPages.set(r.totalPages); this.total.set(r.total); this.loading.set(false);
       },

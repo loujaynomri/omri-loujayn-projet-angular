@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { catchError, debounceTime, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
 import { AccountService } from '../../core/account.service';
 import { apiErrorMessages } from '../../core/api-error';
@@ -19,7 +19,7 @@ type Section = 'username' | 'email' | 'password' | 'delete';
 
 @Component({
   selector: 'app-settings-page',
-  imports: [ReactiveFormsModule, DatePipe, AvatarComponent, ThemeSwitchComponent],
+  imports: [ReactiveFormsModule, RouterLink, DatePipe, AvatarComponent, ThemeSwitchComponent],
   templateUrl: './settings.page.html',
   styleUrl: './settings.page.scss',
 })
