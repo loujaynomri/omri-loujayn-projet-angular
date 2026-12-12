@@ -11,99 +11,108 @@ import { BoardCardComponent } from '../../shared/board-card.component';
 import { CoverComponent } from '../../shared/cover.component';
 import { ReadDatePipe } from '../../shared/pipes';
 
-type Tab = 'boards' | Shelf;
-
 // What a reader made public: their boards and the shelves they chose to show.
 @Component({
   selector: 'app-reader-profile-page',
   imports: [RouterLink, DatePipe, AvatarComponent, BoardCardComponent, CoverComponent, ReadDatePipe],
   template: `
     <div class="container page">
-      <nav class="crumbs" aria-label="Breadcrumb"><a routerLink="/community">Community</a> <span aria-hidden="true">/</span> <span>{{ username() }}</span></nav>
-
       @if (notFound()) {
         <div class="card state"><h1>We could not find this reader</h1><p class="muted">The account may have been deleted.</p><a routerLink="/community" class="btn btn-primary">Back to the community</a></div>
       } @else if (profile(); as p) {
-        <header class="card hero">
-          <app-avatar [username]="p.username" [size]="112" />
-          <div class="who">
+        <div class="dash">
+          <header class="card me">
+            <div class="banner" aria-hidden="true"></div>
+            <div class="av"><app-avatar [username]="p.username" [size]="112" /></div>
             <p class="eyebrow">Reader</p>
             <h1>{{ p.username }}</h1>
-            @if (p.bio) { <p class="bio">{{ p.bio }}</p> }
-            <p class="muted small">Reader since {{ p.createdAt | date: 'MMMM y' }} · {{ p.publicBoards }} public {{ p.publicBoards === 1 ? 'board' : 'boards' }}</p>
-          </div>
-          @if (isMe()) { <a routerLink="/settings" class="btn btn-ghost btn-small">Edit my profile</a> }
-        </header>
+            @if (p.bio) { <p class="bio">{{ p.bio }}</p> } @else if (isMe()) { <p class="muted bio">You have no bio yet.</p> }
+            <p class="muted small">Reader since {{ p.createdAt | date: 'MMMM y' }}<br />{{ p.publicBoards }} public {{ p.publicBoards === 1 ? 'board' : 'boards' }}</p>
+            @if (isMe()) {
+              <a routerLink="/settings" class="btn btn-ghost btn-small">Edit my profile</a>
+              <p class="muted small hint">This is what other readers see when they open your profile.</p>
+            }
+            <a routerLink="/community" class="back small">← Community</a>
+          </header>
 
-        @if (isMe()) { <p class="muted me">This is what other readers see when they open your profile.</p> }
+          <section class="card boards" aria-labelledby="h-boards">
+            <h2 id="h-boards">Boards <span class="n">{{ p.publicBoards }}</span></h2>
+            <div class="scroll">
+              @if (loadingBoards() && !boards().length) { <p class="muted" aria-busy="true">Opening the scrapbooks…</p> }
+              @else if (!boards().length) { <p class="muted empty">{{ p.username }} has not shared any board yet.</p> }
+              @else {
+                <div class="mason">@for (b of boards(); track b.id) { <app-board-card [board]="b" /> }</div>
+                @if (boardPage() < boardPages()) { <div class="more"><button type="button" class="btn btn-ghost btn-small" [disabled]="loadingBoards()" (click)="moreBoards()">{{ loadingBoards() ? 'Loading…' : 'Load more' }}</button></div> }
+              }
+            </div>
+          </section>
 
-        <div class="tabs" role="tablist" aria-label="What this reader shares">
-          <button type="button" role="tab" [attr.aria-selected]="tab() === 'boards'" [class.on]="tab() === 'boards'" (click)="go('boards')">Boards <span class="n">{{ p.publicBoards }}</span></button>
           @for (s of shelfTabs; track s.key) {
-            <button type="button" role="tab" [attr.aria-selected]="tab() === s.key" [class.on]="tab() === s.key" (click)="go(s.key)">
-              {{ s.label }} @if (p.shelves[s.key].public) { <span class="n">{{ p.shelves[s.key].count }}</span> } @else { <span class="lock" aria-label="private">🔒</span> }
-            </button>
+            <section class="card shelf" [class]="'shelf s-' + s.key" [attr.aria-label]="s.label">
+              <h2>{{ s.label }} @if (p.shelves[s.key].public) { <span class="n">{{ p.shelves[s.key].count }}</span> }</h2>
+              <div class="scroll">
+                @if (!p.shelves[s.key].public) {
+                  <p class="muted empty"><span aria-hidden="true">🔒</span> {{ p.username }} keeps this shelf private.</p>
+                } @else if (shelves()[s.key]; as sh) {
+                  @if (!sh.entries.length) { <p class="muted empty">Nothing here yet.</p> }
+                  @else {
+                    <ul class="books">
+                      @for (e of sh.entries; track e.id) {
+                        <li>
+                          <a class="book" [routerLink]="['/books', e.book.id]" [attr.aria-label]="e.book.title + ' by ' + e.book.author">
+                            <span class="cv"><app-cover [url]="e.book.coverUrl" [title]="e.book.title" /></span>
+                            <span class="t">{{ e.book.title }}</span>
+                            @if (e.rating) { <span class="stars" [attr.aria-label]="e.rating + ' out of 5'">{{ '★'.repeat(e.rating) }}</span> }
+                            @if (s.key === 'read' && e.finishDate) { <span class="muted tiny">{{ e.finishDate | readDate }}</span> }
+                          </a>
+                        </li>
+                      }
+                    </ul>
+                  }
+                } @else { <p class="muted" aria-busy="true">Loading the shelf…</p> }
+              </div>
+            </section>
           }
         </div>
-
-        @if (tab() === 'boards') {
-          @if (loadingBoards() && !boards().length) { <p class="muted" aria-busy="true">Opening the scrapbooks…</p> }
-          @else if (!boards().length) { <div class="card state"><h2>No public board yet</h2><p class="muted">{{ p.username }} has not shared any board.</p></div> }
-          @else {
-            <div class="mason">@for (b of boards(); track b.id) { <app-board-card [board]="b" /> }</div>
-            @if (boardPage() < boardPages()) { <div class="more"><button type="button" class="btn btn-ghost" [disabled]="loadingBoards()" (click)="moreBoards()">{{ loadingBoards() ? 'Loading…' : 'Load more' }}</button></div> }
-          }
-        } @else {
-          @if (shelfIsPrivate()) {
-            <div class="card state"><h2>This shelf is private</h2><p class="muted">{{ p.username }} chose not to show it.</p></div>
-          } @else if (shelf(); as sh) {
-            @if (!sh.entries.length) { <div class="card state"><h2>Nothing here yet</h2></div> }
-            @else {
-              <ul class="books">
-                @for (e of sh.entries; track e.id) {
-                  <li>
-                    <a class="book" [routerLink]="['/books', e.book.id]">
-                      <span class="cv"><app-cover [url]="e.book.coverUrl" [title]="e.book.title" /></span>
-                      <span class="t">{{ e.book.title }}</span>
-                      <span class="muted small">{{ e.book.author }}</span>
-                      @if (e.rating) { <span class="stars" [attr.aria-label]="e.rating + ' out of 5'">{{ '★'.repeat(e.rating) }}</span> }
-                      @if (e.finishDate) { <span class="muted small">Finished {{ e.finishDate | readDate }}</span> }
-                    </a>
-                  </li>
-                }
-              </ul>
-            }
-          } @else { <p class="muted" aria-busy="true">Loading the shelf…</p> }
-        }
       } @else {
         <p class="muted" aria-busy="true">Loading…</p>
       }
     </div>
   `,
   styles: `
-    .page { padding-top: 24px; padding-bottom: 60px; }
-    .crumbs { font-size: 0.9rem; color: var(--muted); margin-bottom: 16px; }
-    .hero { display: flex; align-items: center; gap: 24px; padding: 26px 30px; flex-wrap: wrap; }
-    .who { flex: 1; min-width: 200px; display: grid; gap: 4px; }
-    h1 { font-size: clamp(1.9rem, 4vw, 2.6rem); overflow-wrap: anywhere; }
-    .bio { margin: 0; max-width: 46em; white-space: pre-line; }
-    .small { font-size: 0.88rem; margin: 0; }
-    .me { margin: 12px 0 0; font-size: 0.9rem; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0 20px; }
-    .tabs button { background: transparent; border: 1.5px solid var(--sand-dark); color: var(--ink); border-radius: 999px; padding: 8px 16px; font-weight: 600; cursor: pointer; font: inherit; font-weight: 600; }
-    .tabs button:hover { border-color: var(--wine); }
-    .tabs button.on { background: var(--wine); border-color: var(--wine); color: #fff; }
-    .n { background: color-mix(in srgb, currentColor 16%, transparent); border-radius: 999px; padding: 0 8px; margin-left: 4px; font-size: 0.82rem; }
-    .mason { columns: 4 260px; column-gap: 20px; }
-    .mason > * { display: block; break-inside: avoid; margin-bottom: 20px; }
-    .books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 22px 18px; }
-    .book { display: grid; gap: 4px; color: var(--ink); text-decoration: none; align-content: start; }
+    .page { max-width: 1480px; padding-top: 20px; padding-bottom: 20px; }
+    /* a dashboard: the boxes sit next to each other and on top of each other and fill the screen */
+    .dash { display: grid; gap: 18px; grid-template-columns: 330px repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1.2fr) minmax(0, 1fr);
+      grid-template-areas: 'me boards boards boards' 'me read reading tbr'; height: calc(100vh - 112px); min-height: 640px; }
+    .me { grid-area: me; } .boards { grid-area: boards; } .s-read { grid-area: read; } .s-reading { grid-area: reading; } .s-tbr { grid-area: tbr; }
+    .me { overflow: hidden; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 0 22px 24px; }
+    .banner { height: 120px; width: calc(100% + 44px); margin: 0 -22px; flex: none; background: var(--wine); background-image: repeating-linear-gradient(135deg, rgba(255,255,255,0.07) 0 10px, transparent 10px 20px); }
+    .av { margin-top: -62px; background: var(--parchment); border-radius: 50%; padding: 5px; display: grid; }
+    h1 { font-size: 2rem; overflow-wrap: anywhere; }
+    h2 { font-size: 1.3rem; margin: 0 0 10px; }
+    .bio { margin: 0; white-space: pre-line; max-width: 24em; }
+    .small { font-size: 0.86rem; margin: 0; }
+    .tiny { font-size: 0.72rem; }
+    .hint { margin-top: 4px; }
+    .back { margin-top: auto; padding-top: 12px; }
+    .boards, .shelf { padding: 18px 20px; display: flex; flex-direction: column; min-height: 0; }
+    .scroll { overflow: auto; min-height: 0; flex: 1; padding-right: 4px; }
+    .n { background: color-mix(in srgb, currentColor 14%, transparent); border-radius: 999px; padding: 0 9px; margin-left: 4px; font-size: 0.8rem; font-family: var(--sans); }
+    .mason { columns: 3 220px; column-gap: 16px; }
+    .mason > * { display: block; break-inside: avoid; margin-bottom: 16px; }
+    .empty { margin: 0; padding: 16px; border: 2px dashed var(--sand-dark); border-radius: 12px; text-align: center; }
+    .books { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 14px 12px; }
+    .book { display: grid; gap: 3px; color: var(--ink); text-decoration: none; align-content: start; }
     .book:hover .t { text-decoration: underline; }
-    .cv { display: block; }
-    .t { font-weight: 600; line-height: 1.25; }
-    .stars { color: var(--gold); letter-spacing: 1px; }
-    .more { text-align: center; margin-top: 12px; }
+    .t { font-size: 0.76rem; font-weight: 600; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .stars { color: var(--gold); letter-spacing: 1px; font-size: 0.78rem; }
+    .more { text-align: center; margin-top: 8px; }
     .state { padding: 40px 24px; text-align: center; display: grid; gap: 10px; justify-items: center; }
+    @media (max-width: 1100px) {
+      .dash { height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; grid-template-areas: 'me boards' 'read reading' 'tbr tbr'; }
+      .scroll { max-height: 420px; }
+    }
+    @media (max-width: 680px) { .dash { grid-template-columns: 1fr; grid-template-areas: 'me' 'boards' 'read' 'reading' 'tbr'; } }
   `,
 })
 export class ReaderProfilePage {
@@ -117,33 +126,33 @@ export class ReaderProfilePage {
   readonly shelfTabs: { key: Shelf; label: string }[] = [{ key: 'read', label: 'Read' }, { key: 'reading', label: 'Reading' }, { key: 'tbr', label: 'Want to read' }];
   readonly profile = signal<ReaderProfile | null>(null);
   readonly notFound = signal(false);
-  readonly tab = signal<Tab>('boards');
-  readonly shelfIsPrivate = computed(() => { const t = this.tab(); const p = this.profile(); return t !== 'boards' && !!p && !p.shelves[t].public; });
   readonly isMe = computed(() => this.auth.user()?.username === this.username());
 
   readonly boards = signal<BoardCard[]>([]);
   readonly boardPage = signal(1);
   readonly boardPages = signal(1);
   readonly loadingBoards = signal(false);
-  readonly shelf = signal<PublicShelf | null>(null);
+  readonly shelves = signal<Partial<Record<Shelf, PublicShelf>>>({});
 
   constructor() {
     effect(() => {
       const name = this.username();
       untracked(() => {
-        this.profile.set(null); this.notFound.set(false); this.tab.set('boards'); this.boards.set([]); this.shelf.set(null);
+        this.profile.set(null); this.notFound.set(false); this.boards.set([]); this.shelves.set({});
         this.title.setTitle(`${name} · Curio`);
-        this.readers.profile(name).subscribe({ next: (p) => this.profile.set(p), error: () => this.notFound.set(true) });
+        this.readers.profile(name).subscribe({
+          next: (p) => {
+            this.profile.set(p);
+            // the three shelves load together (a private shelf is not even requested)
+            for (const s of this.shelfTabs) {
+              if (p.shelves[s.key].public) this.readers.shelf(name, s.key).subscribe({ next: (sh) => { if (name === this.username()) this.shelves.update((m) => ({ ...m, [s.key]: sh })); } });
+            }
+          },
+          error: () => this.notFound.set(true),
+        });
         this.fetchBoards(name, 1);
       });
     });
-  }
-
-  go(tab: Tab): void {
-    this.tab.set(tab);
-    if (tab === 'boards') return;
-    this.shelf.set(null);
-    if (this.profile()?.shelves[tab].public) this.readers.shelf(this.username(), tab).subscribe({ next: (s) => { if (this.tab() === tab) this.shelf.set(s); } });
   }
 
   moreBoards(): void { this.fetchBoards(this.username(), this.boardPage() + 1); }

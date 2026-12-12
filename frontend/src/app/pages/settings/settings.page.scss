@@ -63,3 +63,5 @@
 /* narrow windows: boxes under each other and the page scrolls (there is no room to fit everything) */
 @media (max-width: 1050px) { .dash { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; height: auto; min-height: 0; } .dash.five .pass { grid-column: auto; } }
 @media (max-width: 660px) { .dash { grid-template-columns: 1fr; } .pair { grid-template-columns: 1fr; } }
+
+.show { display: flex; gap: 8px; align-items: center; font-size: 0.85rem; color: var(--muted); cursor: pointer; margin: 2px 0 8px; }

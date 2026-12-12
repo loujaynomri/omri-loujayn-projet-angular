@@ -38,6 +38,7 @@ export class SettingsPage {
   ];
 
   // ---- forms ----
+  readonly reveal = signal(false); // the "Show password" boxes (all password fields of this page)
   readonly usernameForm = new FormGroup({
     username: new FormControl(this.auth.user()?.username ?? '', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^[A-Za-z0-9_]{3,30}$/)] }),
   });

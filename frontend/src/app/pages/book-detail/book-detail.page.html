@@ -34,7 +34,7 @@
             <div class="hero-info">
               <p class="eyebrow">Your board</p>
               <h1>{{ s.book.title }}</h1>
-              <p class="by">by <a routerLink="/" [queryParams]="{ q: s.book.author.name }">{{ s.book.author.name }}</a></p>
+              <p class="by">by <a [routerLink]="['/authors', s.book.author.name]">{{ s.book.author.name }}</a></p>
               <ul class="genres" aria-label="Genres">
                 @for (g of s.book.genres; track g) { <li><span class="chip">{{ g }}</span></li> }
               </ul>
@@ -62,7 +62,7 @@
             <div class="info">
               @if (s.book.isTrending) { <p class="eyebrow">Trending now</p> }
               <h1>{{ s.book.title }}</h1>
-              <p class="by">by <a routerLink="/" [queryParams]="{ q: s.book.author.name }">{{ s.book.author.name }}</a></p>
+              <p class="by">by <a [routerLink]="['/authors', s.book.author.name]">{{ s.book.author.name }}</a></p>
 
               <div class="rating">
                 <app-star-rating [rating]="s.book.rating" />

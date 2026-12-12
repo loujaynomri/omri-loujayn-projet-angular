@@ -21,6 +21,11 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/board/board.page').then((m) => m.BoardPage),
   },
   {
+    path: 'authors/:name',
+    title: 'Author · Curio',
+    loadComponent: () => import('./pages/author/author.page').then((m) => m.AuthorPage),
+  },
+  {
     path: 'community',
     title: 'Community · Curio',
     loadComponent: () => import('./pages/community/community.page').then((m) => m.CommunityPage),
