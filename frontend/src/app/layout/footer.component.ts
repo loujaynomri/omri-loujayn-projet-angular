@@ -7,7 +7,7 @@ import { LogoComponent } from '../shared/logo.component';
   imports: [RouterLink, LogoComponent],
   template: `
     <footer class="foot">
-      <!-- a little shelf of book spines (just for the fun of it) -->
+    
       <div class="shelf" aria-hidden="true">
         <div class="spines">
           @for (s of spines; track $index) { <i [style.height.px]="s.h" [style.width.px]="s.w" [style.background]="s.c" [style.transform]="s.t"></i> }
@@ -16,8 +16,8 @@ import { LogoComponent } from '../shared/logo.component';
       </div>
 
       <div class="container inner">
-        <a routerLink="/" class="brand" aria-label="Curio, home"><app-logo [size]="34" /> <span>Curio</span></a>
-        <p class="line">Made with tea, love and far too many bookmarks.</p>
+        <a routerLink="/" class="brand" aria-label="Curio, home"><app-logo [size]="28" /> <span>Curio</span></a>
+        <p class="line"> tea, love and far too many bookmarks.</p>
 
       </div>
     </footer>

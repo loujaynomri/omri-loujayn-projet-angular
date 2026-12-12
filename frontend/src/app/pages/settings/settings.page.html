@@ -69,10 +69,11 @@
       </div>
       <div class="field">
         <label for="email-pw">Current password</label>
-        <input id="email-pw" class="input" type="password" formControlName="currentPassword" autocomplete="current-password"
+        <input id="email-pw" class="input" [type]="reveal() ? 'text' : 'password'" formControlName="currentPassword" autocomplete="current-password"
                [class.invalid]="em.currentPassword.touched && em.currentPassword.invalid" />
         @if (em.currentPassword.touched && em.currentPassword.invalid) { <span class="error-text">Enter your current password.</span> }
       </div>
+      <label class="show"><input type="checkbox" [checked]="reveal()" (change)="reveal.set($any($event.target).checked)" /> Show password</label>
       <button type="submit" class="btn btn-primary" [disabled]="!canSaveEmail()">{{ busy() === 'email' ? 'Saving…' : 'Save email' }}</button>
     </form>
   </section>
@@ -85,19 +86,19 @@
     <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" novalidate>
       <div class="field">
         <label for="old-pw">Old password</label>
-        <input id="old-pw" class="input" type="password" formControlName="currentPassword" autocomplete="current-password"
+        <input id="old-pw" class="input" [type]="reveal() ? 'text' : 'password'" formControlName="currentPassword" autocomplete="current-password"
                [class.invalid]="pw.currentPassword.touched && pw.currentPassword.invalid" />
         @if (pw.currentPassword.touched && pw.currentPassword.invalid) { <span class="error-text">Enter your old password.</span> }
       </div>
       <div class="pair">
         <div class="field">
           <label for="new-pw">New password</label>
-          <input id="new-pw" class="input" type="password" formControlName="newPassword" autocomplete="new-password"
+          <input id="new-pw" class="input" [type]="reveal() ? 'text' : 'password'" formControlName="newPassword" autocomplete="new-password"
                  [class.invalid]="pw.newPassword.touched && pw.newPassword.invalid" />
         </div>
         <div class="field">
           <label for="confirm-pw">Confirm new password</label>
-          <input id="confirm-pw" class="input" type="password" formControlName="confirmPassword" autocomplete="new-password"
+          <input id="confirm-pw" class="input" [type]="reveal() ? 'text' : 'password'" formControlName="confirmPassword" autocomplete="new-password"
                  [class.invalid]="pw.confirmPassword.touched && (pw.confirmPassword.invalid || passwordForm.hasError('fieldsMismatch'))" />
         </div>
       </div>
@@ -105,6 +106,7 @@
         @for (r of rules; track r.label) { <li [class.ok]="r.ok">{{ r.label }}</li> }
         @if (pw.confirmPassword.touched && passwordForm.hasError('fieldsMismatch')) { <li class="bad">The two passwords do not match</li> }
       </ul>
+      <label class="show"><input type="checkbox" [checked]="reveal()" (change)="reveal.set($any($event.target).checked)" /> Show passwords</label>
       <button type="submit" class="btn btn-primary" [disabled]="busy() === 'password'">{{ busy() === 'password' ? 'Saving…' : 'Change password' }}</button>
     </form>
   </section>
@@ -118,11 +120,12 @@
       <form [formGroup]="deleteForm" (ngSubmit)="deleteAccount()" novalidate>
         <div class="field">
           <label for="del-pw">Password</label>
-          <input id="del-pw" class="input" type="password" formControlName="currentPassword" autocomplete="current-password"
+          <input id="del-pw" class="input" [type]="reveal() ? 'text' : 'password'" formControlName="currentPassword" autocomplete="current-password"
                  [class.invalid]="del.touched && del.invalid" />
           @if (del.touched && del.invalid) { <span class="error-text">Enter your password.</span> }
         </div>
-        <button type="submit" class="btn btn-danger" [disabled]="busy() === 'delete'">{{ busy() === 'delete' ? 'Deleting…' : 'Delete my account' }}</button>
+        <label class="show"><input type="checkbox" [checked]="reveal()" (change)="reveal.set($any($event.target).checked)" /> Show password</label>
+      <button type="submit" class="btn btn-danger" [disabled]="busy() === 'delete'">{{ busy() === 'delete' ? 'Deleting…' : 'Delete my account' }}</button>
       </form>
     </section>
   }
