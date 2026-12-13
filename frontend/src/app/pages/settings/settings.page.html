@@ -21,8 +21,8 @@
     <h2 id="h-look">Appearance</h2>
     <p class="muted">Slide the books to switch between day and night.</p>
     <app-theme-switch />
-    <div class="styles" role="group" aria-label="Light mode colour">
-      <span class="small muted">Light mode colour</span>
+    <div class="styles" role="group" aria-label="Light mode desk">
+      <span class="small muted">Light mode desk</span>
       <div class="swatches">
         @for (s of lightStyles; track s.key) {
           <button type="button" class="swatch" [class.on]="theme.lightStyle() === s.key" [attr.aria-pressed]="theme.lightStyle() === s.key" (click)="theme.setLightStyle(s.key)">

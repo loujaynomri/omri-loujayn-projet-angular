@@ -19,6 +19,11 @@ export interface BookDetail extends Omit<BookSummary, 'author'> {
   description: string | null;
   isbn: string | null;
   createdAt: string;
+  // the catalogue (CSV) rating and the Curio readers' average, each on its own (older APIs do not send them)
+  datasetRating?: number | null;
+  datasetRatingsCount?: number;
+  curioRating?: number | null;
+  curioRatingsCount?: number;
 }
 
 export interface BookPage {

@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal, untracked } from '@angular/core';
+import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { BoardService } from '../../core/board.service';
@@ -15,9 +15,8 @@ type Sort = 'newest' | 'liked';
     <div class="container page">
       <header class="head">
         <div>
-          <p class="eyebrow">Other readers' scrapbooks</p>
           <h1>Community</h1>
-          <p class="muted lead">Quotes, moodboards and playlists that readers chose to share.</p>
+          <p class="lead">Quotes, moodboards and playlists that readers chose to share.</p>
         </div>
         <label class="find">
           <span class="sr-only">Search the boards by book, author or reader</span>
@@ -60,17 +59,17 @@ type Sort = 'newest' | 'liked';
     </div>
   `,
   styles: `
-    .page { padding-top: 28px; padding-bottom: 60px; }
-    .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
-    h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
-    .lead { margin: 4px 0 0; }
+    .page { padding-top: 34px; padding-bottom: 60px; }
+    .head { display: flex; justify-content: space-between; align-items: end; gap: 18px 24px; flex-wrap: wrap; margin-bottom: 30px; }
+    h1 { font-size: clamp(2.8rem, 6vw, 4.6rem); line-height: 1; }
+    .lead { margin: 8px 0 0; font-size: 1.02rem; color: var(--muted); max-width: 34em; }
     .find { flex: 1; min-width: 220px; max-width: 420px; }
     .sr-only { position: absolute; left: -999px; }
     .sort { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem; }
     .sort .input { width: auto; }
-    .total { margin: 0 0 14px; font-size: 0.9rem; }
-    .mason { columns: 4 260px; column-gap: 20px; }
-    .mason > * { display: block; break-inside: avoid; margin-bottom: 20px; }
+    .total { margin: 0 0 18px; font-size: 0.92rem; color: var(--muted); }
+    .mason { columns: 4 260px; column-gap: 24px; }
+    .mason > * { display: block; break-inside: avoid; margin-bottom: 26px; }
     .more { text-align: center; margin-top: 12px; }
     .state { padding: 44px 24px; text-align: center; display: grid; gap: 12px; justify-items: center; }
   `,
@@ -78,6 +77,8 @@ type Sort = 'newest' | 'liked';
 export class CommunityPage {
   private readonly boards = inject(BoardService);
 
+  // /community?q=Book+title opens the community already searching that book (the "Show more" link of the book page)
+  readonly qParam = input<string | undefined>(undefined, { alias: 'q' });
   readonly sort = signal<Sort>('newest');
   readonly query = signal('');   // what is typed
   readonly q = signal('');       // what is searched (0.4 s after the last key)
@@ -90,6 +91,10 @@ export class CommunityPage {
   readonly failed = signal(false);
 
   constructor() {
+    effect(() => {
+      const v = this.qParam();
+      if (v !== undefined) untracked(() => { this.query.set(v); this.q.set(v.trim()); });
+    });
     // changing the sort starts again from page 1
     effect(() => {
       const sort = this.sort();

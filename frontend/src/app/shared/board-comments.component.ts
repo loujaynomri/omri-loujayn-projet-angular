@@ -52,7 +52,7 @@ import { AvatarComponent } from './avatar.component';
     </section>
   `,
   styles: `
-    h2 { font-size: 1.5rem; margin-bottom: 14px; }
+    h2 { font-size: 2.1rem; margin-bottom: 16px; }
     .n { background: var(--sand); border-radius: 999px; padding: 1px 10px; font-size: 0.85rem; margin-left: 6px; font-family: var(--sans); }
     .form { display: grid; gap: 10px; margin-bottom: 18px; max-width: 46em; }
     .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }

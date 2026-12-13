@@ -27,6 +27,11 @@ export class BookService {
     return this.http.get<BookPage>(this.url, { params });
   }
 
+  // the "Famous authors" box: their real number of books comes from the API
+  topAuthors(limit = 5): Observable<{ id: number; name: string; bookCount: number }[]> {
+    return this.http.get<{ id: number; name: string; bookCount: number }[]>(`${this.url}/top-authors`, { params: { limit } });
+  }
+
   trending(limit = 12): Observable<BookSummary[]> {
     return this.http.get<BookSummary[]>(`${this.url}/trending`, { params: { limit } });
   }

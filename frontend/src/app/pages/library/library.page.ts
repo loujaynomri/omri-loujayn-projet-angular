@@ -18,7 +18,7 @@ type SortKey = 'added' | 'title' | 'author' | 'rating' | 'finished';
   template: `
     <div class="container page">
       <header class="head">
-        <div><p class="eyebrow">Your reading life</p><h1>My library</h1></div>
+        <div><h1>My library</h1></div>
         <button type="button" class="btn btn-ghost btn-small" (click)="exportCsv()" [disabled]="!library.entries().length">Export CSV</button>
       </header>
 
@@ -96,6 +96,19 @@ type SortKey = 'added' | 'title' | 'author' | 'rating' | 'finished';
         </div>
 
       } @else {
+        @if (tab() === 'tbr') {
+          <section class="wishlist" aria-label="Wish list">
+            <p class="wish">Wish list</p>
+            <div class="basket" aria-hidden="true">
+              @for (e of visible().slice(0, 6); track e.id; let i = $index) {
+                <span [class]="'bk b' + i"><app-cover [url]="e.book.coverUrl" [title]="e.book.title" /><i class="dot">{{ i + 1 < 10 ? '0' + (i + 1) : i + 1 }}</i></span>
+              }
+            </div>
+            <p class="cap type">
+              @for (e of visible().slice(0, 6); track e.id; let i = $index) { {{ i + 1 < 10 ? '0' : '' }}{{ i + 1 }}: {{ e.book.title }} - {{ e.book.author.name }}{{ i < visible().slice(0, 6).length - 1 ? '; ' : '' }} }
+            </p>
+          </section>
+        }
         <div class="grid" role="list">
           @for (e of visible(); track e.id) { <app-library-card [entry]="e" /> }
         </div>
@@ -125,11 +138,26 @@ type SortKey = 'added' | 'title' | 'author' | 'rating' | 'finished';
   styles: `
     .page { padding-top: 28px; padding-bottom: 60px; }
     .head { display: flex; justify-content: space-between; align-items: end; gap: 16px; margin-bottom: 22px; flex-wrap: wrap; }
-    h1 { font-size: clamp(2rem, 4vw, 2.8rem); }
-    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--sand); margin-bottom: 18px; flex-wrap: wrap; }
-    .tab { background: none; border: 0; padding: 10px 16px; font: inherit; font-weight: 600; color: var(--muted); border-bottom: 3px solid transparent; cursor: pointer; }
-    .tab.active { color: var(--wine); border-bottom-color: var(--wine); }
-    .count { background: var(--sand); border-radius: 999px; padding: 1px 9px; font-size: 0.8rem; margin-left: 4px; }
+    h1 { font-size: clamp(2.8rem, 6vw, 4.4rem); line-height: 1; }
+    .wish { font-size: 3rem; font-family: var(--serif); font-weight: 500; margin: 0 0 18px; line-height: 1; }
+    .wishlist { display: grid; justify-items: center; text-align: center; margin: 4px 0 34px; }
+    .wish { font-size: clamp(2.4rem, 5vw, 3.4rem); margin: 6px 0 14px; line-height: 1.1; }
+    .ver { font-size: 1.2rem; background: color-mix(in srgb, #b8606a 28%, transparent); border-left: 2px solid #b8606a; border-right: 2px solid #b8606a; padding: 2px 14px; margin: 6px 0 22px; }
+    /* a wire shopping basket full of the books you want, numbered like in a wish-list poster */
+    .basket { position: relative; width: min(640px, 100%); height: 320px; border: 6px solid #7e848d; border-top-width: 0; border-radius: 0 0 34px 34px; margin-top: 64px;
+      background: repeating-linear-gradient(90deg, transparent 0 22px, rgba(126, 132, 141, 0.55) 22px 24px), repeating-linear-gradient(0deg, transparent 0 22px, rgba(126, 132, 141, 0.55) 22px 24px); box-shadow: 0 18px 24px -14px rgba(30, 20, 20, 0.5); }
+    .basket::before { content: ''; position: absolute; left: -14px; right: -14px; top: -12px; height: 12px; border: 6px solid #7e848d; border-radius: 10px 10px 0 0; border-bottom: 0; background: transparent; }
+    .bk { position: absolute; width: 138px; }
+    .bk app-cover { box-shadow: 0 10px 16px -6px rgba(30, 20, 20, 0.55); }
+    .dot { position: absolute; top: -9px; left: -9px; width: 26px; height: 26px; border-radius: 50%; background: var(--burgundy); color: #fff; font: 600 0.72rem/26px var(--sans); text-align: center; }
+    .b0 { left: 4%; top: -46px; transform: rotate(-9deg); } .b1 { left: 30%; top: -64px; transform: rotate(12deg); z-index: 1; } .b2 { right: 4%; top: -52px; transform: rotate(8deg); }
+    .b3 { right: 8%; top: 70px; transform: rotate(-12deg); } .b4 { left: 36%; top: 56px; transform: rotate(-6deg); width: 152px; z-index: 2; } .b5 { left: 2%; top: 74px; transform: rotate(10deg); }
+    .cap { max-width: 640px; font-size: 0.82rem; margin-top: 26px; text-align: left; color: var(--muted); }
+    @media (max-width: 600px) { .bk { width: 96px; } .basket { height: 250px; } .b4 { width: 104px; } }
+    .tabs { display: flex; gap: 6px; border-bottom: 2px solid var(--sand-dark); margin-bottom: 22px; flex-wrap: wrap; }
+    .tab { background: color-mix(in srgb, var(--sand) 70%, transparent); border: 1.5px solid var(--sand-dark); border-bottom: 0; border-radius: 10px 10px 0 0; padding: 9px 18px; font: inherit; font-weight: 600; color: var(--muted); cursor: pointer; margin-bottom: -2px; }
+    .tab.active { color: var(--accent); background: var(--parchment); padding-bottom: 12px; }
+    .count { background: var(--sand-dark); color: var(--ink); border-radius: 999px; padding: 1px 9px; font-size: 0.8rem; margin-left: 4px; }
     .tools { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; margin-bottom: 22px; }
     .tools .input { width: auto; flex: 1 1 200px; max-width: 320px; }
     .privacy { display: flex; gap: 8px; align-items: center; font-size: 0.9rem; margin-left: auto; }
@@ -149,7 +177,7 @@ type SortKey = 'added' | 'title' | 'author' | 'rating' | 'finished';
     .peek { position: absolute; left: 0; right: 0; bottom: 98px; display: flex; justify-content: center; align-items: flex-end; gap: 6px; z-index: 1; }
     .mini { display: block; width: 44px; transform: rotate(var(--r)); transform-origin: bottom center; border-radius: 3px; overflow: hidden; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); transition: transform 0.2s; }
     .folder:hover .mini { transform: rotate(var(--r)) translateY(-6px); }
-    .badge { position: absolute; z-index: 3; right: 12px; bottom: 112px; min-width: 26px; height: 26px; border-radius: 999px; background: var(--wine); color: #fff;
+    .badge { position: absolute; z-index: 3; right: 12px; bottom: 112px; min-width: 26px; height: 26px; border-radius: 999px; background: var(--btn); color: #fff;
       font-size: 0.8rem; font-weight: 700; display: grid; place-items: center; padding: 0 6px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3); }
     .sad { position: absolute; z-index: 3; left: 50%; bottom: 46px; transform: translateX(-50%); }
     .mname { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--ink); }

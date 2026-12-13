@@ -1,8 +1,8 @@
 <section class="container auth">
   <div class="card panel">
-    <p class="eyebrow">Join the cabinet</p>
+    <div class="brandmark"><app-logo [size]="54" /></div>
     <h1>Create your account</h1>
-    <p class="muted intro">Build your shelves, rate books and collect what stories make you feel.</p>
+    <p class="muted intro">Build your shelves, rate books and keep quotes and pictures for each one.</p>
 
     @if (errors().length) {
       <div class="alert alert-error" role="alert">@for (e of errors(); track e) { <p>{{ e }}</p> }</div>

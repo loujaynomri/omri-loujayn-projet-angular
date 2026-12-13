@@ -1,5 +1,8 @@
-.filters { padding: 20px; position: sticky; top: 84px; }
-h3 { font-size: 1.15rem; margin-bottom: 14px; }
+/* notebook paper: a red margin line, and the fields write to the right of it */
+.filters { padding: 22px 20px 20px 46px; position: sticky; top: 92px;
+  background: linear-gradient(90deg, transparent 31px, color-mix(in srgb, var(--burgundy) 45%, transparent) 31px 32px, transparent 32px), var(--grain), var(--parchment); }
+.filters::after { content: ''; position: absolute; left: 10px; top: 24px; width: 11px; height: 11px; border-radius: 50%; background: var(--ivory); box-shadow: inset 0 1px 2px rgba(0,0,0,0.3), 0 78px 0 var(--ivory), 0 156px 0 var(--ivory); }
+h3 { font-size: 1.7rem; margin-bottom: 14px; }
 .lbl { font-weight: 600; font-size: 0.9rem; }
 .years { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 @media (max-width: 860px) { .filters { position: static; } }

@@ -33,8 +33,8 @@ export class SettingsPage {
 
   readonly user = computed(() => this.auth.user()!);
   readonly lightStyles: { key: LightStyle; label: string; color: string }[] = [
-    { key: 'beige', label: 'Beige', color: '#f6efe0' },
-    { key: 'grey', label: 'Light grey', color: '#ebebed' },
+    { key: 'sage', label: 'Brown denim', color: '#5a3a2c' },
+    { key: 'blue', label: 'Blue linen', color: '#aebfdb' },
   ];
 
   // ---- forms ----

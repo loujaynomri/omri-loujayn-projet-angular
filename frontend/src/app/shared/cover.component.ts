@@ -13,18 +13,19 @@ import { Component, Input, OnChanges, signal } from '@angular/core';
     }
   `,
   styles: `
-    :host { display: block; position: relative; aspect-ratio: 2 / 3; border-radius: 4px 10px 10px 4px; overflow: hidden;
-      background: var(--sand); box-shadow: 0 6px 16px rgba(60, 35, 25, 0.22); }
-    :host::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 9px;
-      background: linear-gradient(90deg, rgba(0,0,0,0.28), rgba(255,255,255,0.12) 55%, transparent); pointer-events: none; }
+    :host { display: block; position: relative; aspect-ratio: 2 / 3; border-radius: 3px 8px 8px 3px; overflow: hidden;
+      background: var(--sand); box-shadow: 0 10px 18px -8px rgba(40, 18, 14, 0.55), 0 2px 3px rgba(40, 18, 14, 0.25); }
+    /* the hinge of the book */
+    :host::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 10px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.32), rgba(255,255,255,0.14) 55%, transparent); pointer-events: none; }
     img { width: 100%; height: 100%; object-fit: cover; }
-    .placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center;
-      padding: 18px 14px 18px 20px; background: linear-gradient(155deg, #8a2634, #5a1520); }
-    .placeholder.tone-1 { background: linear-gradient(155deg, #7d8d45, #434d22); }
-    .placeholder.tone-2 { background: linear-gradient(155deg, #4a3d45, #191414); }
-    .placeholder.tone-3 { background: linear-gradient(155deg, #b8892b, #7d5a14); }
-    .placeholder span { font-family: var(--serif); color: #f6efe0; font-size: 1.05rem; line-height: 1.25;
-      border-top: 1px solid rgba(246,239,224,0.5); border-bottom: 1px solid rgba(246,239,224,0.5); padding: 12px 0; }
+    /* no picture: a cloth cover with a paper label, in four fabrics */
+    .placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 18px 12px 18px 20px; background: linear-gradient(155deg, #7a5640, #523829); }
+    .placeholder.tone-1 { background: linear-gradient(155deg, #4a6b86, #2f4a62); }
+    .placeholder.tone-2 { background: linear-gradient(155deg, #7c8a4c, #55612f); }
+    .placeholder.tone-3 { background: linear-gradient(155deg, #8d4452, #5f2430); }
+    .placeholder span { font-family: var(--serif); font-weight: 600; color: #2b1a1c; font-size: 1.02rem; line-height: 1.15; background: #f3eedb;
+      border: 1px solid #b08a3a; outline: 1px solid #f3eedb; outline-offset: 2px; padding: 10px 8px; max-width: 100%; overflow-wrap: anywhere; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
   `,
 })
 export class CoverComponent implements OnChanges {
@@ -34,7 +35,7 @@ export class CoverComponent implements OnChanges {
 
   ngOnChanges(): void { this.failed.set(false); }
 
-  // The same title always gets the same colour (4 cloth colours: wine, olive, night, ochre)
+  // The same title always gets the same colour (4 fabrics: leather, navy plaid, linen stripes, brown plaid)
   get tone(): number {
     let h = 0;
     for (const c of this.title) h = (h * 31 + c.charCodeAt(0)) >>> 0;

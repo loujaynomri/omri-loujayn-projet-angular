@@ -8,7 +8,7 @@ describe('ThemeService', () => {
     const t = TestBed.inject(ThemeService);
     expect(t.isDark()).toBe(false);
     expect(document.documentElement.dataset['theme']).toBe('light');
-    expect(document.documentElement.dataset['light']).toBe('beige');
+    expect(document.documentElement.dataset['light']).toBe('sage');
   });
 
   it('toggles to dark and remembers it', () => {
@@ -19,9 +19,9 @@ describe('ThemeService', () => {
     expect(localStorage.getItem('curio_theme')).toBe('dark');
   });
 
-  it('switches the light colour to grey', () => {
+  it('switches the light desk to blue linen', () => {
     const t = TestBed.inject(ThemeService);
-    t.setLightStyle('grey');
-    expect(document.documentElement.dataset['light']).toBe('grey');
+    t.setLightStyle('blue');
+    expect(document.documentElement.dataset['light']).toBe('blue');
   });
 });

@@ -2,65 +2,114 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../core/auth.service';
 import { ConfirmService } from '../core/confirm.service';
+import { ThemeService } from '../core/theme.service';
 import { AvatarComponent } from '../shared/avatar.component';
 import { LogoComponent } from '../shared/logo.component';
 
+// The inside of the binder's cover, laid out like the Kindle sidebar: a welcome card, then the menu with icons.
 @Component({
   selector: 'app-navbar',
   imports: [RouterLink, RouterLinkActive, AvatarComponent, LogoComponent],
   template: `
-    <header class="bar">
-      <nav class="container inner" aria-label="Main">
-        <a routerLink="/" class="brand" aria-label="Curio de Literatura, home">
-          <app-logo [size]="40" />
-          <span class="word">Curio<small>de Literatura</small></span>
+    <header class="rail">
+      <a routerLink="/" class="brand" aria-label="Curio de Literatura, home">
+        <app-logo [size]="44" />
+        <span class="word">curio<small>de Literatura</small></span>
+      </a>
+
+      @if (auth.user(); as user) {
+        <a routerLink="/settings" class="me" aria-label="Profile and settings">
+          <app-avatar [username]="user.username" [size]="38" />
+          <span class="who"><small>Welcome back</small><strong>{{ user.username }}@if (auth.isAdmin()) { <em>admin</em> }</strong></span>
         </a>
-
-        <ul class="links">
-          <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Discover</a></li>
-          <li><a routerLink="/community" routerLinkActive="active">Community</a></li>
-          @if (auth.isLoggedIn()) { <li><a routerLink="/library" routerLinkActive="active">My library</a></li> }
-        </ul>
-
-        <div class="account">
-          @if (auth.user(); as user) {
-            <a routerLink="/settings" routerLinkActive="active" class="who" aria-label="Profile and settings" title="Profile & settings">
-              <app-avatar [username]="user.username" [size]="38" />
-              <span class="name">{{ user.username }}</span>
-              @if (auth.isAdmin()) { <span class="role">admin</span> }
-            </a>
-            <button type="button" class="btn btn-ghost btn-small" (click)="logout()">Log out</button>
-          } @else {
-            <a routerLink="/login" class="btn btn-ghost btn-small">Log in</a>
-            <a routerLink="/register" class="btn btn-primary btn-small">Join Curio</a>
-          }
+      } @else {
+        <div class="guest">
+          <a routerLink="/login" class="btn btn-small gl">Log in</a>
+          <a routerLink="/register" class="btn btn-small gj">Join Curio</a>
         </div>
+      }
+
+      <nav aria-label="Main">
+        <ul class="menu">
+          <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></svg><span>Discover</span></a></li>
+          <li><a routerLink="/community" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" /><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" /><circle cx="17" cy="9" r="2.4" /><path d="M16.5 13.6c2.6 0 4.5 1.6 4.5 4.4" /></svg><span>Community</span></a></li>
+          @if (!auth.isLoggedIn()) {
+            <li class="gonly"><a routerLink="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" /><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5" /></svg><span>Log in</span></a></li>
+          }
+          @if (auth.isLoggedIn()) {
+            <li><a routerLink="/library" routerLinkActive="active">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H18v14H5.5A1.5 1.5 0 0 0 4 19.5z" /><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H18v-3" /><path d="M9 8h5" /></svg><span>My library</span></a></li>
+            <li><a routerLink="/settings" routerLinkActive="active">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" /><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5" /></svg><span>Profile</span></a></li>
+          }
+        </ul>
       </nav>
+
+      <div class="foot">
+        <button type="button" class="out mode" (click)="theme.toggle()" [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'">
+          @if (theme.isDark()) { <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4" /></svg>Light mode }
+          @else { <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>Dark mode }
+        </button>
+        @if (auth.isLoggedIn()) {
+          <button type="button" class="out" (click)="logout()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5.5A1.5 1.5 0 0 0 4 5.5v13A1.5 1.5 0 0 0 5.5 20H9" /><path d="M15 8l4 4-4 4M19 12H9" /></svg>Log out
+          </button>
+        }
+      </div>
     </header>
   `,
   styles: `
-    /* the bar ends with a stitched seam, like the spine of a notebook */
-    .bar { position: sticky; top: 0; z-index: 50; background: var(--nav-bg); backdrop-filter: blur(8px); border-bottom: 2px dashed color-mix(in srgb, var(--wine) 28%, var(--sand)); }
-    .inner { display: flex; align-items: center; gap: 28px; min-height: 66px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 11px; text-decoration: none !important; color: var(--wine); }
-    .brand app-logo { transition: transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1); }
-    .brand:hover app-logo { transform: rotate(-9deg) scale(1.08); }
-    .word { display: grid; font-family: var(--serif); font-weight: 700; font-size: 1.65rem; line-height: 1; letter-spacing: -0.01em; }
-    .word small { font-family: var(--sans); font-weight: 500; font-style: italic; font-size: 0.66rem; letter-spacing: 0.16em; text-transform: lowercase; color: var(--muted); margin-top: 3px; }
-    .links { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; flex: 1; }
-    /* links are underlined with a "highlighter pen" stroke */
-    .links a { position: relative; padding: 8px 12px; color: var(--ink); font-weight: 500; border-radius: 6px; background: linear-gradient(transparent 62%, color-mix(in srgb, var(--gold) 55%, transparent) 62% 90%, transparent 90%) no-repeat 0 100% / 0% 100%; transition: background-size 0.3s ease, color 0.2s; }
-    .links a:hover { background-size: 100% 100%; text-decoration: none; }
-    .links a.active { background-size: 100% 100%; font-weight: 700; color: var(--wine); }
-    .account { display: flex; align-items: center; gap: 10px; }
-    .who { display: flex; align-items: center; gap: 8px; font-weight: 500; color: var(--ink); padding: 3px 12px 3px 4px; border-radius: 999px; border: 1.5px solid transparent; }
-    .who:hover, .who.active { background: var(--parchment); border-color: var(--sand-dark); text-decoration: none; }
-    .role { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.08em; background: var(--wine); color: #fff; padding: 2px 8px; border-radius: 999px; }
-    @media (max-width: 560px) { .name, .word small { display: none; } .inner { gap: 12px; } }
+    :host { display: block; align-self: stretch; }
+    .rail { position: sticky; top: 16px; display: flex; flex-direction: column; gap: 20px; min-height: calc(100vh - 70px); padding: 18px 8px 10px 12px; color: #f3ead6; }
+    .brand { display: flex; align-items: center; gap: 12px; padding: 0 6px; text-decoration: none !important; color: #f3ead6; }
+    .word { display: grid; font-family: var(--logo); font-size: 2.2rem; font-weight: 400; line-height: 0.95; letter-spacing: 0.01em; }
+    .word small { font-family: var(--sans); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.04em; color: #d9cdb2; margin-top: 4px; }
+
+    /* who is logged in: one slim line, no card */
+    .me { display: flex; align-items: center; gap: 11px; padding: 10px 8px; border-top: 1.5px dashed var(--stitch); border-bottom: 1.5px dashed var(--stitch); color: #f3ead6; text-decoration: none !important; }
+    .me:hover { background: rgba(255, 240, 210, 0.07); }
+    .who { display: grid; line-height: 1.15; min-width: 0; }
+    .who small { font-size: 0.72rem; color: #d9cdb2; }
+    .who strong { font-family: var(--serif); font-size: 1.1rem; font-weight: 560; overflow-wrap: anywhere; }
+    .who em { margin-left: 6px; font-style: normal; font-family: var(--sans); font-size: 0.62rem; background: #efe6d0; color: #3a281e; padding: 1px 6px; border-radius: 999px; vertical-align: middle; }
+    .guest { display: flex; gap: 8px; padding: 10px 0; border-top: 1.5px dashed var(--stitch); border-bottom: 1.5px dashed var(--stitch); }
+    .gl { background: transparent; border-color: rgba(243, 234, 214, 0.6); color: #f3ead6; flex: 1; }
+    .gj { background: #efe6d0; color: #3a281e; flex: 1.3; }
+
+    .gonly { display: none; }
+    .menu { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .menu a { position: relative; display: flex; align-items: center; gap: 14px; padding: 11px 16px; border-radius: 14px; color: #f3ead6; font-weight: 500; transition: background 0.15s; }
+    .menu a:hover { background: rgba(255, 240, 210, 0.1); text-decoration: none; }
+    svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    /* the page you are on: a cream tab with a ribbon bookmark on its edge */
+    .menu a.active { background: #f1f1e4; color: #3a281e; font-weight: 700; box-shadow: 0 6px 12px -6px rgba(0, 0, 0, 0.6); }
+    .menu a.active::after { content: ''; position: absolute; right: 14px; top: -3px; width: 12px; height: 22px; background: var(--burgundy, #7d3140); clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%); }
+
+    .foot { margin-top: auto; display: grid; gap: 12px; justify-items: center; text-align: center; padding-bottom: 8px; }
+    .out { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 16px; border-radius: 14px; background: transparent; border: 1.5px dashed var(--stitch); color: #f3ead6; font-weight: 500; }
+    .out:hover { background: rgba(255, 240, 210, 0.1); }
+    
+    /* small screens: the cover turns into a slim bar with icons only */
+    @media (max-width: 960px) {
+      .rail { position: static; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; min-height: 0; padding: 8px 12px; background: var(--leather-bg); }
+      .brand, .me, .guest { display: none; }
+      .out.mode { padding: 9px 12px; font-size: 0; gap: 0; }
+      nav { flex: 1; }
+      .menu { display: flex; justify-content: center; gap: 2px; }
+      .menu a { padding: 9px 12px; }
+      .menu a span { display: none; }
+      .menu a.active::after { display: none; }
+      .gonly { display: block; }
+      .foot { margin: 0; padding: 0; display: flex; gap: 2px; }
+      .out { padding: 9px 12px; border: 0; font-size: 0; gap: 0; width: auto; }
+    }
   `,
 })
 export class NavbarComponent {
   readonly auth = inject(AuthService);
+  readonly theme = inject(ThemeService);
   private readonly confirm = inject(ConfirmService);
 
   async logout(): Promise<void> {

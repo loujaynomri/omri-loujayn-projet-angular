@@ -10,7 +10,7 @@ import { LikeButtonComponent } from './like-button.component';
   selector: 'app-board-card',
   imports: [RouterLink, AvatarComponent, CoverComponent, LikeButtonComponent],
   template: `
-    <article class="card bc">
+    <article class="card bc taped">
       <a [routerLink]="['/boards', board().id]" class="media" [attr.aria-label]="'Open the board ' + board().title">
         @if (board().firstImage) {
           <img [src]="board().firstImage" [alt]="''" loading="lazy" />
@@ -33,18 +33,22 @@ import { LikeButtonComponent } from './like-button.component';
     </article>
   `,
   styles: `
-    .bc { overflow: hidden; display: grid; }
-    .media { display: block; background: var(--sand); }
+    :host { display: block; }
+    .bc { display: grid; transform: rotate(var(--tilt, 0deg)); transition: transform 0.2s ease; padding: 10px 10px 0; }
+    :host(:nth-child(3n + 1)) { --tilt: -0.8deg; }
+    :host(:nth-child(3n + 2)) { --tilt: 0.6deg; }
+    .bc:hover { transform: rotate(0deg) translateY(-4px); }
+    .media { display: block; background: var(--sand); border-radius: 2px; overflow: hidden; }
     .media img { width: 100%; display: block; max-height: 320px; object-fit: cover; }
-    .cover { width: 120px; margin: 22px auto; }
-    .body { padding: 14px 16px 16px; display: grid; gap: 6px; }
-    h3 { font-size: 1.15rem; margin: 0; }
+    .cover { width: 120px; margin: 24px auto; }
+    .body { padding: 14px 6px 14px; display: grid; gap: 6px; }
+    h3 { font-size: 1.4rem; margin: 0; }
     h3 a { color: var(--ink); }
     .book { margin: 0; font-size: 0.9rem; font-weight: 600; }
     .desc { margin: 0; font-size: 0.88rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
-    .who { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
-    .who:hover { color: var(--wine); }
+    .who { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--muted); }
+    .who:hover { color: var(--accent); }
     .stats { display: inline-flex; align-items: center; gap: 10px; }
     .small { font-size: 0.85rem; }
   `,

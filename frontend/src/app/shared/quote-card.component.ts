@@ -18,19 +18,23 @@ import { BoardQuote } from '../core/models';
     </figure>
   `,
   styles: `
-    .quote { margin: 0; padding: 22px 22px 16px; border-radius: 6px 14px 14px 6px; box-shadow: var(--shadow); position: relative; height: 100%; display: grid; gap: 10px; align-content: start; border-left: 6px solid rgba(0,0,0,0.2); }
-    .quote::before { content: '“'; position: absolute; top: -6px; left: 12px; font: 4.4rem/1 var(--serif); opacity: 0.22; }
-    blockquote { margin: 0; font-family: var(--serif); font-size: 1.12rem; line-height: 1.5; white-space: pre-line; position: relative; }
-    figcaption { font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.75; }
-    .note { margin: 0; font-size: 0.88rem; font-style: italic; opacity: 0.9; border-top: 1px dashed currentColor; padding-top: 8px; }
+    :host { display: block; }
+    .quote { margin: 0; padding: 26px 24px 16px 30px; border-radius: 3px; box-shadow: var(--shadow); position: relative; height: 100%; display: grid; gap: 10px; align-content: start; transform: rotate(var(--tilt, 0deg)); }
+    :host(:nth-child(odd)) { --tilt: -0.7deg; }
+    :host(:nth-child(even)) { --tilt: 0.6deg; }
+    .quote::before { content: '“'; position: absolute; top: -2px; left: 8px; font: 5rem/1 var(--serif); opacity: 0.25; }
+    blockquote { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 1.32rem; line-height: 1.4; white-space: pre-line; position: relative; }
+    figcaption { font-size: 0.8rem; opacity: 0.8; }
+    .note { margin: 0; font-family: var(--serif); font-style: italic; font-size: 1.05rem; line-height: 1.3; opacity: 0.95; border-top: 1px dashed currentColor; padding-top: 8px; }
     .actions { display: flex; gap: 12px; margin-top: 4px; }
-    .act { background: none; border: 0; color: inherit; opacity: 0.8; text-decoration: underline; cursor: pointer; font: inherit; font-size: 0.82rem; padding: 0; }
+    .act { background: none; border: 0; color: inherit; opacity: 0.85; text-decoration: underline; cursor: pointer; font: inherit; font-size: 0.82rem; padding: 0; }
     .act:hover { opacity: 1; }
-    .s-parchment { background: #fbf3df; color: #2b2024; }
-    .s-wine { background: #7a1f2b; color: #f6efe0; }
-    .s-olive { background: #6b7a3a; color: #fbf7ea; }
-    .s-night { background: #1f2740; color: #f4ead2; }
-    .s-gold { background: #e9c46a; color: #2b2024; }
+    /* parchment: lined notebook paper with a margin */
+    .s-parchment { background: linear-gradient(90deg, transparent 21px, rgba(160, 60, 70, 0.35) 21px 22px, transparent 22px), repeating-linear-gradient(180deg, transparent 0 31px, rgba(60, 90, 120, 0.18) 31px 32px), #fbf9ee; color: #2c2a22; }
+    .s-wine { background: #6f2c39; color: #f6e9dc; }
+    .s-olive { background: #5e6b35; color: #f6f3e2; }
+    .s-night { background: #34505f; color: #f1ede0; }
+    .s-gold { background: #d9c08a; color: #2c2a22; }
   `,
 })
 export class QuoteCardComponent {

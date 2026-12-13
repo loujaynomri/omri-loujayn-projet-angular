@@ -1,3 +1,4 @@
+import { LogoComponent } from './logo.component';
 import { Component, inject } from '@angular/core';
 import { ThemeService } from '../core/theme.service';
 
@@ -5,6 +6,7 @@ import { ThemeService } from '../core/theme.service';
 // Slide it to the right for the night, to the left for the day.
 @Component({
   selector: 'app-theme-switch',
+  imports: [LogoComponent],
   template: `
     <button type="button" class="switch" role="switch" [class.dark]="theme.isDark()" [attr.aria-checked]="theme.isDark()"
             aria-label="Dark mode" (click)="theme.toggle()">
@@ -22,7 +24,7 @@ import { ThemeService } from '../core/theme.service';
           Light
         </span>
       </span>
-      <span class="thumb" aria-hidden="true"><img src="/img/books-glasses.png" alt="" width="80" /></span>
+      <span class="thumb" aria-hidden="true"><app-logo [size]="46" /></span>
     </button>
   `,
   styles: `
@@ -30,8 +32,8 @@ import { ThemeService } from '../core/theme.service';
     .switch:focus-visible { outline: 3px solid var(--olive); outline-offset: 6px; border-radius: 42px; }
     .track { position: absolute; inset: 0; border-radius: 42px; overflow: hidden; box-shadow: inset 0 2px 7px rgba(0, 0, 0, 0.22), 0 2px 8px rgba(0, 0, 0, 0.12); }
     .layer { position: absolute; inset: 0; transition: opacity 0.45s ease; }
-    .day { background: linear-gradient(180deg, #f6ebcd, #e6d1a1); }
-    .night { background: linear-gradient(180deg, #3a3a42, #17171b); opacity: 0; }
+    .day { background: linear-gradient(180deg, #f6ebcd, #e3cc9c); }
+    .night { background: linear-gradient(180deg, #3a2b21, #1a130e); opacity: 0; }
     .dark .night { opacity: 1; }
     .cloud { position: absolute; background: rgba(255, 255, 255, 0.75); border-radius: 999px; }
     .c1 { width: 34px; height: 12px; right: 78px; top: 14px; }
@@ -47,7 +49,7 @@ import { ThemeService } from '../core/theme.service';
     .thumb { position: absolute; top: -10px; left: -4px; width: 104px; height: 104px; border-radius: 50%; display: grid; place-items: center;
       background: #d4e6f4; border: 4px solid #fffaf0; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
       transition: transform 0.55s cubic-bezier(0.5, -0.25, 0.3, 1.25), background 0.4s ease, border-color 0.4s ease; }
-    .dark .thumb { transform: translateX(168px); background: #46506b; border-color: #8f95ab; }
+    .dark .thumb { transform: translateX(168px); background: #5a2a31; border-color: #c9a86a; }
     .thumb img { transition: transform 0.55s ease; }
     .dark .thumb img { transform: rotate(-9deg) scale(1.05); }
     .switch:active .thumb { filter: brightness(0.96); }

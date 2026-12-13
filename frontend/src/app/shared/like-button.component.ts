@@ -15,9 +15,9 @@ import { ToastService } from '../core/toast.service';
     </button>
   `,
   styles: `
-    .like { display: inline-flex; align-items: center; gap: 6px; background: none; border: 1px solid var(--sand-dark); border-radius: 999px; padding: 5px 12px; color: var(--muted); cursor: pointer; font: inherit; font-size: 0.9rem; font-weight: 600; transition: transform 0.15s, color 0.15s; }
-    .like:hover { color: var(--wine); border-color: var(--wine); }
-    .like.on { color: var(--wine); border-color: var(--wine); background: rgba(122, 31, 45, 0.08); }
+    .like { display: inline-flex; align-items: center; gap: 6px; border: 1.5px solid var(--sand-dark); border-radius: 999px; background: var(--paper); padding: 5px 12px; color: var(--muted); cursor: pointer; font: inherit; font-size: 0.9rem; font-weight: 600; transition: transform 0.15s, color 0.15s; }
+    .like:hover { color: var(--accent); border-color: var(--accent); }
+    .like.on { color: var(--accent); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--paper)); }
     .like:active { transform: scale(0.94); }
   `,
 })

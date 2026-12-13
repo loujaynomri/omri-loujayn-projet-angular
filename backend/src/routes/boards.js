@@ -458,6 +458,6 @@ router.get('/community/boards', optionalAuth, asyncHandler(async (req, res) => {
  *         content: { application/json: { schema: { $ref: '#/components/schemas/BoardPage' } } }
  *       400: { $ref: '#/components/responses/BadRequest' }
  */
-router.get('/books/:id/boards', optionalAuth, asyncHandler(async (req, res) => res.json(await boards.listPublicBoards(req.user, { bookId: idParam(req.params.id), limit: 6 }))));
+router.get('/books/:id/boards', optionalAuth, asyncHandler(async (req, res) => res.json(await boards.listPublicBoards(req.user, { bookId: idParam(req.params.id), sort: 'liked', limit: 3 }))));
 
 module.exports = router;

@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
+// The search box is a library index card: a ruled line, typed on a typewriter.
 @Component({
   selector: 'app-search-bar',
   imports: [ReactiveFormsModule],
@@ -13,10 +14,11 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
   `,
   styles: `
     :host { display: block; width: 100%; max-width: 560px; }
-    .search { width: 100%; display: flex; gap: 8px; background: var(--paper); border: 1.5px solid var(--sand-dark); border-radius: 999px;
-      padding: 6px 6px 6px 22px; box-shadow: var(--shadow); }
-    .search:focus-within { border-color: var(--wine); box-shadow: 0 0 0 3px rgba(122, 31, 43, 0.15); }
-    .field-input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); outline: none; }
+    .search { width: 100%; display: flex; gap: 10px; align-items: center; background: var(--paper); border: 1.5px solid color-mix(in srgb, var(--ink) 70%, transparent); border-radius: 4px;
+      padding: 6px 6px 6px 18px; box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 22%, transparent); }
+    .search:focus-within { border-color: var(--accent); box-shadow: 3px 3px 0 color-mix(in srgb, var(--accent) 35%, transparent); }
+    .field-input { flex: 1; min-width: 0; border: 0; background: transparent; font-family: var(--type); font-size: 0.95rem; color: var(--ink); outline: none; padding: 8px 0; }
+    .field-input::placeholder { color: var(--muted); opacity: 0.85; }
   `,
 })
 export class SearchBarComponent implements OnChanges {

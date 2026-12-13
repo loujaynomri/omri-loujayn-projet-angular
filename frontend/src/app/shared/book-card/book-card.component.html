@@ -2,7 +2,7 @@
   <a class="cover-link" [routerLink]="['/books', book.id]" (click)="bookOpen.emit(book)"
      [attr.aria-label]="book.title + ' by ' + book.author.name">
     <app-cover [url]="book.coverUrl" [title]="book.title" />
-    @if (book.isTrending) { <span class="badge">Trending</span> }
+    @if (book.isTrending) { <span class="badge" title="Trending"><span class="sr-only">Trending</span><span aria-hidden="true">★</span></span> }
   </a>
 
   <div class="info">

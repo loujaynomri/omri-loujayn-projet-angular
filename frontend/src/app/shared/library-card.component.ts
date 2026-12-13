@@ -18,9 +18,9 @@ import { ShelfDates, ShelfDatesComponent } from './shelf-dates.component';
   template: `
     @let e = entry();
     <div class="card item">
-      <a [routerLink]="['/books', e.book.id]" class="cover"><app-cover [url]="e.book.coverUrl" [title]="e.book.title" /></a>
+      <a [routerLink]="['/books', e.book.id]" [queryParams]="{ view: 'mine' }" class="cover"><app-cover [url]="e.book.coverUrl" [title]="e.book.title" /></a>
       <div class="body">
-        <h2 class="title"><a [routerLink]="['/books', e.book.id]">{{ e.book.title }}</a></h2>
+        <h2 class="title"><a [routerLink]="['/books', e.book.id]" [queryParams]="{ view: 'mine' }">{{ e.book.title }}</a></h2>
         <p class="muted">{{ e.book.author.name }}</p>
 
         <label class="status">

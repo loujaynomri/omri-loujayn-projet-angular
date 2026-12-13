@@ -56,82 +56,101 @@
         } @else if (s.status === 'ok') {
           <nav class="crumbs" aria-label="Breadcrumb"><a routerLink="/">Discover</a> <span aria-hidden="true">/</span> <span>{{ s.book.title }}</span></nav>
 
-          <article class="layout">
-            <div class="cover-col"><app-cover [url]="s.book.coverUrl" [title]="s.book.title" /></div>
+          <article class="book">
+            <section class="stage">
+              <div class="coverbox"><app-cover [url]="s.book.coverUrl" [title]="s.book.title" /></div>
 
-            <div class="info">
-              @if (s.book.isTrending) { <p class="eyebrow">Trending now</p> }
-              <h1>{{ s.book.title }}</h1>
-              <p class="by">by <a [routerLink]="['/authors', s.book.author.name]">{{ s.book.author.name }}</a></p>
+              <div class="head">
+                @if (s.book.isTrending) { <p class="flag">Trending now</p> }
+                <h1>{{ s.book.title }}</h1>
+                <p class="by"><a [routerLink]="['/authors', s.book.author.name]">{{ s.book.author.name }}</a></p>
+                @if (blurb(s.book.description); as bl) { <p class="blurb">{{ bl }}</p> }
 
-              <div class="rating">
-                <app-star-rating [rating]="s.book.rating" />
-                @if (s.book.rating !== null) {
-                  <strong>{{ s.book.rating | number: '1.1-1' }}</strong>
-                  <span class="muted">{{ s.book.rating | ratingLabel }} · {{ s.book.ratingsCount | compactNumber }} ratings</span>
-                } @else {
-                  <span class="muted">{{ s.book.rating | ratingLabel }}</span>
+                <div class="rates">
+                  <div class="rate">
+                    <app-star-rating [rating]="catalogueRating(s.book)" />
+                    <p><strong>{{ catalogueRating(s.book) !== null ? (catalogueRating(s.book) | number: '1.1-1') : '–' }}</strong> <span class="muted">Catalogue rating · {{ catalogueRating(s.book) !== null ? (catalogueCount(s.book) | compactNumber) + ' ratings' : 'not rated' }}</span></p>
+                  </div>
+                  <div class="rate">
+                    <app-star-rating [rating]="curioRating(s.book)" />
+                    <p><strong>{{ curioRating(s.book) !== null ? (curioRating(s.book) | number: '1.1-1') : '–' }}</strong> <span class="muted">Curio readers · {{ curioRating(s.book) !== null ? curioCount(s.book) + (curioCount(s.book) === 1 ? ' rating' : ' ratings') : 'no ratings yet' }}</span></p>
+                  </div>
+                </div>
+
+                @if (onBoardShelf() && entry()) {
+                  <p class="mine"><span>This book is on your {{ entry()!.status === 'reading' ? 'Currently reading' : 'Read' }} shelf.</span> <a routerLink="." [queryParams]="{ view: 'mine' }" class="btn btn-ghost btn-small">Open my board</a></p>
                 }
+                <app-shelf-panel [bookId]="s.book.id" [bookYear]="s.book.publicationYear" />
               </div>
+            </section>
 
-              <ul class="genres" aria-label="Genres">
-                @for (g of s.book.genres; track g) { <li><a class="chip" routerLink="/" [queryParams]="{ genre: g }">{{ g }}</a></li> }
-              </ul>
+            <section class="sheet">
+              <aside class="facts" aria-label="Book details">
+                <dl>
+                  <div><dt>Author</dt><dd><a [routerLink]="['/authors', s.book.author.name]">{{ s.book.author.name }}</a></dd></div>
+                  <div><dt>Language</dt><dd>{{ s.book.language }}</dd></div>
+                  @if (s.book.publicationYear !== null) { <div><dt>First published</dt><dd>{{ s.book.publicationYear }}</dd></div> }
+                  @if (s.book.isbn) { <div><dt>ISBN</dt><dd>{{ s.book.isbn }}</dd></div> }
+                  @if (s.book.genres.length) {
+                    <div><dt>Genres</dt><dd class="gen">
+                      @for (g of s.book.genres; track g) { <a class="chip" routerLink="/" [queryParams]="{ genre: g }">{{ g }}</a> }
+                    </dd></div>
+                  }
+                </dl>
+              </aside>
 
-              <dl class="meta">
-                @if (s.book.publicationYear !== null) { <div><dt>First published</dt><dd>{{ s.book.publicationYear }}</dd></div> }
-                <div><dt>Language</dt><dd>{{ s.book.language }}</dd></div>
-                @if (s.book.isbn) { <div><dt>ISBN</dt><dd>{{ s.book.isbn }}</dd></div> }
-              </dl>
-
-              @if (s.book.description) {
-                <div class="about">
-                  <h2>About this book</h2>
-                  <p class="desc" [class.clamped]="!expanded() && s.book.description.length > 420">{{ s.book.description }}</p>
-                  @if (s.book.description.length > 420) {
+              <div class="body">
+                @if (s.book.description) {
+                  <h2>Description</h2>
+                  <p class="desc" [class.clamped]="!expanded() && s.book.description.length > 520">{{ s.book.description }}</p>
+                  @if (s.book.description.length > 520) {
                     <button type="button" class="more" (click)="toggle()" [attr.aria-expanded]="expanded()">{{ expanded() ? 'Show less' : 'Read more' }}</button>
                   }
-                </div>
-              }
+                }
 
-              <app-shelf-panel [bookId]="s.book.id" [bookYear]="s.book.publicationYear" />
-
-              @if (reviews().length) {
-                <section class="reviews">
-                  <h2>Readers say</h2>
-                  <ul>
+                <h2 class="gap">Readers say</h2>
+                @if (reviews().length) {
+                  <ul class="reviews">
                     @for (r of reviews(); track r.id) {
-                      <li class="card rev">
-                        <p class="who"><a [routerLink]="['/profile', r.user.username]"><strong>{{ r.user.username }}</strong></a> @if (r.rating) { <span class="gold">{{ '★'.repeat(r.rating) }}</span> }</p>
-                        @if (r.review) { <p class="txt">{{ r.review }}</p> }
+                      <li class="rev">
+                        <app-avatar [username]="r.user.username" [size]="40" />
+                        <div>
+                          <p class="who"><a [routerLink]="['/profile', r.user.username]"><strong>{{ r.user.username }}</strong></a> @if (r.rating) { <span class="gold" [attr.aria-label]="r.rating + ' out of 5'">{{ '★'.repeat(r.rating) }}</span> }</p>
+                          @if (r.review) { <p class="txt">{{ r.review }}</p> }
+                        </div>
                       </li>
                     }
                   </ul>
-                </section>
-              }
+                } @else {
+                  <p class="muted">No public reviews yet.</p>
+                }
+              </div>
+            </section>
 
-              @if (bookBoards().length) {
-                <section class="reviews">
-                  <h2>Boards by readers</h2>
-                  <div class="mason">
-                    @for (b of bookBoards(); track b.id) { <app-board-card [board]="b" /> }
-                  </div>
-                </section>
-              }
+            @if (bookBoards().length) {
+              <section class="more-section">
+                <h2>Boards by readers</h2>
+                <div class="mason">
+                  @for (b of bookBoards(); track b.id) { <app-board-card [board]="b" /> }
+                </div>
+                @if (hasMoreBoards()) {
+                  <p class="show-more"><a routerLink="/community" [queryParams]="{ q: s.book.title }" class="btn btn-ghost">Show more boards for this book</a></p>
+                }
+              </section>
+            }
 
-              <app-book-comments class="discussion" [bookId]="s.book.id" />
+            <app-book-comments class="discussion" [bookId]="s.book.id" />
 
-              @if (!auth.isLoggedIn()) {
-                <aside class="join card">
-                  <h2>Keep this book in your own library</h2>
-                  <p class="muted">Create a free account to build your shelves, rate books and collect quotes, images and songs.</p>
-                  <div class="join-actions">
-                    <a routerLink="/register" class="btn btn-primary">Join Curio</a>
-                    <a routerLink="/login" [queryParams]="{ returnUrl: '/books/' + s.book.id }" class="btn btn-ghost">Log in</a>
-                  </div>
-                </aside>
-              }
-            </div>
+            @if (!auth.isLoggedIn()) {
+              <aside class="join card">
+                <h2>Keep this book in your own library</h2>
+                <p class="muted">Create a free account to build your shelves, rate books and collect quotes, images and songs.</p>
+                <div class="join-actions">
+                  <a routerLink="/register" class="btn btn-primary">Join Curio</a>
+                  <a routerLink="/login" [queryParams]="{ returnUrl: '/books/' + s.book.id }" class="btn btn-ghost">Log in</a>
+                </div>
+              </aside>
+            }
           </article>
 
           <app-book-strip heading="More like this" subtitle="Books that share its genres" [books]="related()" />
