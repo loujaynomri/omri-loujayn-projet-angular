@@ -57,14 +57,11 @@ export function dateRange(min: string | null, max: string | null): ValidatorFn {
   };
 }
 
-// Custom validator 6 (on one text control): empty is fine, otherwise it must be an http(s) link (optional cover picture).
-export const optionalHttpUrl: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
-  const value = ((control.value ?? '') as string).trim();
-  if (!value) return null;
-  try {
-    const u = new URL(value);
-    return u.protocol === 'http:' || u.protocol === 'https:' ? null : { notHttpUrl: true };
-  } catch {
-    return { notHttpUrl: true };
-  }
+// Custom validator 6 (on a file control): no file is fine (the cover picture is optional), otherwise a jpg, png or webp of 2 MB at most.
+export const imageFile: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const file = control.value as File | null;
+  if (!file) return null;
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) return { badType: true };
+  if (file.size > 2 * 1024 * 1024) return { tooBig: true };
+  return null;
 };

@@ -28,6 +28,14 @@ export class CollectionService {
   update(id: number, patch: Partial<CollectionInput>): Observable<CollectionDetail> { return this.http.put<CollectionDetail>(`${this.url}/${id}`, patch); }
   delete(id: number): Observable<void> { return this.http.delete<void>(`${this.url}/${id}`); }
 
+  // the cover picture is an image FILE (jpg / png / webp, 2 MB): multipart/form-data, the browser sets the Content-Type
+  setCover(id: number, file: File): Observable<CollectionDetail> {
+    const form = new FormData();
+    form.append('image', file);
+    return this.http.put<CollectionDetail>(`${this.url}/${id}/cover`, form);
+  }
+  removeCover(id: number): Observable<CollectionDetail> { return this.http.delete<CollectionDetail>(`${this.url}/${id}/cover`); }
+
   addBook(id: number, bookId: number): Observable<CollectionDetail> { return this.http.post<CollectionDetail>(`${this.url}/${id}/books`, { bookId }); }
   removeBook(id: number, bookId: number): Observable<void> { return this.http.delete<void>(`${this.url}/${id}/books/${bookId}`); }
   reorder(id: number, bookIds: number[]): Observable<CollectionDetail> { return this.http.put<CollectionDetail>(`${this.url}/${id}/order`, { bookIds }); }

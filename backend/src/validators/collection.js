@@ -1,5 +1,5 @@
 // Server-side validation for collections (the API never trusts the client).
-const { isUrl, text } = require('./common');
+const { text } = require('./common');
 
 function validateCollection(body, create) {
   const errors = []; const value = {};
@@ -12,11 +12,6 @@ function validateCollection(body, create) {
     if (b.description === null || b.description === '') value.description = null;
     else if (typeof b.description !== 'string' || b.description.length > 500) fail('description', 'description must be at most 500 characters');
     else value.description = b.description.trim();
-  }
-  if (b.coverUrl !== undefined) {
-    if (b.coverUrl === null || b.coverUrl === '') value.coverUrl = null;
-    else if (!isUrl(b.coverUrl)) fail('coverUrl', 'coverUrl must be an http(s) link');
-    else value.coverUrl = b.coverUrl;
   }
   if (b.visibility !== undefined) {
     if (!['private', 'public'].includes(b.visibility)) fail('visibility', 'visibility must be private or public'); else value.visibility = b.visibility;

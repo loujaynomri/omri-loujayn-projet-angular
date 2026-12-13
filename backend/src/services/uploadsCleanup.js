@@ -11,7 +11,8 @@ async function sweepOrphanUploads() {
   // if one of the two queries fails we stop: never delete files when we are not sure what is in use
   const [imgs] = await db.query('SELECT file_path FROM board_images');
   const [avatars] = await db.query('SELECT avatar_path FROM users WHERE avatar_path IS NOT NULL');
-  const used = new Set([...imgs.map((i) => i.file_path), ...avatars.map((a) => a.avatar_path)].map((p) => path.basename(p)));
+  const [covers] = await db.query('SELECT cover_url FROM collections WHERE cover_url IS NOT NULL');
+  const used = new Set([...imgs.map((i) => i.file_path), ...avatars.map((a) => a.avatar_path), ...covers.map((c) => c.cover_url)].map((p) => path.basename(p)));
   let removed = 0;
   for (const name of fs.readdirSync(UPLOAD_DIR)) {
     if (name.startsWith('.') || used.has(name)) continue;

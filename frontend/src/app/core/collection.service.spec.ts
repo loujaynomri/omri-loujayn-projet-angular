@@ -31,7 +31,7 @@ describe('CollectionService', () => {
   });
 
   it('creates a collection with POST', () => {
-    service.create({ title: 'Books for Autumn', description: null, coverUrl: null, visibility: 'public' }).subscribe();
+    service.create({ title: 'Books for Autumn', description: null, visibility: 'public' }).subscribe();
     const req = http.expectOne('/api/collections');
     expect(req.request.method).toBe('POST');
     expect(req.request.body.title).toBe('Books for Autumn');
@@ -53,6 +53,19 @@ describe('CollectionService', () => {
     expect(order.request.method).toBe('PUT');
     expect(order.request.body).toEqual({ bookIds: [5, 2, 9] });
     order.flush({});
+  });
+
+  it('uploads the cover picture as multipart form data, and removes it', () => {
+    const file = new File(['x'], 'cover.png', { type: 'image/png' });
+    service.setCover(3, file).subscribe();
+    const up = http.expectOne('/api/collections/3/cover');
+    expect(up.request.method).toBe('PUT');
+    expect(up.request.body instanceof FormData).toBe(true);
+    expect((up.request.body as FormData).get('image')).toBeTruthy();
+    up.flush({});
+
+    service.removeCover(3).subscribe();
+    expect(http.expectOne('/api/collections/3/cover').request.method).toBe('DELETE');
   });
 
   it('likes and unlikes a collection', () => {

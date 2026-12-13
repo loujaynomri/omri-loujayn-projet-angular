@@ -132,8 +132,10 @@ async function setAvatar(id, filePath) {
 async function deleteUser(id) {
   const [imgs] = await db.query('SELECT file_path FROM board_images WHERE user_id = ?', [id]);
   const [u] = await db.query('SELECT avatar_path FROM users WHERE id = ?', [id]);
+  const [covers] = await db.query('SELECT cover_url FROM collections WHERE user_id = ? AND cover_url IS NOT NULL', [id]);
   await db.query('DELETE FROM users WHERE id = ?', [id]);
   imgs.forEach((i) => removeUploadedFile(i.file_path));
+  covers.forEach((c) => removeUploadedFile(c.cover_url));
   removeUploadedFile(u[0] && u[0].avatar_path);
 }
 
