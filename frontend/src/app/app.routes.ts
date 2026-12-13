@@ -31,6 +31,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/community/community.page').then((m) => m.CommunityPage),
   },
   {
+    path: 'collections',
+    title: 'Collections · Curio',
+    loadComponent: () => import('./pages/collections/collections.page').then((m) => m.CollectionsPage),
+  },
+  {
+    path: 'collections/:id',
+    title: 'Collection · Curio',
+    loadComponent: () => import('./pages/collection-detail/collection-detail.page').then((m) => m.CollectionDetailPage),
+  },
+  {
     path: 'profile/:username',
     title: 'Reader · Curio',
     loadComponent: () => import('./pages/reader-profile/reader-profile.page').then((m) => m.ReaderProfilePage),
