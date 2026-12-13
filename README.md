@@ -99,7 +99,7 @@ Every book on the *Reading* or *Read* shelf gets its own board:
 **Prerequisites:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (running) and Git.
 
 ```bash
-git clone https://github.com/<ORG-OR-USERNAME>/omri-loujayn-projet-angular.git
+git clone https://github.com/loujaynomri/omri-loujayn-projet-angular.git
 cd omri-loujayn-projet-angular
 docker compose up --build
 ```
