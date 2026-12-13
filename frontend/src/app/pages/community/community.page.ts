@@ -4,13 +4,14 @@ import { RouterLink } from '@angular/router';
 import { BoardService } from '../../core/board.service';
 import { BoardCard } from '../../core/models';
 import { BoardCardComponent } from '../../shared/board-card.component';
+import { CollectionsFeedComponent } from '../../shared/collections-feed.component';
 
 type Sort = 'newest' | 'liked';
 
 // The Pinterest side of Curio: public boards of every reader, newest or most liked first.
 @Component({
   selector: 'app-community-page',
-  imports: [FormsModule, RouterLink, BoardCardComponent],
+  imports: [FormsModule, RouterLink, BoardCardComponent, CollectionsFeedComponent],
   template: `
     <div class="container page">
       <header class="head">
@@ -19,8 +20,8 @@ type Sort = 'newest' | 'liked';
           <p class="lead">Quotes, moodboards and playlists that readers chose to share.</p>
         </div>
         <label class="find">
-          <span class="sr-only">Search the boards by book, author or reader</span>
-          <input class="input" type="search" placeholder="Search a book, an author or a reader…" [ngModel]="query()" (ngModelChange)="onQuery($event)" maxlength="100" />
+          <span class="sr-only">Search the {{ tab() === 'boards' ? 'boards by book, author or reader' : 'collections by title or reader' }}</span>
+          <input class="input" type="search" [placeholder]="tab() === 'boards' ? 'Search a book, an author or a reader…' : 'Search a collection or a reader…'" [ngModel]="query()" (ngModelChange)="onQuery($event)" maxlength="100" />
         </label>
         <label class="sort">
           <span>Sort by</span>
@@ -31,7 +32,14 @@ type Sort = 'newest' | 'liked';
         </label>
       </header>
 
-      @if (loading() && !items().length) {
+      <div class="tabs" role="tablist" aria-label="Community">
+        <button type="button" role="tab" class="chip" [class.active]="tab() === 'boards'" [attr.aria-selected]="tab() === 'boards'" (click)="tab.set('boards')">Boards</button>
+        <button type="button" role="tab" class="chip" [class.active]="tab() === 'collections'" [attr.aria-selected]="tab() === 'collections'" (click)="tab.set('collections')">Collections</button>
+      </div>
+
+      @if (tab() === 'collections') {
+        <app-collections-feed [sort]="sort()" [q]="q()" />
+      } @else if (loading() && !items().length) {
         <p class="muted" aria-busy="true">Opening the shelves…</p>
       } @else if (failed()) {
         <div class="card state"><h2>Could not load the community</h2><p class="muted">Please try again in a moment.</p></div>
@@ -65,6 +73,7 @@ type Sort = 'newest' | 'liked';
     .lead { margin: 8px 0 0; font-size: 1.02rem; color: var(--muted); max-width: 34em; }
     .find { flex: 1; min-width: 220px; max-width: 420px; }
     .sr-only { position: absolute; left: -999px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 26px; }
     .sort { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9rem; }
     .sort .input { width: auto; }
     .total { margin: 0 0 18px; font-size: 0.92rem; color: var(--muted); }
@@ -79,6 +88,7 @@ export class CommunityPage {
 
   // /community?q=Book+title opens the community already searching that book (the "Show more" link of the book page)
   readonly qParam = input<string | undefined>(undefined, { alias: 'q' });
+  readonly tab = signal<'boards' | 'collections'>('boards');
   readonly sort = signal<Sort>('newest');
   readonly query = signal('');   // what is typed
   readonly q = signal('');       // what is searched (0.4 s after the last key)

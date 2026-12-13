@@ -81,6 +81,7 @@
                   <p class="mine"><span>This book is on your {{ entry()!.status === 'reading' ? 'Currently reading' : 'Read' }} shelf.</span> <a routerLink="." [queryParams]="{ view: 'mine' }" class="btn btn-ghost btn-small">Open my board</a></p>
                 }
                 <app-shelf-panel [bookId]="s.book.id" [bookYear]="s.book.publicationYear" />
+                <app-add-to-collection [bookId]="s.book.id" />
               </div>
             </section>
 

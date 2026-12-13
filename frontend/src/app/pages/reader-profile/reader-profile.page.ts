@@ -4,10 +4,12 @@ import { RouterLink } from '@angular/router';
 import { Title } from '@angular/platform-browser';
 import { AuthService } from '../../core/auth.service';
 import { BoardService } from '../../core/board.service';
-import { BoardCard, PublicShelf, ReaderProfile, Shelf } from '../../core/models';
+import { CollectionService } from '../../core/collection.service';
+import { BoardCard, CollectionCard, PublicShelf, ReaderProfile, Shelf } from '../../core/models';
 import { ReaderService } from '../../core/reader.service';
 import { AvatarComponent } from '../../shared/avatar.component';
 import { BoardCardComponent } from '../../shared/board-card.component';
+import { CollectionCardComponent } from '../../shared/collection-card.component';
 import { CoverComponent } from '../../shared/cover.component';
 import { OrnamentComponent } from '../../shared/ornament.component';
 import { ReadDatePipe } from '../../shared/pipes';
@@ -15,7 +17,7 @@ import { ReadDatePipe } from '../../shared/pipes';
 // What a reader made public: their boards and the shelves they chose to show.
 @Component({
   selector: 'app-reader-profile-page',
-  imports: [RouterLink, DatePipe, AvatarComponent, BoardCardComponent, CoverComponent, ReadDatePipe, OrnamentComponent],
+  imports: [RouterLink, DatePipe, AvatarComponent, BoardCardComponent, CollectionCardComponent, CoverComponent, ReadDatePipe, OrnamentComponent],
   template: `
     <div class="container page">
       @if (notFound()) {
@@ -51,6 +53,17 @@ import { ReadDatePipe } from '../../shared/pipes';
               @else {
                 <div class="mason">@for (b of boards(); track b.id) { <app-board-card [board]="b" /> }</div>
                 @if (boardPage() < boardPages()) { <div class="more"><button type="button" class="btn btn-ghost btn-small" [disabled]="loadingBoards()" (click)="moreBoards()">{{ loadingBoards() ? 'Loading…' : 'Load more' }}</button></div> }
+              }
+            </div>
+          </section>
+
+          <section class="card colls" aria-labelledby="h-colls">
+            <h2 id="h-colls">Collections <span class="n">{{ collections().length }}</span></h2>
+            <div class="scroll">
+              @if (!collections().length) {
+                <p class="muted empty">{{ isMe() ? 'None of your collections is public yet.' : p.username + ' has not shared any collection yet.' }}@if (isMe()) { <a routerLink="/collections" [queryParams]="{ tab: 'mine' }">Manage my collections</a> }</p>
+              } @else {
+                <div class="cgrid">@for (c of collections(); track c.id) { <app-collection-card [collection]="c" /> }</div>
               }
             </div>
           </section>
@@ -92,8 +105,8 @@ import { ReadDatePipe } from '../../shared/pipes';
   styles: `
     .page { max-width: 1480px; padding-top: 20px; padding-bottom: 20px; }
     /* a dashboard: the boxes sit next to each other and on top of each other and fill the screen */
-    .dash { display: grid; gap: 18px; grid-template-columns: 330px minmax(0, 1fr); grid-template-areas: 'me boards' 'me shelves'; align-items: start; }
-    .me { grid-area: me; } .boards { grid-area: boards; } .shelves { grid-area: shelves; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; align-items: start; }
+    .dash { display: grid; gap: 18px; grid-template-columns: 330px minmax(0, 1fr); grid-template-areas: 'me boards' 'me colls' 'me shelves'; align-items: start; }
+    .me { grid-area: me; } .boards { grid-area: boards; } .colls { grid-area: colls; } .shelves { grid-area: shelves; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; align-items: start; }
     .ptitle { font-size: clamp(2.4rem, 5vw, 3.6rem); line-height: 1; margin: 0 0 10px; }
     .callout { margin: 0 0 22px; padding: 8px 14px; border-left: 3px solid var(--ink); background: color-mix(in srgb, var(--ink) 7%, transparent); font-family: var(--serif); font-size: 1.2rem; }
     .me { position: relative; display: flex; flex-direction: column; gap: 12px; padding: 26px 22px 22px; background: var(--sheet); overflow: auto; }
@@ -116,9 +129,10 @@ import { ReadDatePipe } from '../../shared/pipes';
     .tiny { font-size: 0.72rem; }
     .hint { margin-top: 0; }
     .back { margin-top: auto; padding-top: 12px; }
-    .boards, .shelf { padding: 18px 20px; display: flex; flex-direction: column; min-height: 0; }
+    .boards, .colls, .shelf { padding: 18px 20px; display: flex; flex-direction: column; min-height: 0; }
     .scroll { overflow: auto; min-height: 0; flex: 1; padding-right: 4px; }
     .n { background: color-mix(in srgb, currentColor 14%, transparent); border-radius: 999px; padding: 0 9px; margin-left: 4px; font-size: 0.8rem; font-family: var(--sans); }
+    .cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 22px 16px; align-items: start; }
     .mason { columns: 3 220px; column-gap: 16px; }
     .mason > * { display: block; break-inside: avoid; margin-bottom: 16px; }
     .empty { margin: 0; padding: 16px; border: 2px dashed var(--sand-dark); border-radius: 6px; text-align: center; font-size: 0.95rem; }
@@ -130,7 +144,7 @@ import { ReadDatePipe } from '../../shared/pipes';
     .more { text-align: center; margin-top: 8px; }
     .state { padding: 40px 24px; text-align: center; display: grid; gap: 10px; justify-items: center; }
     .scroll { max-height: 460px; overflow: auto; }
-    @media (max-width: 1100px) { .dash { grid-template-columns: 1fr; grid-template-areas: 'me' 'boards' 'shelves'; } }
+    @media (max-width: 1100px) { .dash { grid-template-columns: 1fr; grid-template-areas: 'me' 'boards' 'colls' 'shelves'; } }
   `,
 })
 export class ReaderProfilePage {
@@ -138,6 +152,7 @@ export class ReaderProfilePage {
 
   private readonly readers = inject(ReaderService);
   private readonly boardApi = inject(BoardService);
+  private readonly collectionApi = inject(CollectionService);
   private readonly title = inject(Title);
   private readonly auth = inject(AuthService);
 
@@ -150,13 +165,14 @@ export class ReaderProfilePage {
   readonly boardPage = signal(1);
   readonly boardPages = signal(1);
   readonly loadingBoards = signal(false);
+  readonly collections = signal<CollectionCard[]>([]);
   readonly shelves = signal<Partial<Record<Shelf, PublicShelf>>>({});
 
   constructor() {
     effect(() => {
       const name = this.username();
       untracked(() => {
-        this.profile.set(null); this.notFound.set(false); this.boards.set([]); this.shelves.set({});
+        this.profile.set(null); this.notFound.set(false); this.boards.set([]); this.collections.set([]); this.shelves.set({});
         this.title.setTitle(`${name} · Curio`);
         this.readers.profile(name).subscribe({
           next: (p) => {
@@ -169,6 +185,7 @@ export class ReaderProfilePage {
           error: () => this.notFound.set(true),
         });
         this.fetchBoards(name, 1);
+        this.collectionApi.ofReader(name).subscribe({ next: (l) => { if (name === this.username()) this.collections.set(l); } });
       });
     });
   }
