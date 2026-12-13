@@ -33,6 +33,7 @@ app.use('/api/books', require('./src/routes/books'));
 app.use('/api/genres', require('./src/routes/genres'));
 app.use('/api/users', require('./src/routes/users'));
 app.use('/api/spotify', require('./src/routes/spotify'));
+app.use('/api/collections', require('./src/routes/collections'));
 app.use('/api/me/library', require('./src/routes/library'));
 app.use('/api/me', require('./src/routes/me'));
 app.use('/api', require('./src/routes/boards')); // boards, quotes, soundtracks, images, comments, likes, community
