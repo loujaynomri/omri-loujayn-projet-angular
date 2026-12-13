@@ -21,6 +21,7 @@ module.exports = swaggerJsdoc({
       { name: 'Quotes', description: 'Favourite passages on a board' },
       { name: 'Soundtracks', description: 'Spotify tracks, albums and playlists on a board' },
       { name: 'Images', description: 'Moodboard pictures (2 MB, jpg / png / webp, 6 per board)' },
+      { name: 'Collections', description: 'Themed lists of books ("Books for Autumn"): create, edit, fill, reorder, like' },
       { name: 'Community', description: 'Public boards, likes and comments' },
       { name: 'Readers', description: 'Public profile of a reader (what they chose to share)' },
       { name: 'Spotify', description: 'Title, cover and colour of Spotify links' },
@@ -191,6 +192,37 @@ module.exports = swaggerJsdoc({
           properties: { id: { type: 'integer' }, body: { type: 'string' }, createdAt: { type: 'string' }, canDelete: { type: 'boolean' }, user: { type: 'object', properties: { username: { type: 'string' }, avatarPath: { type: 'string', nullable: true } } } },
         },
         LikeState: { type: 'object', properties: { liked: { type: 'boolean' }, likeCount: { type: 'integer' } } },
+        CollectionCard: {
+          type: 'object',
+          properties: {
+            id: { type: 'integer' }, title: { type: 'string', example: 'Books for Autumn' }, description: { type: 'string', nullable: true },
+            coverUrl: { type: 'string', nullable: true }, visibility: { type: 'string', enum: ['private', 'public'] }, createdAt: { type: 'string' },
+            bookCount: { type: 'integer' },
+            covers: { type: 'array', description: 'The first 4 books, for the stack picture', items: { type: 'object', properties: { id: { type: 'integer' }, title: { type: 'string' }, coverUrl: { type: 'string', nullable: true } } } },
+            owner: { type: 'object', properties: { username: { type: 'string' }, avatarPath: { type: 'string', nullable: true } } },
+            likeCount: { type: 'integer' }, likedByMe: { type: 'boolean' }, isOwner: { type: 'boolean' },
+            hasBook: { type: 'boolean', description: 'Only with GET /api/collections/mine?bookId=' },
+          },
+        },
+        CollectionDetail: {
+          allOf: [
+            { $ref: '#/components/schemas/CollectionCard' },
+            { type: 'object', properties: { books: { type: 'array', items: { type: 'object', properties: { id: { type: 'integer' }, title: { type: 'string' }, author: { type: 'object', properties: { id: { type: 'integer' }, name: { type: 'string' } } }, coverUrl: { type: 'string', nullable: true }, publicationYear: { type: 'integer', nullable: true } } } } } },
+          ],
+        },
+        CollectionInput: {
+          type: 'object', required: ['title'],
+          properties: {
+            title: { type: 'string', maxLength: 150, example: 'Books for Autumn' },
+            description: { type: 'string', maxLength: 500, nullable: true },
+            coverUrl: { type: 'string', nullable: true, example: 'https://example.com/cover.jpg', description: 'Optional picture. Without it, the covers of the first books are shown.' },
+            visibility: { type: 'string', enum: ['private', 'public'], default: 'public' },
+          },
+        },
+        CollectionPage: {
+          type: 'object',
+          properties: { data: { type: 'array', items: { $ref: '#/components/schemas/CollectionCard' } }, page: { type: 'integer' }, limit: { type: 'integer' }, total: { type: 'integer' }, totalPages: { type: 'integer' } },
+        },
         BoardCard: {
           type: 'object',
           properties: {

@@ -167,3 +167,25 @@ export interface PublicShelf { public: boolean; entries: ShelfEntry[]; }
 
 // Spotify: title, cover and main colour of a link (colour = null when Spotify could not be reached)
 export interface SpotifyMeta { type: SoundtrackType; title: string | null; thumbnailUrl: string | null; accent: string | null; }
+
+// ---------- Collections (themed lists of books) ----------
+export interface CollectionCover { id: number; title: string; coverUrl: string | null; }
+export interface CollectionCard {
+  id: number;
+  title: string;
+  description: string | null;
+  coverUrl: string | null;
+  visibility: Visibility;
+  createdAt: string;
+  bookCount: number;
+  covers: CollectionCover[];   // the first 4 books, for the stack picture
+  owner: { username: string; avatarPath: string | null };
+  likeCount: number;
+  likedByMe: boolean;
+  isOwner: boolean;
+  hasBook?: boolean;           // only from GET /api/collections/mine?bookId=
+}
+export interface CollectionBook { id: number; title: string; author: AuthorRef; coverUrl: string | null; publicationYear: number | null; }
+export interface CollectionDetail extends CollectionCard { books: CollectionBook[]; }
+export interface CollectionPage { data: CollectionCard[]; page: number; limit: number; total: number; totalPages: number; }
+export interface CollectionInput { title: string; description: string | null; coverUrl: string | null; visibility: Visibility; }

@@ -35,6 +35,8 @@ import { LogoComponent } from '../shared/logo.component';
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></svg><span>Discover</span></a></li>
           <li><a routerLink="/community" routerLinkActive="active">
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" /><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5" /><circle cx="17" cy="9" r="2.4" /><path d="M16.5 13.6c2.6 0 4.5 1.6 4.5 4.4" /></svg><span>Community</span></a></li>
+          <li><a routerLink="/collections" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="4.5" height="14" rx="1" /><rect x="10" y="5" width="4.5" height="14" rx="1" /><path d="M16.3 6.2l3.6 1 -3.4 11.8 -3.6-1" /></svg><span>Collections</span></a></li>
           @if (!auth.isLoggedIn()) {
             <li class="gonly"><a routerLink="/login"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" /><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5" /></svg><span>Log in</span></a></li>
           }

@@ -34,6 +34,43 @@ async function ensureSchema() {
     )`);
     done.push('book_comments');
   }
+  // 3) Collections (themed lists of books) and their likes
+  const tableExists = async (name) => (await db.query('SELECT 1 FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?', [name]))[0].length > 0;
+  if (!(await tableExists('collections'))) {
+    await db.query(`CREATE TABLE collections (
+      id          INT AUTO_INCREMENT PRIMARY KEY,
+      user_id     INT NOT NULL,
+      title       VARCHAR(150) NOT NULL,
+      description VARCHAR(500) NULL,
+      cover_url   VARCHAR(500) NULL,
+      visibility  ENUM('private','public') NOT NULL DEFAULT 'public',
+      created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    )`);
+    done.push('collections');
+  }
+  if (!(await tableExists('collection_books'))) {
+    await db.query(`CREATE TABLE collection_books (
+      collection_id INT NOT NULL,
+      book_id       INT NOT NULL,
+      display_order INT DEFAULT 0,
+      PRIMARY KEY (collection_id, book_id),
+      FOREIGN KEY (collection_id) REFERENCES collections(id) ON DELETE CASCADE,
+      FOREIGN KEY (book_id)       REFERENCES books(id)       ON DELETE CASCADE
+    )`);
+    done.push('collection_books');
+  }
+  if (!(await tableExists('collection_likes'))) {
+    await db.query(`CREATE TABLE collection_likes (
+      user_id       INT NOT NULL,
+      collection_id INT NOT NULL,
+      created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      PRIMARY KEY (user_id, collection_id),
+      FOREIGN KEY (user_id)       REFERENCES users(id)       ON DELETE CASCADE,
+      FOREIGN KEY (collection_id) REFERENCES collections(id) ON DELETE CASCADE
+    )`);
+    done.push('collection_likes');
+  }
   return done;
 }
 

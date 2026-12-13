@@ -56,3 +56,15 @@ export function dateRange(min: string | null, max: string | null): ValidatorFn {
     return null;
   };
 }
+
+// Custom validator 6 (on one text control): empty is fine, otherwise it must be an http(s) link (optional cover picture).
+export const optionalHttpUrl: ValidatorFn = (control: AbstractControl): ValidationErrors | null => {
+  const value = ((control.value ?? '') as string).trim();
+  if (!value) return null;
+  try {
+    const u = new URL(value);
+    return u.protocol === 'http:' || u.protocol === 'https:' ? null : { notHttpUrl: true };
+  } catch {
+    return { notHttpUrl: true };
+  }
+};
