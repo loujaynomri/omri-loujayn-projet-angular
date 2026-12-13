@@ -4,6 +4,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
 const { requireAuth } = require('../middleware/auth');
 const users = require('../services/userService');
+const { validateProfile } = require('../validators/user');
 const { validateUsernameChange, validateEmailChange, validatePasswordChange, validateDeleteAccount } = require('../validators/auth');
 
 /**
@@ -41,6 +42,30 @@ router.patch('/privacy', requireAuth, asyncHandler(async (req, res) => {
   if (!errors.length && !Object.keys(value).length) errors.push({ field: 'body', message: 'send at least one shelf to update' });
   if (errors.length) throw new HttpError(400, 'Validation failed', errors);
   res.json(await users.updateProfile(req.user.id, value));
+}));
+
+/**
+ * @openapi
+ * /api/me/bio:
+ *   patch:
+ *     tags: [Account]
+ *     summary: Change my bio (the short text on my public profile)
+ *     security: [{ bearerAuth: [] }]
+ *     requestBody:
+ *       required: true
+ *       content: { application/json: { schema: { type: object, required: [bio], properties: { bio: { type: string, nullable: true, maxLength: 300, description: 'Empty or null removes the bio' } } } } }
+ *     responses:
+ *       200:
+ *         description: The updated user
+ *         content: { application/json: { schema: { $ref: '#/components/schemas/User' } } }
+ *       400: { $ref: '#/components/responses/BadRequest' }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ */
+router.patch('/bio', requireAuth, asyncHandler(async (req, res) => {
+  const body = req.body && typeof req.body === 'object' ? req.body : {};
+  const { errors, value } = validateProfile({ bio: body.bio === undefined ? null : body.bio });
+  if (errors.length) throw new HttpError(400, 'Validation failed', errors);
+  res.json(await users.updateProfile(req.user.id, { bio: value.bio }));
 }));
 
 /**

@@ -21,6 +21,11 @@ export class AccountService {
     return this.http.patch<AuthResponse>('/api/me/username', { username });
   }
 
+  // an empty text removes the bio
+  changeBio(bio: string): Observable<User> {
+    return this.http.patch<User>('/api/me/bio', { bio });
+  }
+
   changeEmail(email: string, currentPassword: string): Observable<User> {
     return this.http.patch<User>('/api/me/email', { email, currentPassword });
   }

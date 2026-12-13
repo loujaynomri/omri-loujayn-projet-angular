@@ -15,7 +15,7 @@ import { ThemeSwitchComponent } from '../../shared/theme-switch.component';
 import { fieldsMatch, passwordStrength } from '../../shared/validators';
 
 type Availability = 'idle' | 'checking' | 'free' | 'taken';
-type Section = 'username' | 'email' | 'password' | 'delete';
+type Section = 'bio' | 'username' | 'email' | 'password' | 'delete';
 
 @Component({
   selector: 'app-settings-page',
@@ -41,6 +41,9 @@ export class SettingsPage {
   readonly reveal = signal(false); // the "Show password" boxes (all password fields of this page)
   readonly usernameForm = new FormGroup({
     username: new FormControl(this.auth.user()?.username ?? '', { nonNullable: true, validators: [Validators.required, Validators.pattern(/^[A-Za-z0-9_]{3,30}$/)] }),
+  });
+  readonly bioForm = new FormGroup({
+    bio: new FormControl(this.auth.user()?.bio ?? '', { nonNullable: true, validators: [Validators.maxLength(300)] }),
   });
   readonly emailForm = new FormGroup({
     email: new FormControl(this.auth.user()?.email ?? '', { nonNullable: true, validators: [Validators.required, Validators.email] }),
@@ -107,6 +110,22 @@ export class SettingsPage {
   private start(section: Section): void { this.busy.set(section); this.errors.update((e) => ({ ...e, [section]: [] })); }
 
   // ---- actions ----
+  get bio() { return this.bioForm.controls.bio; }
+  canSaveBio(): boolean { return this.bio.valid && this.bio.value.trim() !== (this.user().bio ?? '') && !this.busy(); }
+  saveBio(): void {
+    if (!this.canSaveBio()) return;
+    this.start('bio');
+    this.account.changeBio(this.bio.value.trim()).subscribe({
+      next: (u) => {
+        this.auth.setUser(u);
+        this.busy.set(null);
+        this.bio.setValue(u.bio ?? '', { emitEvent: false });
+        this.toasts.show(u.bio ? 'Bio saved.' : 'Bio removed.', 'success');
+      },
+      error: (err) => this.fail('bio', err),
+    });
+  }
+
   saveUsername(): void {
     if (!this.canSaveUsername()) return;
     this.start('username');

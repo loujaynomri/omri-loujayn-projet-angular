@@ -22,7 +22,7 @@ import { ReadDatePipe } from '../../shared/pipes';
         <div class="card state"><h1>We could not find this reader</h1><p class="muted">The account may have been deleted.</p><a routerLink="/community" class="btn btn-primary">Back to the community</a></div>
       } @else if (profile(); as p) {
         <h1 class="ptitle">{{ p.username }}</h1>
-        <p class="callout">{{ p.bio || 'Quietly reading.' }}</p>
+        @if (p.bio) { <p class="callout">{{ p.bio }}</p> } @else if (isMe()) { <p class="callout"><a routerLink="/settings">Add a bio</a> so other readers know what you like to read.</p> }
         <div class="dash">
           <header class="card me paper-object">
             <span class="clip" aria-hidden="true"><app-ornament kind="paperclip" /></span>
@@ -34,7 +34,7 @@ import { ReadDatePipe } from '../../shared/pipes';
               <div class="f"><dt>name</dt><dd><h1>{{ p.username }}</h1></dd></div>
               <div class="f"><dt>reader since</dt><dd>{{ p.createdAt | date: 'MMMM y' }}</dd></div>
               <div class="f"><dt>public boards</dt><dd>{{ p.publicBoards }}</dd></div>
-              <div class="f"><dt>about me</dt><dd class="bio">@if (p.bio) { {{ p.bio }} } @else if (isMe()) { You have no bio yet. } @else { Quietly reading. }</dd></div>
+              <div class="f"><dt>about me</dt><dd class="bio">@if (p.bio) { {{ p.bio }} } @else if (isMe()) { <a routerLink="/settings">Add a bio in your settings</a> } @else { Quietly reading. }</dd></div>
             </dl>
             @if (isMe()) {
               <a routerLink="/settings" class="btn btn-ghost btn-small">Edit my profile</a>

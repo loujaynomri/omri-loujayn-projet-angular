@@ -10,6 +10,15 @@
         <p class="muted small">Reader since {{ user().createdAt | date: 'MMMM y' }} @if (auth.isAdmin()) { <span class="role">admin</span> }</p>
       </div>
     </div>
+    <form class="bio-form" [formGroup]="bioForm" (ngSubmit)="saveBio()" novalidate>
+      <label for="bio">About you</label>
+      <textarea id="bio" class="input" rows="3" maxlength="300" formControlName="bio" placeholder="A line or two about what you like to read. It shows on your public profile."></textarea>
+      @if (errors().bio?.length) { <div class="alert alert-error" role="alert">@for (e of errors().bio; track e) { <p>{{ e }}</p> }</div> }
+      <div class="bio-foot">
+        <span class="hint">{{ bio.value.length }}/300</span>
+        <button type="submit" class="btn btn-primary btn-small" [disabled]="!canSaveBio()">{{ busy() === 'bio' ? 'Saving…' : 'Save bio' }}</button>
+      </div>
+    </form>
     <div class="me-actions">
       <a class="btn btn-ghost btn-small" [routerLink]="['/profile', user().username]">See my public profile</a>
       <button type="button" class="btn btn-ghost btn-small" (click)="logout()">Log out</button>
