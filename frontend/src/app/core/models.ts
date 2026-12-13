@@ -188,4 +188,4 @@ export interface CollectionCard {
 export interface CollectionBook { id: number; title: string; author: AuthorRef; coverUrl: string | null; publicationYear: number | null; }
 export interface CollectionDetail extends CollectionCard { books: CollectionBook[]; }
 export interface CollectionPage { data: CollectionCard[]; page: number; limit: number; total: number; totalPages: number; }
-export interface CollectionInput { title: string; description: string | null; coverUrl: string | null; visibility: Visibility; }
+export interface CollectionInput { title: string; description: string | null; visibility: Visibility; }

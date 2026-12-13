@@ -2,6 +2,8 @@
 // Privacy rule (same as boards): a private collection behaves as if it did not exist (404) for anyone but its owner.
 const db = require('../db');
 const HttpError = require('../utils/httpError');
+const fs = require('fs');
+const { removeUploadedFile } = require('./userService');
 
 const MAX_COLLECTIONS = 50; // per reader
 const MAX_BOOKS = 100;      // per collection
@@ -103,15 +105,15 @@ async function detail(c, user) {
 }
 async function getCollection(id, user) { return detail(await loadVisible(id, user), user); }
 
-async function createCollection(user, { title, description, coverUrl, visibility }) {
+async function createCollection(user, { title, description, visibility }) {
   const [[n]] = await db.query('SELECT COUNT(*) AS n FROM collections WHERE user_id = ?', [user.id]);
   if (Number(n.n) >= MAX_COLLECTIONS) throw new HttpError(409, `You can have at most ${MAX_COLLECTIONS} collections`);
-  const [r] = await db.query('INSERT INTO collections (user_id, title, description, cover_url, visibility) VALUES (?, ?, ?, ?, ?)',
-    [user.id, title, description ?? null, coverUrl ?? null, visibility || 'public']);
+  const [r] = await db.query('INSERT INTO collections (user_id, title, description, visibility) VALUES (?, ?, ?, ?)',
+    [user.id, title, description ?? null, visibility || 'public']);
   return getCollection(r.insertId, user);
 }
 
-const COLUMNS = { title: 'title', description: 'description', coverUrl: 'cover_url', visibility: 'visibility' };
+const COLUMNS = { title: 'title', description: 'description', visibility: 'visibility' };
 async function updateCollection(id, user, value) {
   await loadOwned(id, user);
   const sets = []; const params = [];
@@ -128,6 +130,26 @@ async function deleteCollection(id, user) {
     throw new HttpError(404, 'Collection not found');
   }
   await db.query('DELETE FROM collections WHERE id = ?', [id]); // its books-links and likes go with it (ON DELETE CASCADE)
+  removeUploadedFile(c.cover_url); // and its cover picture file
+}
+
+// ---------- cover picture (an image file chosen by the owner) ----------
+// The owner is checked BEFORE the file is accepted, so nothing is written to disk for someone else's collection.
+async function assertOwner(id, user) { await loadOwned(id, user); }
+
+async function setCover(id, user, file) {
+  let c;
+  try { c = await loadOwned(id, user); } catch (e) { fs.unlink(file.path, () => {}); throw e; }
+  await db.query('UPDATE collections SET cover_url = ? WHERE id = ?', [`/uploads/${file.filename}`, id]);
+  removeUploadedFile(c.cover_url); // the previous picture file disappears
+  return getCollection(id, user);
+}
+
+async function removeCover(id, user) {
+  const c = await loadOwned(id, user);
+  await db.query('UPDATE collections SET cover_url = NULL WHERE id = ?', [id]);
+  removeUploadedFile(c.cover_url);
+  return getCollection(id, user);
 }
 
 // ---------- books inside a collection ----------
@@ -172,4 +194,4 @@ async function setLike(id, user, liked) {
   return { liked, likeCount: Number(c[0].c) };
 }
 
-module.exports = { listPublic, listMine, listOfReader, getCollection, createCollection, updateCollection, deleteCollection, addBook, removeBook, reorder, setLike };
+module.exports = { listPublic, listMine, listOfReader, getCollection, createCollection, updateCollection, deleteCollection, assertOwner, setCover, removeCover, addBook, removeBook, reorder, setLike };

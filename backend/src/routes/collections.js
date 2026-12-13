@@ -4,6 +4,7 @@ const asyncHandler = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
 const { idParam, intParam } = require('../utils/params');
 const { requireAuth, optionalAuth } = require('../middleware/auth');
+const { uploadOne } = require('../middleware/upload');
 const { validateCollection, validateBookRef, validateOrder } = require('../validators/collection');
 const collections = require('../services/collectionService');
 
@@ -65,7 +66,7 @@ router.get('/mine', requireAuth, asyncHandler(async (req, res) => {
  *   post:
  *     tags: [Collections]
  *     summary: Create a collection
- *     description: At most 50 collections per reader. A new collection is public unless you say otherwise.
+ *     description: At most 50 collections per reader. A new collection is public unless you say otherwise. The cover picture is uploaded afterwards with PUT /api/collections/{id}/cover.
  *     security: [{ bearerAuth: [] }]
  *     requestBody:
  *       required: true
@@ -140,6 +141,61 @@ router.put('/:id', requireAuth, asyncHandler(async (req, res) => res.json(await 
  *       404: { $ref: '#/components/responses/NotFound' }
  */
 router.delete('/:id', requireAuth, asyncHandler(async (req, res) => { await collections.deleteCollection(idParam(req.params.id), req.user); res.status(204).end(); }));
+
+/**
+ * @openapi
+ * /api/collections/{id}/cover:
+ *   put:
+ *     tags: [Collections]
+ *     summary: Upload the cover picture of a collection
+ *     description: Owner only. multipart/form-data, field "image". 2 MB maximum, jpg / png / webp only. The file gets a random name and replaces the previous cover. Without a cover, the covers of the first books are shown.
+ *     security: [{ bearerAuth: [] }]
+ *     parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             required: [image]
+ *             properties:
+ *               image: { type: string, format: binary }
+ *     responses:
+ *       200:
+ *         description: The collection with its new cover
+ *         content: { application/json: { schema: { $ref: '#/components/schemas/CollectionDetail' } } }
+ *       400: { $ref: '#/components/responses/BadRequest' }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/NotFound' }
+ *       413: { description: The image is larger than 2 MB, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+ */
+router.put('/:id/cover', requireAuth, asyncHandler(async (req, res, next) => {
+  req.collectionId = idParam(req.params.id);
+  await collections.assertOwner(req.collectionId, req.user); // owner check BEFORE anything is written to disk
+  next();
+}), uploadOne('image'), asyncHandler(async (req, res) => {
+  res.json(await collections.setCover(req.collectionId, req.user, req.file));
+}));
+
+/**
+ * @openapi
+ * /api/collections/{id}/cover:
+ *   delete:
+ *     tags: [Collections]
+ *     summary: Remove the cover picture of a collection
+ *     description: Owner only. The picture file is deleted too.
+ *     security: [{ bearerAuth: [] }]
+ *     parameters: [{ in: path, name: id, required: true, schema: { type: integer } }]
+ *     responses:
+ *       200:
+ *         description: The collection without cover
+ *         content: { application/json: { schema: { $ref: '#/components/schemas/CollectionDetail' } } }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { $ref: '#/components/responses/Forbidden' }
+ *       404: { $ref: '#/components/responses/NotFound' }
+ */
+router.delete('/:id/cover', requireAuth, asyncHandler(async (req, res) => res.json(await collections.removeCover(idParam(req.params.id), req.user))));
 
 /**
  * @openapi

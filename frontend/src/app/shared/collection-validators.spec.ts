@@ -1,18 +1,21 @@
 import { FormControl } from '@angular/forms';
-import { optionalHttpUrl } from './validators';
+import { imageFile } from './validators';
 
-describe('optionalHttpUrl validator', () => {
-  it('accepts an empty value (the cover picture is optional)', () => {
-    expect(optionalHttpUrl(new FormControl(''))).toBeNull();
-    expect(optionalHttpUrl(new FormControl('   '))).toBeNull();
+describe('imageFile validator', () => {
+  it('accepts no file (the cover picture is optional)', () => {
+    expect(imageFile(new FormControl(null))).toBeNull();
   });
-  it('accepts http and https links', () => {
-    expect(optionalHttpUrl(new FormControl('https://example.com/cover.jpg'))).toBeNull();
-    expect(optionalHttpUrl(new FormControl('http://example.com/a.png'))).toBeNull();
+  it('accepts a jpg, png or webp of 2 MB or less', () => {
+    expect(imageFile(new FormControl(new File(['x'], 'a.png', { type: 'image/png' })))).toBeNull();
+    expect(imageFile(new FormControl(new File(['x'], 'a.jpg', { type: 'image/jpeg' })))).toBeNull();
+    expect(imageFile(new FormControl(new File(['x'], 'a.webp', { type: 'image/webp' })))).toBeNull();
   });
-  it('rejects anything else', () => {
-    expect(optionalHttpUrl(new FormControl('not a link'))).toEqual({ notHttpUrl: true });
-    expect(optionalHttpUrl(new FormControl('ftp://example.com/a.png'))).toEqual({ notHttpUrl: true });
-    expect(optionalHttpUrl(new FormControl('javascript:alert(1)'))).toEqual({ notHttpUrl: true });
+  it('rejects another type of file', () => {
+    expect(imageFile(new FormControl(new File(['x'], 'a.gif', { type: 'image/gif' })))).toEqual({ badType: true });
+    expect(imageFile(new FormControl(new File(['x'], 'a.pdf', { type: 'application/pdf' })))).toEqual({ badType: true });
+  });
+  it('rejects a file larger than 2 MB', () => {
+    const big = new File([new Uint8Array(2 * 1024 * 1024 + 1)], 'big.png', { type: 'image/png' });
+    expect(imageFile(new FormControl(big))).toEqual({ tooBig: true });
   });
 });

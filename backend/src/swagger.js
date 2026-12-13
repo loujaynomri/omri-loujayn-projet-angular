@@ -196,7 +196,7 @@ module.exports = swaggerJsdoc({
           type: 'object',
           properties: {
             id: { type: 'integer' }, title: { type: 'string', example: 'Books for Autumn' }, description: { type: 'string', nullable: true },
-            coverUrl: { type: 'string', nullable: true }, visibility: { type: 'string', enum: ['private', 'public'] }, createdAt: { type: 'string' },
+            coverUrl: { type: 'string', nullable: true, example: '/uploads/3f9a0c1d.jpg', description: 'Uploaded cover picture (null: the covers of the first books are shown)' }, visibility: { type: 'string', enum: ['private', 'public'] }, createdAt: { type: 'string' },
             bookCount: { type: 'integer' },
             covers: { type: 'array', description: 'The first 4 books, for the stack picture', items: { type: 'object', properties: { id: { type: 'integer' }, title: { type: 'string' }, coverUrl: { type: 'string', nullable: true } } } },
             owner: { type: 'object', properties: { username: { type: 'string' }, avatarPath: { type: 'string', nullable: true } } },
@@ -215,7 +215,6 @@ module.exports = swaggerJsdoc({
           properties: {
             title: { type: 'string', maxLength: 150, example: 'Books for Autumn' },
             description: { type: 'string', maxLength: 500, nullable: true },
-            coverUrl: { type: 'string', nullable: true, example: 'https://example.com/cover.jpg', description: 'Optional picture. Without it, the covers of the first books are shown.' },
             visibility: { type: 'string', enum: ['private', 'public'], default: 'public' },
           },
         },

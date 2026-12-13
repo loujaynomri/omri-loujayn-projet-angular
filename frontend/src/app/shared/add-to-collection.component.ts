@@ -110,7 +110,7 @@ export class AddToCollectionComponent {
   create(): void {
     if (this.title.invalid) return;
     this.busy.set(true); this.errors.set([]);
-    this.api.create({ title: this.title.value.trim(), description: null, coverUrl: null, visibility: 'public' }).subscribe({
+    this.api.create({ title: this.title.value.trim(), description: null, visibility: 'public' }).subscribe({
       next: (c) => {
         this.api.addBook(c.id, this.bookId()).subscribe({
           next: () => { this.busy.set(false); this.title.reset(''); this.toasts.show(`Added to the new collection “${c.title}”.`, 'success'); this.load(); },
