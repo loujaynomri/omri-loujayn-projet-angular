@@ -94,6 +94,22 @@ router.get('/', asyncHandler(async (req, res) => {
  *           application/json:
  *             schema: { $ref: '#/components/schemas/Error' }
  */
+/**
+ * @openapi
+ * /api/books/top-authors:
+ *   get:
+ *     tags: [Books]
+ *     summary: Most popular authors, with the real number of books they have in the catalogue
+ *     parameters:
+ *       - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 20, default: 5 } }
+ *     responses:
+ *       200: { description: Authors, most rated first }
+ */
+router.get('/top-authors', asyncHandler(async (req, res) => {
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 5, 1), 20);
+  res.json(await books.topAuthors(limit));
+}));
+
 router.get('/trending', asyncHandler(async (req, res) => {
   res.json(await books.trendingBooks(intParam(req.query.limit, { name: 'limit', def: 12, min: 1, max: 50 })));
 }));

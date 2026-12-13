@@ -66,7 +66,7 @@ import { ShelfDates, ShelfDatesComponent } from './shelf-dates.component';
     }
   `,
   styles: `
-    .panel { padding: 22px; display: grid; gap: 14px; max-width: 46em; border-left: 5px solid var(--wine); }
+    .panel { padding: 22px; display: grid; gap: 14px; max-width: 46em; border-left: 5px solid var(--accent); }
     h2 { font-size: 1.25rem; }
     .shelves, .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
     .stars { margin: 0; color: var(--gold); font-size: 1.3rem; letter-spacing: 2px; }

@@ -7,7 +7,7 @@ import { ConfirmService } from '../core/confirm.service';
   template: `
     @if (confirm.state(); as s) {
       <div class="backdrop" (click)="confirm.answer(false)">
-        <div class="dialog card" role="alertdialog" aria-modal="true" aria-labelledby="cd-title" aria-describedby="cd-msg"
+        <div class="dialog card taped" role="alertdialog" aria-modal="true" aria-labelledby="cd-title" aria-describedby="cd-msg"
              (click)="$event.stopPropagation()" (keydown.tab)="trapTab($event)">
           <h2 id="cd-title">{{ s.title }}</h2>
           <p id="cd-msg">{{ s.message }}</p>
@@ -20,10 +20,10 @@ import { ConfirmService } from '../core/confirm.service';
     }
   `,
   styles: `
-    .backdrop { position: fixed; inset: 0; z-index: 300; background: rgba(43, 32, 36, 0.55); backdrop-filter: blur(2px);
+    .backdrop { position: fixed; inset: 0; z-index: 300; background: rgba(30, 8, 12, 0.62); backdrop-filter: blur(2px);
       display: grid; place-items: center; padding: 20px; animation: fade 0.15s ease-out; }
-    .dialog { width: min(420px, 100%); padding: 26px; display: grid; gap: 10px; box-shadow: var(--shadow-lift); animation: pop 0.18s ease-out; }
-    h2 { font-size: 1.35rem; }
+    .dialog { width: min(440px, 100%); padding: 30px 28px 24px; display: grid; gap: 10px; box-shadow: var(--shadow-lift); animation: pop 0.18s ease-out; }
+    h2 { font-size: 1.7rem; }
     p { margin: 0; color: var(--muted); }
     .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
     .btn-danger { background: var(--danger); color: #fff; box-shadow: 0 4px 14px rgba(163, 38, 31, 0.25); }

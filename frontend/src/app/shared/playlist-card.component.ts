@@ -36,7 +36,7 @@ import { spotifyEmbedUrl } from './spotify';
     </article>
   `,
   styles: `
-    .pl { --accent: #8b7d6b; display: grid; gap: 12px; padding: 14px; border-radius: 16px; color: var(--ink);
+    .pl { --accent: #8b7d6b; display: grid; gap: 12px; padding: 14px; border-radius: 14px; color: var(--ink);
       background: color-mix(in srgb, var(--accent) 13%, var(--paper));
       border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--sand));
       box-shadow: var(--shadow); transition: background-color 0.3s, border-color 0.3s; }
@@ -46,9 +46,9 @@ import { spotifyEmbedUrl } from './spotify';
     .art img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .note { font-size: 2rem; color: color-mix(in srgb, var(--accent) 80%, var(--ink)); }
     .txt { min-width: 0; display: grid; gap: 3px; justify-items: start; }
-    .kind { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; padding: 2px 9px; border-radius: 999px;
+    .kind { font-family: var(--type); font-size: 0.72rem; padding: 2px 9px; border-radius: 3px;
       background: color-mix(in srgb, var(--accent) 20%, transparent); color: color-mix(in srgb, var(--accent) 75%, var(--ink)); }
-    h3 { font-size: 1.1rem; margin: 0; overflow-wrap: anywhere; color: var(--ink); }
+    h3 { font-size: 1.4rem; margin: 0; overflow-wrap: anywhere; color: var(--ink); }
     p { margin: 0; color: var(--muted); font-size: 0.88rem; overflow-wrap: anywhere; }
     .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; font-size: 0.86rem; }
     .listen { background: var(--accent); color: #fff; border: 0; border-radius: 999px; padding: 7px 16px; font: inherit; font-weight: 600; cursor: pointer; }

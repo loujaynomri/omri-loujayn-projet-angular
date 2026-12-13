@@ -106,7 +106,8 @@ async function trendingBooks(limit) {
 // ---------- one book with all its details ----------
 async function getBook(id) {
   const [rows] = await db.query(
-    `SELECT ${SUMMARY_COLUMNS}, b.description, b.isbn, b.created_at, a.biography AS author_biography
+    `SELECT ${SUMMARY_COLUMNS}, b.description, b.isbn, b.created_at, a.biography AS author_biography,
+            b.dataset_rating AS ds_rating, b.dataset_ratings_count AS ds_count, cr.avg_rating AS curio_rating, cr.cnt AS curio_count
      FROM books b JOIN authors a ON a.id = b.author_id ${COMMUNITY} WHERE b.id = ?`, [id]);
   if (!rows.length) return null;
   const r = rows[0];
@@ -119,7 +120,21 @@ async function getBook(id) {
     description: r.description,
     isbn: r.isbn,
     createdAt: r.created_at,
+    // the two ratings, each on its own: the one that comes with the catalogue (the CSV) and the average of Curio readers
+    datasetRating: round2(r.ds_rating),
+    datasetRatingsCount: Number(r.ds_count) || 0,
+    curioRating: round2(r.curio_rating),
+    curioRatingsCount: Number(r.curio_count) || 0,
   };
+}
+
+// ---------- most popular authors (the "Famous authors" box): by the number of ratings of their books, with their real number of books ----------
+async function topAuthors(limit) {
+  const [rows] = await db.query(
+    `SELECT a.id, a.name, COUNT(b.id) AS book_count, COALESCE(SUM(b.dataset_ratings_count), 0) AS ratings
+     FROM authors a JOIN books b ON b.author_id = a.id
+     GROUP BY a.id, a.name ORDER BY ratings DESC, a.name LIMIT ?`, [limit]);
+  return rows.map((r) => ({ id: r.id, name: r.name, bookCount: Number(r.book_count) }));
 }
 
 // ---------- related books: those sharing the most genres ----------
@@ -215,4 +230,5 @@ async function deleteBook(id) {
   return res.affectedRows > 0;   // related rows (genres links, library entries...) are removed by ON DELETE CASCADE
 }
 
-module.exports = { listBooks, trendingBooks, getBook, relatedBooks, listGenres, createBook, updateBook, deleteBook };
+module.exports = {
+  topAuthors, listBooks, trendingBooks, getBook, relatedBooks, listGenres, createBook, updateBook, deleteBook };

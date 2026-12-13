@@ -1,8 +1,13 @@
 <a class="skip-link" href="#main">Skip to content</a>
-<app-navbar />
-<main id="main">
-  <router-outlet />
-</main>
-@if (!hideFooter()) { <app-footer /> }
+<div class="binder">
+  <app-navbar />
+  <div class="rings" aria-hidden="true"></div>
+  <div class="pages">
+    <main id="main">
+      <router-outlet />
+    </main>
+    @if (!hideFooter()) { <app-footer /> }
+  </div>
+</div>
 <app-toasts />
 <app-confirm-dialog />

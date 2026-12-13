@@ -1,34 +1,76 @@
 <section class="hero">
-  <div class="container hero-inner">
-    <div class="hero-text">
-      <p class="eyebrow">Hello, bookworm</p>
-      <h1>Books to fall into,<br><em>shelves to show off.</em></h1>
-      <p class="lead">Find your next read, put it on your shelves, then pin the quotes, pictures and songs it left in your head on a board of your own.</p>
+  <div class="container">
+    <!-- the open notebook: a graph-paper page to write on and a page of keepsakes, held by two brass clips -->
+    <div class="spread paper-object">
+      <span class="clip clip-l" aria-hidden="true"><app-ornament kind="binder" /></span>
+      <span class="clip clip-r" aria-hidden="true"><app-ornament kind="binder" /></span>
 
-      <app-search-bar [value]="filters().q ?? ''" (searched)="onSearch($event)" />
+      <div class="page left grid-paper">
+        <h1>Find your next favourite book.</h1>
+        <p class="lead">Browse the catalogue, shelve what you read, and keep quotes, pictures and songs for every book on a board of your own.</p>
 
-      <div class="chips" role="group" aria-label="Popular genres">
-        @for (g of topGenres(); track g.id) {
-          <button type="button" class="chip" [class.active]="filters().genre === g.name" (click)="toggleGenre(g.name)">{{ g.name }}</button>
+        <app-search-bar [value]="filters().q ?? ''" (searched)="onSearch($event)" />
+
+        <div class="chips" role="group" aria-label="Popular genres">
+          @for (g of topGenres(); track g.id) {
+            <button type="button" class="chip" [class.active]="filters().genre === g.name" (click)="toggleGenre(g.name)">{{ g.name }}</button>
+          }
+        </div>
+      </div>
+
+      <div class="page right grid-paper" aria-hidden="true">
+        @for (b of heroBooks(); track b.id; let i = $index) {
+          <figure class="pola polaroid" [class]="'pola polaroid p' + i">
+            <span class="tape-strip"></span>
+            <app-cover [url]="b.coverUrl" [title]="b.title" />
+            <figcaption class="cap">{{ b.title }}</figcaption>
+          </figure>
         }
+        <span class="clipper"><app-ornament kind="paperclip" /></span>
+        <span class="star s1"><app-ornament kind="star" /></span>
       </div>
     </div>
-
-    @if (heroBooks().length) {
-      <div class="hero-stack" aria-hidden="true">
-        @for (b of heroBooks(); track b.id; let i = $index) {
-          <div class="stack-item" [class]="'stack-' + i"><app-cover [url]="b.coverUrl" [title]="b.title" /></div>
-        }
-      </div>
-    }
   </div>
 </section>
 
 <div class="container">
   @if (!hasFilters()) {
-    <app-book-strip heading="Trending now" subtitle="What readers are talking about" [books]="trending()" />
-    <app-book-strip heading="Highest rated" subtitle="Loved by thousands of readers" [books]="topRated()" />
-    <app-book-strip heading="New releases" subtitle="The most recent books in the catalogue" [books]="newReleases()" />
+    <div class="dash">
+      <div class="dash-main">
+        <section class="last" aria-labelledby="last-title">
+          <h2 id="last-title" class="section-title">{{ lastTitle() }}</h2>
+          <div class="last-row">
+            @for (c of lastCards(); track c.id; let i = $index) {
+              <a [routerLink]="['/books', c.id]" [queryParams]="c.mine ? { view: 'mine' } : {}" class="lastcard" [class]="'lastcard tone-' + (i % 3)">
+                <span class="pop"><app-cover [url]="c.coverUrl" [title]="c.title" /></span>
+                <span class="txt"><strong>{{ c.title }}</strong><small>{{ c.author }}</small><em>{{ c.note }}</em></span>
+              </a>
+            }
+          </div>
+        </section>
+
+        <app-book-strip heading="Trending now" subtitle="What readers are talking about" [books]="trending()" />
+        <app-book-strip heading="Highest rated" subtitle="Loved by thousands of readers" [books]="topRated()" />
+        <app-book-strip heading="New releases" subtitle="The most recent books in the catalogue" [books]="newReleases()" />
+      </div>
+
+      <aside class="dash-side" aria-label="Side widgets">
+        @if (nowReading(); as r) {
+          <a [routerLink]="['/books', r.book.id]" [queryParams]="{ view: 'mine' }" class="widget reading">
+            <span class="wcover"><app-cover [url]="r.book.coverUrl" [title]="r.book.title" /></span>
+            <span class="wtxt"><small>Currently reading</small><strong>{{ r.book.title }}</strong><span>{{ r.book.author.name }}</span></span>
+          </a>
+        }
+        <section class="widget authors card">
+          <h3>Famous authors</h3>
+          <ul>
+            @for (a of authors(); track a.name) {
+              <li><a [routerLink]="['/authors', a.name]"><span class="ini">{{ a.name.charAt(0) }}</span><span class="who"><strong>{{ a.name }}</strong>@if (a.count !== null) { <small>{{ a.count }} {{ a.count === 1 ? 'book' : 'books' }}</small> }</span></a></li>
+            }
+          </ul>
+        </section>
+      </aside>
+    </div>
   }
 
   <section id="browse" class="browse" aria-labelledby="browse-title">

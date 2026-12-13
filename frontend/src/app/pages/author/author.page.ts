@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, input, signal, untracked } from '@
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 import { BookService } from '../../core/book.service';
+import { OrnamentComponent } from '../../shared/ornament.component';
 import { WikiSummary, WikipediaService } from '../../core/wikipedia.service';
 import { BookCardComponent } from '../../shared/book-card/book-card.component';
 import { AuthorFacts, authorFacts } from '../../shared/author-facts';
@@ -11,7 +12,7 @@ const PAGE = 24;
 // /authors/Suzanne%20Collins  ->  facts from our catalogue, a photo and short bio from Wikipedia (when it knows the writer), and all their books.
 @Component({
   selector: 'app-author-page',
-  imports: [RouterLink, BookCardComponent],
+  imports: [RouterLink, BookCardComponent, OrnamentComponent],
   template: `
     <div class="container page">
       @if (state() === 'loading') {
@@ -22,16 +23,18 @@ const PAGE = 24;
         <div class="card state"><h1>Could not load this author</h1><p class="muted">Please try again in a moment.</p></div>
       } @else if (facts(); as f) {
         <div class="dash">
-          <aside class="card side">
-            <div class="portrait">
+          <aside class="card side paper-object">
+            <span class="clip" aria-hidden="true"><app-ornament kind="paperclip" /></span>
+            <div class="polaroid portrait">
               @if (wiki()?.thumbnail; as src) { <img [src]="src" [alt]="'Portrait of ' + displayName()" referrerpolicy="no-referrer" /> }
               @else { <span class="initials" aria-hidden="true">{{ initials() }}</span> }
+              <span class="cap">{{ displayName() }}</span>
             </div>
             <h1>{{ displayName() }}</h1>
-            <dl>
-              <div><dt>Books here</dt><dd>{{ f.books.length }}</dd></div>
-              @if (f.firstYear) { <div><dt>Published</dt><dd class="years">{{ f.firstYear }}{{ f.lastYear && f.lastYear !== f.firstYear ? ' – ' + f.lastYear : '' }}</dd></div> }
-              @if (f.averageRating) { <div><dt>Average rating</dt><dd>{{ f.averageRating }}</dd></div> }
+            <dl class="fields">
+              <div class="f"><dt>books here</dt><dd>{{ f.books.length }}</dd></div>
+              @if (f.firstYear) { <div class="f"><dt>published</dt><dd>{{ f.firstYear }}{{ f.lastYear && f.lastYear !== f.firstYear ? ' – ' + f.lastYear : '' }}</dd></div> }
+              @if (f.averageRating) { <div class="f"><dt>average rating</dt><dd>{{ f.averageRating }}</dd></div> }
             </dl>
             @if (f.topGenres.length) {
               <ul class="genres" aria-label="Main genres">
@@ -58,23 +61,26 @@ const PAGE = 24;
     </div>
   `,
   styles: `
-    .page { padding-top: 26px; padding-bottom: 50px; }
-    .dash { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 28px; align-items: start; }
-    .side { padding: 26px 24px; display: grid; gap: 14px; justify-items: center; text-align: center; position: sticky; top: 88px; }
-    .portrait { width: 168px; height: 168px; border-radius: 50%; overflow: hidden; background: var(--wine); display: grid; place-items: center; border: 4px solid var(--parchment); box-shadow: var(--shadow-lift); }
-    .portrait img { width: 100%; height: 100%; object-fit: cover; }
-    .initials { font-family: var(--serif); font-style: italic; font-size: 3.6rem; color: #f6efe0; }
-    h1 { font-size: 1.9rem; overflow-wrap: anywhere; }
-    dl { margin: 0; display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; }
-    dt { font-size: 0.78rem; color: var(--muted); }
-    dd { margin: 2px 0 0; font-family: var(--serif); font-size: 1.5rem; color: var(--wine); font-weight: 700; }
-    dd.years { font-size: 1.15rem; padding-top: 6px; }
-    .genres { list-style: none; padding: 0; margin: 0; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .page { padding-top: 30px; padding-bottom: 50px; }
+    .dash { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 36px; align-items: start; }
+    .side { padding: 30px 24px 24px; display: grid; gap: 14px; justify-items: center; text-align: center; position: sticky; top: 98px;
+      background: var(--sheet); }
+    .clip { position: absolute; z-index: 3; width: 22px; right: 34px; top: -12px; transform: rotate(6deg); filter: drop-shadow(0 2px 2px rgba(0,0,0,0.25)); }
+    .portrait { width: 190px; padding-bottom: 38px; transform: rotate(-2.5deg); }
+    .portrait img { width: 100%; aspect-ratio: 1; object-fit: cover;  }
+    .initials { display: grid; place-items: center; aspect-ratio: 1; background: var(--navy); font-family: var(--serif); font-size: 3.6rem; color: #f3ead6; }
+    h1 { font-size: 2.3rem; overflow-wrap: anywhere; }
+    .fields { margin: 0; width: 100%; display: grid; border: 1.5px solid var(--sheet-ink); background: rgba(255, 253, 246, 0.8); text-align: left; }
+    .f { padding: 5px 12px 7px; }
+    .f + .f { border-top: 1.5px solid var(--sheet-ink); }
+    dt { font-size: 0.74rem; color: var(--muted); }
+    dd { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 1.4rem; line-height: 1.1; color: var(--sheet-ink); }
+    .genres { list-style: none; padding: 0; margin: 0; display: flex; gap: 8px 4px; flex-wrap: wrap; justify-content: center; }
     .bio { margin: 4px 0 0; text-align: left; font-size: 0.95rem; }
     .small { font-size: 0.8rem; margin: 0; }
-    .books h2 { font-size: 1.7rem; margin-bottom: 18px; }
-    .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 24px 18px; }
-    .more { text-align: center; margin-top: 26px; }
+    .books h2 { font-size: 2.4rem; margin-bottom: 22px; }
+    .book-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 34px 20px; }
+    .more { text-align: center; margin-top: 30px; }
     .state { padding: 44px 24px; text-align: center; display: grid; gap: 12px; justify-items: center; }
     @media (max-width: 900px) { .dash { grid-template-columns: 1fr; } .side { position: static; } }
   `,

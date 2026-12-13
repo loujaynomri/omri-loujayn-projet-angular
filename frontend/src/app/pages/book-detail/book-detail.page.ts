@@ -12,10 +12,11 @@ import { LibraryService } from '../../core/library.service';
 import { BookDetail } from '../../core/models';
 import { BoardCardComponent } from '../../shared/board-card.component';
 import { BoardComponent } from '../../shared/board.component';
+import { AvatarComponent } from '../../shared/avatar.component';
 import { BookCommentsComponent } from '../../shared/book-comments.component';
 import { BookStripComponent } from '../../shared/book-strip.component';
 import { CoverComponent } from '../../shared/cover.component';
-import { CompactNumberPipe, RatingLabelPipe } from '../../shared/pipes';
+import { CompactNumberPipe } from '../../shared/pipes';
 import { ShelfPanelComponent } from '../../shared/shelf-panel.component';
 import { StarRatingComponent } from '../../shared/star-rating.component';
 
@@ -23,13 +24,15 @@ type DetailState = { status: 'loading' } | { status: 'ok'; book: BookDetail } | 
 
 @Component({
   selector: 'app-book-detail-page',
-  imports: [RouterLink, BoardCardComponent, BoardComponent, BookCommentsComponent, CoverComponent, StarRatingComponent, ShelfPanelComponent, BookStripComponent, DecimalPipe, RatingLabelPipe, CompactNumberPipe],
+  imports: [RouterLink, AvatarComponent, BoardCardComponent, BoardComponent, BookCommentsComponent, CoverComponent, StarRatingComponent, ShelfPanelComponent, BookStripComponent, DecimalPipe, CompactNumberPipe],
   templateUrl: './book-detail.page.html',
   styleUrl: './book-detail.page.scss',
 })
 export class BookDetailPage {
   // Route parameter /books/:id, delivered as an input (withComponentInputBinding)
   readonly id = input.required<string>();
+  // ?view=mine opens the reader's own board for the book. Everyone else, and everyone coming from Discover, gets the public page.
+  readonly view = input<string>();
 
   private readonly books = inject(BookService);
   private readonly title = inject(Title);
@@ -62,19 +65,30 @@ export class BookDetailPage {
   );
 
   // Public boards that other readers made for this book
-  readonly bookBoards = toSignal(
-    toObservable(this.id).pipe(switchMap((id) => this.boardApi.forBook(Number(id)).pipe(map((p) => p.data), catchError(() => of([]))))),
-    { initialValue: [] },
+  // (the API sends the 3 most liked ones; "total" tells if there are more)
+  private readonly boardsPage = toSignal(
+    toObservable(this.id).pipe(switchMap((id) => this.boardApi.forBook(Number(id)).pipe(catchError(() => of(null))))),
+    { initialValue: null },
   );
+  readonly bookBoards = computed(() => (this.boardsPage()?.data ?? []).slice(0, 3));
+  readonly hasMoreBoards = computed(() => (this.boardsPage()?.total ?? 0) > 3);
 
   readonly expanded = signal(false);
 
+  // The two ratings, each on its own: the one that comes with the catalogue (CSV) and the average of Curio readers.
+  // (An older API only sends "rating", which then counts as the catalogue rating.)
+  catalogueRating(b: BookDetail): number | null { return b.datasetRating !== undefined ? b.datasetRating : b.rating; }
+  catalogueCount(b: BookDetail): number { return b.datasetRatingsCount ?? b.ratingsCount; }
+  curioRating(b: BookDetail): number | null { return b.curioRating ?? null; }
+  curioCount(b: BookDetail): number { return b.curioRatingsCount ?? 0; }
+
   // ----- "board mode" -----
-  // A book on the Reading or Read shelf shows ITS BOARD (the reader's own page for the book) instead of the catalogue page.
-  // A book on Want to read, or outside the library, shows the normal catalogue page. Leaving the shelves deletes the board.
+  // The public book page (description, ratings, reviews, discussion, similar books) is what everybody sees when they open a book from Discover.
+  // The reader's own board for a Reading / Read book opens only from their library (?view=mine). Leaving the shelves deletes the board.
   readonly bookId = computed(() => Number(this.id()));
   readonly entry = computed(() => this.library.entries().find((e) => e.book.id === this.bookId()));
-  readonly boardMode = computed(() => { const e = this.entry(); return !!e && (e.status === 'reading' || e.status === 'read'); });
+  readonly onBoardShelf = computed(() => { const e = this.entry(); return !!e && (e.status === 'reading' || e.status === 'read'); });
+  readonly boardMode = computed(() => this.onBoardShelf() && this.view() === 'mine');
   // while the library is loading we do not know yet which page to show
   readonly deciding = computed(() => this.auth.isLoggedIn() && !this.library.loaded());
   private creating = false;
@@ -95,5 +109,11 @@ export class BookDetailPage {
     });
   }
 
+  // the first sentence of the description is used as the short blurb under the title
+  blurb(text: string | null): string {
+    if (!text) return '';
+    const first = text.split(/(?<=[.!?])\s/)[0] ?? '';
+    return first.length > 220 ? first.slice(0, 217).trimEnd() + '…' : first;
+  }
   toggle(): void { this.expanded.update((v) => !v); }
 }
