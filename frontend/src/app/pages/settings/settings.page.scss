@@ -67,3 +67,8 @@
 @media (max-width: 660px) { .dash { grid-template-columns: 1fr; } .pair { grid-template-columns: 1fr; } }
 
 .show { display: flex; gap: 8px; align-items: center; font-size: 0.85rem; color: var(--muted); cursor: pointer; margin: 2px 0 8px; }
+
+.bio-form { display: grid; gap: 6px; margin-top: 10px; }
+.bio-form label { font-weight: 600; font-size: 0.9rem; }
+.bio-form textarea { resize: vertical; min-height: 76px; }
+.bio-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
