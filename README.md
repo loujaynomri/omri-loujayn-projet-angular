@@ -113,7 +113,7 @@ Themed lists of books, like *Books for Autumn* or *Dark Academia*:
 **Prerequisites:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (running) and Git.
 
 ```bash
-git clone https://github.com/<ORG-OR-USERNAME>/omri-loujayn-projet-angular.git
+git clone https://github.com/loujaynomri/omri-loujayn-projet-angular.git
 cd omri-loujayn-projet-angular
 docker compose up --build
 ```
@@ -354,7 +354,7 @@ omri-loujayn-projet-angular/
 
 **Project management**
 
-- GitHub Projects Kanban: **[Suivi du projet - Curio de Literatura](<LINK-TO-YOUR-BOARD>)** (Backlog, À faire, En cours, En revue, Terminé), one Issue per task.
+- GitHub Projects Kanban: **[Suivi du projet - Curio de Literatura](https://github.com/users/loujaynomri/projects/1)** (Backlog, À faire, En cours, En revue, Terminé), one Issue per task.
 - One branch per feature (`feature/library`, `feature/book-board`, `feature/community`…), merged through a Pull Request that closes its Issue.
 - Regular commits, with clear messages, throughout the project.
 
