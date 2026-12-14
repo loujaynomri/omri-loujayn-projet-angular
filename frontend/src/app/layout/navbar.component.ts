@@ -43,6 +43,8 @@ import { LogoComponent } from '../shared/logo.component';
           @if (auth.isLoggedIn()) {
             <li><a routerLink="/library" routerLinkActive="active">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H18v14H5.5A1.5 1.5 0 0 0 4 19.5z" /><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H18v-3" /><path d="M9 8h5" /></svg><span>My library</span></a></li>
+            <li><a routerLink="/challenge" routerLinkActive="active">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4" /><path d="M6 5h11l-2.5 4L17 13H6" /></svg><span>Challenge</span></a></li>
             <li><a routerLink="/settings" routerLinkActive="active">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6" /><path d="M5 20c0-3.9 3.1-6.5 7-6.5s7 2.6 7 6.5" /></svg><span>Profile</span></a></li>
           }

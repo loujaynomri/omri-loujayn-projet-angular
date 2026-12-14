@@ -58,6 +58,12 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/library/library.page').then((m) => m.LibraryPage),
   },
   {
+    path: 'challenge',
+    title: 'Reading challenge · Curio',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/challenge/challenge.page').then((m) => m.ChallengePage),
+  },
+  {
     path: 'settings',
     title: 'Profile & settings · Curio',
     canActivate: [authGuard],

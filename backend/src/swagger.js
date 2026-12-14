@@ -21,6 +21,7 @@ module.exports = swaggerJsdoc({
       { name: 'Quotes', description: 'Favourite passages on a board' },
       { name: 'Soundtracks', description: 'Spotify tracks, albums and playlists on a board' },
       { name: 'Images', description: 'Moodboard pictures (2 MB, jpg / png / webp, 6 per board)' },
+      { name: 'Challenges', description: 'My yearly reading challenge: a goal, my progress, my achievements' },
       { name: 'Collections', description: 'Themed lists of books ("Books for Autumn"): create, edit, fill, reorder, like' },
       { name: 'Community', description: 'Public boards, likes and comments' },
       { name: 'Readers', description: 'Public profile of a reader (what they chose to share)' },
@@ -39,6 +40,22 @@ module.exports = swaggerJsdoc({
         Conflict: { description: 'Conflict (already exists)', content: { 'application/json': { schema: { $ref: '#/components/schemas/Error' } } } },
       },
       schemas: {
+        Challenge: {
+          type: 'object',
+          properties: {
+            year: { type: 'integer', example: 2026 },
+            goal: { type: 'integer', nullable: true, example: 40 },
+            read: { type: 'integer', example: 12, description: 'Books finished that year' },
+            percent: { type: 'integer', nullable: true, example: 30 },
+            completed: { type: 'boolean' },
+            daysLeft: { type: 'integer', example: 200 },
+            pace: { type: 'object', nullable: true, description: 'Only for the current year, when a goal is set', properties: { expected: { type: 'integer' }, diff: { type: 'integer', description: 'Positive = ahead of schedule, negative = behind' } } },
+            months: { type: 'array', items: { type: 'object', properties: { month: { type: 'integer' }, name: { type: 'string' }, count: { type: 'integer' } } } },
+            achievements: { type: 'array', description: 'The 15 achievements of the year', items: { type: 'object', properties: { key: { type: 'string' }, label: { type: 'string' }, description: { type: 'string' }, earned: { type: 'boolean' } } } },
+            books: { type: 'array', description: 'Books finished that year, latest first', items: { type: 'object', properties: { id: { type: 'integer' }, title: { type: 'string' }, author: { type: 'string' }, coverUrl: { type: 'string', nullable: true }, rating: { type: 'integer', nullable: true }, finishedOn: { type: 'string', format: 'date' } } } },
+            years: { type: 'array', items: { type: 'integer' }, description: 'Years the reader can browse' },
+          },
+        },
         Error: {
           type: 'object',
           properties: { message: { type: 'string', example: 'Book not found' } },
