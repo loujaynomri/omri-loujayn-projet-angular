@@ -189,3 +189,20 @@ export interface CollectionBook { id: number; title: string; author: AuthorRef; 
 export interface CollectionDetail extends CollectionCard { books: CollectionBook[]; }
 export interface CollectionPage { data: CollectionCard[]; page: number; limit: number; total: number; totalPages: number; }
 export interface CollectionInput { title: string; description: string | null; visibility: Visibility; }
+
+// ---------- Reading challenge ----------
+export interface ChallengeBook { id: number; title: string; author: string; coverUrl: string | null; rating: number | null; finishedOn: string; }
+export interface Achievement { key: string; label: string; description: string; earned: boolean; }
+export interface Challenge {
+  year: number;
+  goal: number | null;
+  read: number;
+  percent: number | null;
+  completed: boolean;
+  daysLeft: number;
+  pace: { expected: number; diff: number } | null; // diff > 0: ahead of schedule, < 0: behind
+  months: { month: number; name: string; count: number }[];
+  achievements: Achievement[];
+  books: ChallengeBook[];
+  years: number[];
+}

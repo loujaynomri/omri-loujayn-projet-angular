@@ -71,6 +71,20 @@ async function ensureSchema() {
     )`);
     done.push('collection_likes');
   }
+  // 4) The yearly reading challenge: one goal per reader per year
+  if (!(await tableExists('reading_goals'))) {
+    await db.query(`CREATE TABLE reading_goals (
+      user_id    INT NOT NULL,
+      year       SMALLINT NOT NULL,
+      goal       SMALLINT UNSIGNED NOT NULL,
+      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+      PRIMARY KEY (user_id, year),
+      FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+      CHECK (goal BETWEEN 1 AND 1000)
+    )`);
+    done.push('reading_goals');
+  }
   return done;
 }
 
