@@ -33,7 +33,7 @@ export class LoginPage {
     this.errors.set([]);
     const { email, password } = this.form.getRawValue();
     this.auth.login(email, password).subscribe({
-      next: () => this.router.navigateByUrl(this.returnUrl()),
+      next: () => this.router.navigateByUrl(this.auth.isAdmin() && this.returnUrl() === '/' ? '/admin' : this.returnUrl()),
       error: (err) => { this.submitting.set(false); this.errors.set(apiErrorMessages(err)); },
     });
   }

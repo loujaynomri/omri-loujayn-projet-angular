@@ -34,6 +34,8 @@ app.use('/api/genres', require('./src/routes/genres'));
 app.use('/api/users', require('./src/routes/users'));
 app.use('/api/spotify', require('./src/routes/spotify'));
 app.use('/api/collections', require('./src/routes/collections'));
+app.use('/api/reports', require('./src/routes/reports'));
+app.use('/api/admin', require('./src/routes/admin'));
 app.use('/api/me/library', require('./src/routes/library'));
 app.use('/api/me/challenges', require('./src/routes/challenges'));
 app.use('/api/me', require('./src/routes/me'));

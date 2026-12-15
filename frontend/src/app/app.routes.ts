@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/guards';
+import { adminGuard, authGuard, guestGuard, readerGuard } from './core/guards';
 
 // Every page is loaded on demand (lazy loading), so the first download stays small.
 export const routes: Routes = [
@@ -48,20 +48,32 @@ export const routes: Routes = [
   {
     path: 'library/read/:year/:month',
     title: 'Read this month · Curio',
-    canActivate: [authGuard],
+    canActivate: [readerGuard],
     loadComponent: () => import('./pages/library-month/library-month.page').then((m) => m.LibraryMonthPage),
   },
   {
     path: 'library',
     title: 'My library · Curio',
-    canActivate: [authGuard],
+    canActivate: [readerGuard],
     loadComponent: () => import('./pages/library/library.page').then((m) => m.LibraryPage),
   },
   {
     path: 'challenge',
     title: 'Reading challenge · Curio',
-    canActivate: [authGuard],
+    canActivate: [readerGuard],
     loadComponent: () => import('./pages/challenge/challenge.page').then((m) => m.ChallengePage),
+  },
+  {
+    path: 'admin',
+    title: 'Moderation · Curio',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin/admin-reports.page').then((m) => m.AdminReportsPage),
+  },
+  {
+    path: 'admin/books',
+    title: 'Books · Curio',
+    canActivate: [adminGuard],
+    loadComponent: () => import('./pages/admin/admin-books.page').then((m) => m.AdminBooksPage),
   },
   {
     path: 'settings',

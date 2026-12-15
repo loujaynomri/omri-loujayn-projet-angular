@@ -7,17 +7,20 @@ import { BoardService } from '../core/board.service';
 import { ConfirmService } from '../core/confirm.service';
 import { BoardComment } from '../core/models';
 import { AvatarComponent } from './avatar.component';
+import { ReportButtonComponent } from './report-button.component';
 
 // Comments of a public board: list, add (login needed, owner can turn them off), delete (author, board owner, admin).
 @Component({
   selector: 'app-board-comments',
-  imports: [ReactiveFormsModule, RouterLink, AvatarComponent],
+  imports: [ReactiveFormsModule, RouterLink, AvatarComponent, ReportButtonComponent],
   template: `
     <section class="comments" aria-labelledby="h-comments">
       <h2 id="h-comments">Comments <span class="n">{{ comments().length }}</span></h2>
 
       @if (!enabled()) {
         <p class="muted note">The owner turned comments off for this board.</p>
+      } @else if (auth.isAdmin()) {
+        <p class="muted note">Administrators moderate the comments: they can delete them but not write them.</p>
       } @else if (auth.isLoggedIn()) {
         <form [formGroup]="form" (ngSubmit)="send()" class="form">
           <label class="sr-only" for="cmt">Write a comment</label>
@@ -42,7 +45,10 @@ import { AvatarComponent } from './avatar.component';
                 <p class="who"><a [routerLink]="['/profile', c.user.username]"><strong>{{ c.user.username }}</strong></a> <span class="muted">{{ c.createdAt.slice(0, 10) }}</span></p>
                 <p class="txt">{{ c.body }}</p>
               </div>
-              @if (c.canDelete) { <button type="button" class="del" (click)="remove(c)" [attr.aria-label]="'Delete the comment of ' + c.user.username">Delete</button> }
+              <span class="side">
+                @if (c.canDelete) { <button type="button" class="del" (click)="remove(c)" [attr.aria-label]="'Delete the comment of ' + c.user.username">Delete</button> }
+                <app-report-button targetType="board_comment" [targetId]="c.id" what="comment" [mine]="c.user.username === auth.user()?.username" />
+              </span>
             </li>
           }
         </ul>
@@ -52,6 +58,7 @@ import { AvatarComponent } from './avatar.component';
     </section>
   `,
   styles: `
+    .side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     h2 { font-size: 2.1rem; margin-bottom: 16px; }
     .n { background: var(--sand); border-radius: 999px; padding: 1px 10px; font-size: 0.85rem; margin-left: 6px; font-family: var(--sans); }
     .form { display: grid; gap: 10px; margin-bottom: 18px; max-width: 46em; }

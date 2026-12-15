@@ -3,7 +3,7 @@ const router = require('express').Router();
 const asyncHandler = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
 const { idParam, intParam } = require('../utils/params');
-const { requireAuth, optionalAuth } = require('../middleware/auth');
+const { requireAuth, requireReader, optionalAuth } = require('../middleware/auth');
 const { uploadOne } = require('../middleware/upload');
 const { validateBoard, validateQuote, validateSoundtrack, validateComment } = require('../validators/board');
 const boards = require('../services/boardService');
@@ -31,7 +31,7 @@ const check = ({ errors, value }) => { if (errors.length) throw new HttpError(40
  *       404: { $ref: '#/components/responses/NotFound' }
  *       409: { $ref: '#/components/responses/Conflict' }
  */
-router.post('/user-books/:id/board', requireAuth, asyncHandler(async (req, res) => {
+router.post('/user-books/:id/board', requireReader, asyncHandler(async (req, res) => {
   const id = idParam(req.params.id);
   const value = check(validateBoard(req.body || {}, true)); // title is optional on creation
   const board = await boards.createBoard(req.user.id, id, value);
@@ -77,7 +77,7 @@ router.get('/boards/:id', optionalAuth, asyncHandler(async (req, res) => res.jso
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.put('/boards/:id', requireAuth, asyncHandler(async (req, res) => {
+router.put('/boards/:id', requireReader, asyncHandler(async (req, res) => {
   const id = idParam(req.params.id);
   res.json(await boards.updateBoard(id, req.user, check(validateBoard(req.body, false))));
 }));
@@ -121,7 +121,7 @@ router.delete('/boards/:id', requireAuth, asyncHandler(async (req, res) => { awa
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.post('/boards/:id/quotes', requireAuth, asyncHandler(async (req, res) => {
+router.post('/boards/:id/quotes', requireReader, asyncHandler(async (req, res) => {
   const id = idParam(req.params.id);
   res.status(201).json(await boards.addQuote(id, req.user, check(validateQuote(req.body, true))));
 }));
@@ -146,7 +146,7 @@ router.post('/boards/:id/quotes', requireAuth, asyncHandler(async (req, res) => 
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.put('/quotes/:id', requireAuth, asyncHandler(async (req, res) => {
+router.put('/quotes/:id', requireReader, asyncHandler(async (req, res) => {
   const id = idParam(req.params.id);
   res.json(await boards.updateQuote(id, req.user, check(validateQuote(req.body, false))));
 }));
@@ -190,7 +190,7 @@ router.delete('/quotes/:id', requireAuth, asyncHandler(async (req, res) => { awa
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.post('/boards/:id/soundtracks', requireAuth, asyncHandler(async (req, res) => {
+router.post('/boards/:id/soundtracks', requireReader, asyncHandler(async (req, res) => {
   const id = idParam(req.params.id);
   res.status(201).json(await boards.addSoundtrack(id, req.user, check(validateSoundtrack(req.body, true))));
 }));
@@ -215,7 +215,7 @@ router.post('/boards/:id/soundtracks', requireAuth, asyncHandler(async (req, res
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.put('/soundtracks/:id', requireAuth, asyncHandler(async (req, res) => {
+router.put('/soundtracks/:id', requireReader, asyncHandler(async (req, res) => {
   const id = idParam(req.params.id);
   res.json(await boards.updateSoundtrack(id, req.user, check(validateSoundtrack(req.body, false))));
 }));
@@ -268,7 +268,7 @@ router.delete('/soundtracks/:id', requireAuth, asyncHandler(async (req, res) => 
  *       404: { $ref: '#/components/responses/NotFound' }
  *       413: { description: The image is larger than 2 MB, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
  */
-router.post('/boards/:id/images', requireAuth, asyncHandler(async (req, res, next) => {
+router.post('/boards/:id/images', requireReader, asyncHandler(async (req, res, next) => {
   req.boardId = idParam(req.params.id);
   await boards.assertCanAddImage(req.boardId, req.user); // owner + quota BEFORE anything is written to disk
   next();
@@ -297,7 +297,7 @@ router.post('/boards/:id/images', requireAuth, asyncHandler(async (req, res, nex
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.patch('/images/:id', requireAuth, asyncHandler(async (req, res) => {
+router.patch('/images/:id', requireReader, asyncHandler(async (req, res) => {
   const b = req.body || {};
   for (const f of ['altText', 'caption']) if (b[f] !== undefined && b[f] !== null && typeof b[f] !== 'string') throw new HttpError(400, `"${f}" must be text`);
   res.json(await boards.updateImage(idParam(req.params.id), req.user, b));
@@ -358,7 +358,7 @@ router.get('/boards/:id/comments', optionalAuth, asyncHandler(async (req, res) =
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.post('/boards/:id/comments', requireAuth, asyncHandler(async (req, res) => {
+router.post('/boards/:id/comments', requireReader, asyncHandler(async (req, res) => {
   const id = idParam(req.params.id);
   res.status(201).json(await boards.addComment(id, req.user, check(validateComment(req.body)).body));
 }));
@@ -395,7 +395,7 @@ router.delete('/comments/:id', requireAuth, asyncHandler(async (req, res) => { a
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.put('/boards/:id/like', requireAuth, asyncHandler(async (req, res) => res.json(await boards.setLike(idParam(req.params.id), req.user, true))));
+router.put('/boards/:id/like', requireReader, asyncHandler(async (req, res) => res.json(await boards.setLike(idParam(req.params.id), req.user, true))));
 
 /**
  * @openapi
@@ -412,7 +412,7 @@ router.put('/boards/:id/like', requireAuth, asyncHandler(async (req, res) => res
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.delete('/boards/:id/like', requireAuth, asyncHandler(async (req, res) => res.json(await boards.setLike(idParam(req.params.id), req.user, false))));
+router.delete('/boards/:id/like', requireReader, asyncHandler(async (req, res) => res.json(await boards.setLike(idParam(req.params.id), req.user, false))));
 
 // ---------------- public lists ----------------
 /**

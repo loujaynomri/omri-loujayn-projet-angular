@@ -44,5 +44,7 @@ export class BoardService {
   unlike(id: number): Observable<LikeState> { return this.http.delete<LikeState>(`/api/boards/${id}/like`); }
   comments(id: number): Observable<BoardComment[]> { return this.http.get<BoardComment[]>(`/api/boards/${id}/comments`); }
   addComment(id: number, body: string): Observable<BoardComment> { return this.http.post<BoardComment>(`/api/boards/${id}/comments`, { body }); }
+  // (an administrator removes a reader's board for moderation; readers delete theirs by leaving the shelf)
+  deleteBoard(id: number): Observable<void> { return this.http.delete<void>(`/api/boards/${id}`); }
   deleteComment(id: number): Observable<void> { return this.http.delete<void>(`/api/comments/${id}`); }
 }

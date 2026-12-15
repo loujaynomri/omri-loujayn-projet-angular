@@ -7,9 +7,10 @@
         <p class="eyebrow">Your profile</p>
         <h1>{{ user().username }}</h1>
         <p class="muted">{{ user().email }}</p>
-        <p class="muted small">Reader since {{ user().createdAt | date: 'MMMM y' }} @if (auth.isAdmin()) { <span class="role">admin</span> }</p>
+        <p class="muted small">{{ auth.isAdmin() ? 'Administrator since' : 'Reader since' }} {{ user().createdAt | date: 'MMMM y' }} @if (auth.isAdmin()) { <span class="role">admin</span> }</p>
       </div>
     </div>
+    @if (!auth.isAdmin()) {
     <form class="bio-form" [formGroup]="bioForm" (ngSubmit)="saveBio()" novalidate>
       <label for="bio">About you</label>
       <textarea id="bio" class="input" rows="3" maxlength="300" formControlName="bio" placeholder="A line or two about what you like to read. It shows on your public profile."></textarea>
@@ -19,8 +20,9 @@
         <button type="submit" class="btn btn-primary btn-small" [disabled]="!canSaveBio()">{{ busy() === 'bio' ? 'Saving…' : 'Save bio' }}</button>
       </div>
     </form>
+    }
     <div class="me-actions">
-      <a class="btn btn-ghost btn-small" [routerLink]="['/profile', user().username]">See my public profile</a>
+      @if (!auth.isAdmin()) { <a class="btn btn-ghost btn-small" [routerLink]="['/profile', user().username]">See my public profile</a> }
       <button type="button" class="btn btn-ghost btn-small" (click)="logout()">Log out</button>
     </div>
   </header>

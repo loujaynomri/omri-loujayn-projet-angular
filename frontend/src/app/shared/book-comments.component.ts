@@ -7,16 +7,19 @@ import { BookService } from '../core/book.service';
 import { ConfirmService } from '../core/confirm.service';
 import { BoardComment } from '../core/models';
 import { AvatarComponent } from './avatar.component';
+import { ReportButtonComponent } from './report-button.component';
 
 // The discussion under a book. EVERYBODY can read it; only readers with an account can write.
 @Component({
   selector: 'app-book-comments',
-  imports: [ReactiveFormsModule, RouterLink, AvatarComponent],
+  imports: [ReactiveFormsModule, RouterLink, AvatarComponent, ReportButtonComponent],
   template: `
     <section class="comments" aria-labelledby="h-bc">
       <h2 id="h-bc">Discussion <span class="n">{{ comments().length }}</span></h2>
 
-      @if (auth.isLoggedIn()) {
+      @if (auth.isAdmin()) {
+        <p class="muted note">Administrators moderate the discussion: they can delete comments but not write them.</p>
+      } @else if (auth.isLoggedIn()) {
         <form [formGroup]="form" (ngSubmit)="send()" class="form">
           <label class="sr-only" for="bc-body">Write a comment</label>
           <textarea id="bc-body" class="input" rows="3" maxlength="1000" formControlName="body" placeholder="What do you think of this book?"></textarea>
@@ -40,7 +43,10 @@ import { AvatarComponent } from './avatar.component';
                 <p class="who"><a [routerLink]="['/profile', c.user.username]"><strong>{{ c.user.username }}</strong></a> <span class="muted">{{ c.createdAt.slice(0, 10) }}</span></p>
                 <p class="txt">{{ c.body }}</p>
               </div>
-              @if (c.canDelete) { <button type="button" class="del" (click)="remove(c)" [attr.aria-label]="'Delete the comment of ' + c.user.username">Delete</button> }
+              <span class="side">
+                @if (c.canDelete) { <button type="button" class="del" (click)="remove(c)" [attr.aria-label]="'Delete the comment of ' + c.user.username">Delete</button> }
+                <app-report-button targetType="book_comment" [targetId]="c.id" what="comment" [mine]="c.user.username === auth.user()?.username" />
+              </span>
             </li>
           }
         </ul>
@@ -50,6 +56,7 @@ import { AvatarComponent } from './avatar.component';
     </section>
   `,
   styles: `
+    .side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
     :host { display: block; }
     h2 { font-size: 2.1rem; margin-bottom: 16px; }
     .n { background: var(--sand); border-radius: 999px; padding: 1px 10px; font-size: 0.85rem; margin-left: 6px; font-family: var(--sans); }

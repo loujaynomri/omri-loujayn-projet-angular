@@ -9,8 +9,8 @@ import { ToastService } from '../core/toast.service';
 @Component({
   selector: 'app-like-button',
   template: `
-    <button type="button" class="like" [class.on]="liked()" [attr.aria-pressed]="liked()" [disabled]="busy()"
-            [attr.aria-label]="(liked() ? 'Remove your like. ' : 'Like this ' + kind() + '. ') + count() + (count() === 1 ? ' like' : ' likes')" (click)="toggle($event)">
+    <button type="button" class="like" [class.on]="liked()" [attr.aria-pressed]="liked()" [disabled]="busy() || auth.isAdmin()"
+            [attr.aria-label]="(auth.isAdmin() ? '' : liked() ? 'Remove your like. ' : 'Like this ' + kind() + '. ') + count() + (count() === 1 ? ' like' : ' likes')" (click)="toggle($event)">
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 5 6.3 5c2 0 3.5 1.1 4.2 2.4h3C14.200 6.100 15.700 5 17.700 5 21 5 23.100 8.300 21.600 11.700 19.500 16.400 12 21 12 21z" [attr.fill]="liked() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
       <span>{{ count() }}</span>
     </button>
@@ -35,7 +35,7 @@ export class LikeButtonComponent {
 
   private readonly boards = inject(BoardService);
   private readonly collections = inject(CollectionService);
-  private readonly auth = inject(AuthService);
+  readonly auth = inject(AuthService);
   private readonly toasts = inject(ToastService);
   private readonly router = inject(Router);
 

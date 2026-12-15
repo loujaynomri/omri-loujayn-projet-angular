@@ -21,6 +21,8 @@ module.exports = swaggerJsdoc({
       { name: 'Quotes', description: 'Favourite passages on a board' },
       { name: 'Soundtracks', description: 'Spotify tracks, albums and playlists on a board' },
       { name: 'Images', description: 'Moodboard pictures (2 MB, jpg / png / webp, 6 per board)' },
+      { name: 'Reports', description: 'Readers report content that breaks the rules' },
+      { name: 'Admin', description: 'Administrator only: moderation dashboard and reports' },
       { name: 'Challenges', description: 'My yearly reading challenge: a goal, my progress, my achievements' },
       { name: 'Collections', description: 'Themed lists of books ("Books for Autumn"): create, edit, fill, reorder, like' },
       { name: 'Community', description: 'Public boards, likes and comments' },
