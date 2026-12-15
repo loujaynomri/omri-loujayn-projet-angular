@@ -2,7 +2,7 @@ const router = require('express').Router();
 const asyncHandler = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
 const { intParam, numberParam, idParam } = require('../utils/params');
-const { requireAdmin, requireAuth, optionalAuth } = require('../middleware/auth');
+const { requireAdmin, requireAuth, requireReader, optionalAuth } = require('../middleware/auth');
 const { validateBook } = require('../validators/book');
 const books = require('../services/bookService');
 const library = require('../services/libraryService');
@@ -238,7 +238,7 @@ router.get('/:id/comments', optionalAuth, asyncHandler(async (req, res) => {
   if (!(await books.getBook(id))) throw new HttpError(404, 'Book not found');
   res.json(await bookComments.list(id, req.user));
 }));
-router.post('/:id/comments', requireAuth, asyncHandler(async (req, res) => {
+router.post('/:id/comments', requireReader, asyncHandler(async (req, res) => {
   const body = req.body && typeof req.body.body === 'string' ? req.body.body.trim() : '';
   if (!body || body.length > 1000) throw new HttpError(400, 'Validation failed', [{ field: 'body', message: 'the comment must be 1 to 1000 characters' }]);
   res.status(201).json(await bookComments.add(idParam(req.params.id), req.user, body));

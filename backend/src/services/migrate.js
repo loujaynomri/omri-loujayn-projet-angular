@@ -85,6 +85,58 @@ async function ensureSchema() {
     )`);
     done.push('reading_goals');
   }
+  // 5) Reports. The first version of the table only knew boards ("board_id" + "reason" + open/closed).
+  //    It becomes a general table: any kind of content, a reason category, a snapshot of the content, and the admin's decision.
+  const TYPES = "ENUM('board','board_comment','book_comment','collection','image')";
+  if (!(await tableExists('reports'))) {
+    await db.query(`CREATE TABLE reports (
+      id             INT AUTO_INCREMENT PRIMARY KEY,
+      board_id       INT NULL,
+      reporter_id    INT NOT NULL,
+      target_type    ${TYPES} NOT NULL,
+      target_id      INT NOT NULL,
+      target_user_id INT NULL,
+      category       VARCHAR(40) NOT NULL DEFAULT 'other',
+      reason         VARCHAR(500) NOT NULL,
+      status         ENUM('open','resolved','dismissed') NOT NULL DEFAULT 'open',
+      snapshot       TEXT NULL,
+      action_taken   VARCHAR(30) NULL,
+      admin_note     VARCHAR(500) NULL,
+      resolved_by    INT NULL,
+      resolved_at    TIMESTAMP NULL,
+      created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (reporter_id)    REFERENCES users(id) ON DELETE CASCADE,
+      FOREIGN KEY (target_user_id) REFERENCES users(id) ON DELETE SET NULL,
+      FOREIGN KEY (resolved_by)    REFERENCES users(id) ON DELETE SET NULL,
+      INDEX idx_reports_status (status, created_at),
+      INDEX idx_reports_target (target_type, target_id)
+    )`);
+    done.push('reports');
+  } else if (!(await columnsOf('reports')).has('target_type')) {
+    // the old foreign key on board_id would delete a report together with its board: the history must stay
+    const [fks] = await db.query(
+      "SELECT CONSTRAINT_NAME AS name FROM information_schema.KEY_COLUMN_USAGE WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reports' AND COLUMN_NAME = 'board_id' AND REFERENCED_TABLE_NAME IS NOT NULL");
+    for (const fk of fks) await db.query(`ALTER TABLE reports DROP FOREIGN KEY \`${fk.name}\``);
+    await db.query("ALTER TABLE reports MODIFY board_id INT NULL, MODIFY reason VARCHAR(500) NOT NULL, MODIFY status ENUM('open','closed','resolved','dismissed') NOT NULL DEFAULT 'open'");
+    await db.query("UPDATE reports SET status = 'resolved' WHERE status = 'closed'");
+    await db.query("ALTER TABLE reports MODIFY status ENUM('open','resolved','dismissed') NOT NULL DEFAULT 'open'");
+    await db.query(`ALTER TABLE reports
+      ADD COLUMN target_type ${TYPES} NOT NULL DEFAULT 'board',
+      ADD COLUMN target_id INT NOT NULL DEFAULT 0,
+      ADD COLUMN target_user_id INT NULL,
+      ADD COLUMN category VARCHAR(40) NOT NULL DEFAULT 'other',
+      ADD COLUMN snapshot TEXT NULL,
+      ADD COLUMN action_taken VARCHAR(30) NULL,
+      ADD COLUMN admin_note VARCHAR(500) NULL,
+      ADD COLUMN resolved_by INT NULL,
+      ADD COLUMN resolved_at TIMESTAMP NULL,
+      ADD FOREIGN KEY (target_user_id) REFERENCES users(id) ON DELETE SET NULL,
+      ADD FOREIGN KEY (resolved_by) REFERENCES users(id) ON DELETE SET NULL,
+      ADD INDEX idx_reports_status (status, created_at),
+      ADD INDEX idx_reports_target (target_type, target_id)`);
+    await db.query('UPDATE reports SET target_id = board_id WHERE board_id IS NOT NULL AND target_id = 0');
+    done.push('reports (upgraded)');
+  }
   return done;
 }
 

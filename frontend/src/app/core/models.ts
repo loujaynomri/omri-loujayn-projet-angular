@@ -206,3 +206,21 @@ export interface Challenge {
   books: ChallengeBook[];
   years: number[];
 }
+
+// ---------- Reports and moderation ----------
+export type ReportTarget = 'board' | 'board_comment' | 'book_comment' | 'collection' | 'image';
+export type ReportStatus = 'open' | 'resolved' | 'dismissed';
+export interface ReportSnapshot { title?: string; description?: string | null; body?: string; bookTitle?: string; boardTitle?: string; filePath?: string; caption?: string | null; altText?: string | null; coverUrl?: string | null; }
+export interface AdminReport {
+  id: number; status: ReportStatus; category: string; categoryLabel: string; details: string | null;
+  targetType: ReportTarget; targetId: number; targetExists: boolean; link: string | null; snapshot: ReportSnapshot | null;
+  reporter: { username: string }; targetUser: { username: string } | null; otherOpenReports: number;
+  createdAt: string; resolvedAt: string | null; resolvedBy: string | null; actionTaken: string | null; adminNote: string | null;
+}
+export interface ReportPage { data: AdminReport[]; page: number; limit: number; total: number; totalPages: number; }
+export interface AdminStats {
+  reports: { open: number; resolved: number; dismissed: number; lastWeek: number };
+  openByCategory: { category: string; label: string; count: number }[];
+  openByType: { type: ReportTarget; count: number }[];
+  platform: { readers: number; books: number; publicBoards: number; publicCollections: number; comments: number };
+}

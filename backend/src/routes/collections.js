@@ -3,7 +3,7 @@ const router = require('express').Router();
 const asyncHandler = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
 const { idParam, intParam } = require('../utils/params');
-const { requireAuth, optionalAuth } = require('../middleware/auth');
+const { requireAuth, requireReader, optionalAuth } = require('../middleware/auth');
 const { uploadOne } = require('../middleware/upload');
 const { validateCollection, validateBookRef, validateOrder } = require('../validators/collection');
 const collections = require('../services/collectionService');
@@ -55,7 +55,7 @@ router.get('/', optionalAuth, asyncHandler(async (req, res) => {
  *       400: { $ref: '#/components/responses/BadRequest' }
  *       401: { $ref: '#/components/responses/Unauthorized' }
  */
-router.get('/mine', requireAuth, asyncHandler(async (req, res) => {
+router.get('/mine', requireReader, asyncHandler(async (req, res) => {
   const bookId = req.query.bookId === undefined ? undefined : intParam(req.query.bookId, { name: 'bookId' });
   res.json(await collections.listMine(req.user, bookId));
 }));
@@ -79,7 +79,7 @@ router.get('/mine', requireAuth, asyncHandler(async (req, res) => {
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       409: { $ref: '#/components/responses/Conflict' }
  */
-router.post('/', requireAuth, asyncHandler(async (req, res) => {
+router.post('/', requireReader, asyncHandler(async (req, res) => {
   const c = await collections.createCollection(req.user, check(validateCollection(req.body, true)));
   res.status(201).location(`/api/collections/${c.id}`).json(c);
 }));
@@ -123,7 +123,7 @@ router.get('/:id', optionalAuth, asyncHandler(async (req, res) => res.json(await
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.put('/:id', requireAuth, asyncHandler(async (req, res) => res.json(await collections.updateCollection(idParam(req.params.id), req.user, check(validateCollection(req.body, false))))));
+router.put('/:id', requireReader, asyncHandler(async (req, res) => res.json(await collections.updateCollection(idParam(req.params.id), req.user, check(validateCollection(req.body, false))))));
 
 /**
  * @openapi
@@ -170,7 +170,7 @@ router.delete('/:id', requireAuth, asyncHandler(async (req, res) => { await coll
  *       404: { $ref: '#/components/responses/NotFound' }
  *       413: { description: The image is larger than 2 MB, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
  */
-router.put('/:id/cover', requireAuth, asyncHandler(async (req, res, next) => {
+router.put('/:id/cover', requireReader, asyncHandler(async (req, res, next) => {
   req.collectionId = idParam(req.params.id);
   await collections.assertOwner(req.collectionId, req.user); // owner check BEFORE anything is written to disk
   next();
@@ -195,7 +195,7 @@ router.put('/:id/cover', requireAuth, asyncHandler(async (req, res, next) => {
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.delete('/:id/cover', requireAuth, asyncHandler(async (req, res) => res.json(await collections.removeCover(idParam(req.params.id), req.user))));
+router.delete('/:id/cover', requireReader, asyncHandler(async (req, res) => res.json(await collections.removeCover(idParam(req.params.id), req.user))));
 
 /**
  * @openapi
@@ -219,7 +219,7 @@ router.delete('/:id/cover', requireAuth, asyncHandler(async (req, res) => res.js
  *       404: { $ref: '#/components/responses/NotFound' }
  *       409: { $ref: '#/components/responses/Conflict' }
  */
-router.post('/:id/books', requireAuth, asyncHandler(async (req, res) => {
+router.post('/:id/books', requireReader, asyncHandler(async (req, res) => {
   const { bookId } = check(validateBookRef(req.body));
   res.status(201).json(await collections.addBook(idParam(req.params.id), req.user, bookId));
 }));
@@ -241,7 +241,7 @@ router.post('/:id/books', requireAuth, asyncHandler(async (req, res) => {
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.delete('/:id/books/:bookId', requireAuth, asyncHandler(async (req, res) => {
+router.delete('/:id/books/:bookId', requireReader, asyncHandler(async (req, res) => {
   await collections.removeBook(idParam(req.params.id), req.user, idParam(req.params.bookId));
   res.status(204).end();
 }));
@@ -267,7 +267,7 @@ router.delete('/:id/books/:bookId', requireAuth, asyncHandler(async (req, res) =
  *       403: { $ref: '#/components/responses/Forbidden' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.put('/:id/order', requireAuth, asyncHandler(async (req, res) => {
+router.put('/:id/order', requireReader, asyncHandler(async (req, res) => {
   const { bookIds } = check(validateOrder(req.body));
   res.json(await collections.reorder(idParam(req.params.id), req.user, bookIds));
 }));
@@ -288,7 +288,7 @@ router.put('/:id/order', requireAuth, asyncHandler(async (req, res) => {
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.put('/:id/like', requireAuth, asyncHandler(async (req, res) => res.json(await collections.setLike(idParam(req.params.id), req.user, true))));
+router.put('/:id/like', requireReader, asyncHandler(async (req, res) => res.json(await collections.setLike(idParam(req.params.id), req.user, true))));
 
 /**
  * @openapi
@@ -305,6 +305,6 @@ router.put('/:id/like', requireAuth, asyncHandler(async (req, res) => res.json(a
  *       401: { $ref: '#/components/responses/Unauthorized' }
  *       404: { $ref: '#/components/responses/NotFound' }
  */
-router.delete('/:id/like', requireAuth, asyncHandler(async (req, res) => res.json(await collections.setLike(idParam(req.params.id), req.user, false))));
+router.delete('/:id/like', requireReader, asyncHandler(async (req, res) => res.json(await collections.setLike(idParam(req.params.id), req.user, false))));
 
 module.exports = router;

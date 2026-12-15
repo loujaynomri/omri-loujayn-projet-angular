@@ -1,7 +1,8 @@
 import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { apiErrorMessages } from '../core/api-error';
+import { AuthService } from '../core/auth.service';
 import { BoardService } from '../core/board.service';
 import { ConfirmService } from '../core/confirm.service';
 import { Board, BoardImage, BoardQuote, BoardSoundtrack, QuoteStyle } from '../core/models';
@@ -11,6 +12,7 @@ import { CoverComponent } from './cover.component';
 import { LikeButtonComponent } from './like-button.component';
 import { PlaylistCardComponent } from './playlist-card.component';
 import { QuoteCardComponent } from './quote-card.component';
+import { ReportButtonComponent } from './report-button.component';
 import { pinterestLink, spotifyLink } from './spotify';
 
 const MAX_IMAGES = 6;
@@ -21,7 +23,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
 // editable = false -> a visitor (public board page): read only
 @Component({
   selector: 'app-board',
-  imports: [ReactiveFormsModule, RouterLink, BoardCommentsComponent, LikeButtonComponent, CoverComponent, QuoteCardComponent, PlaylistCardComponent],
+  imports: [ReactiveFormsModule, RouterLink, BoardCommentsComponent, LikeButtonComponent, CoverComponent, QuoteCardComponent, PlaylistCardComponent, ReportButtonComponent],
   template: `
     @switch (state()) {
       @case ('loading') { <p class="muted" aria-busy="true">Opening the board…</p> }
@@ -46,6 +48,8 @@ const MAX_BYTES = 2 * 1024 * 1024;
                     <app-like-button [boardId]="b.id" [startLiked]="b.likedByMe" [startCount]="b.likeCount" />
                     @if (b.pinterestUrl) { <a class="btn btn-ghost btn-small" [href]="b.pinterestUrl" target="_blank" rel="noopener noreferrer">Open the Pinterest board</a> }
                     @if (b.isOwner) { <a class="btn btn-ghost btn-small" [routerLink]="['/books', b.book.id]" [queryParams]="{ view: 'mine' }">Edit this board</a> }
+                    <app-report-button targetType="board" [targetId]="b.id" what="board" [mine]="b.isOwner" />
+                    @if (auth.isAdmin()) { <button type="button" class="btn btn-ghost btn-small danger" (click)="removeAsAdmin(b.id)">Remove this board</button> }
                   </div>
                 </div>
               </header>
@@ -149,6 +153,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
                         @if (img.caption) { <figcaption>{{ img.caption }}</figcaption> }
                       </figure>
                       @if (editable()) { <button type="button" class="del" (click)="removeImage(img)" [attr.aria-label]="'Delete picture ' + (img.caption || '')">Delete</button> }
+                      @else { <app-report-button targetType="image" [targetId]="img.id" what="picture" [mine]="board()?.isOwner ?? false" /> }
                     </li>
                   }
                 </ul>
@@ -197,6 +202,7 @@ const MAX_BYTES = 2 * 1024 * 1024;
     }
   `,
   styles: `
+    .btn.danger { color: var(--danger); }
     .board { display: grid; gap: 32px; }
     .state { padding: 40px 24px; text-align: center; display: grid; gap: 12px; justify-items: center; }
     .visit { display: grid; grid-template-columns: 150px 1fr; gap: 24px; padding: 24px; align-items: start; }
@@ -254,6 +260,8 @@ export class BoardComponent {
   readonly boardId = input.required<number>();
   readonly editable = input(false);
 
+  readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
   private readonly boards = inject(BoardService);
   private readonly confirm = inject(ConfirmService);
   private readonly toasts = inject(ToastService);
@@ -400,6 +408,16 @@ export class BoardComponent {
     const v = this.imageForm.getRawValue();
     this.run(this.boards.uploadImage(b.id, f, v.altText.trim(), v.caption.trim()),
       (img: BoardImage) => { this.patch((x) => ({ ...x, images: [...x.images, img] })); this.file.set(null); if (this.fileInput) this.fileInput.value = ''; this.imageForm.reset({ altText: '', caption: '' }); }, 'Picture added');
+  }
+
+  // moderation: an administrator removes a reader's public board
+  async removeAsAdmin(id: number): Promise<void> {
+    const ok = await this.confirm.ask({ title: 'Remove this board?', message: 'The board, its pictures, quotes, songs and comments will be deleted for good.', confirmLabel: 'Remove it', cancelLabel: 'Cancel' });
+    if (!ok) return;
+    this.boards.deleteBoard(id).subscribe({
+      next: () => { this.toasts.show('Board removed.', 'success'); this.router.navigate(['/community']); },
+      error: () => this.toasts.show('Could not remove this board.', 'error'),
+    });
   }
 
   async removeImage(img: BoardImage): Promise<void> {

@@ -2,12 +2,12 @@ const router = require('express').Router();
 const asyncHandler = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
 const { idParam } = require('../utils/params');
-const { requireAuth } = require('../middleware/auth');
+const { requireReader } = require('../middleware/auth');
 const { validateLibraryEntry } = require('../validators/library');
 const library = require('../services/libraryService');
 
 // Every route below is private: the reader can only touch their own library.
-router.use(requireAuth);
+router.use(requireReader);
 
 /**
  * @openapi

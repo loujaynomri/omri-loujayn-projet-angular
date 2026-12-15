@@ -5,6 +5,7 @@ import { Title } from '@angular/platform-browser';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
 import { apiErrorMessages } from '../../core/api-error';
+import { AuthService } from '../../core/auth.service';
 import { BookService } from '../../core/book.service';
 import { CollectionService } from '../../core/collection.service';
 import { ConfirmService } from '../../core/confirm.service';
@@ -14,13 +15,14 @@ import { AvatarComponent } from '../../shared/avatar.component';
 import { CollectionFormComponent } from '../../shared/collection-form.component';
 import { CoverComponent } from '../../shared/cover.component';
 import { LikeButtonComponent } from '../../shared/like-button.component';
+import { ReportButtonComponent } from '../../shared/report-button.component';
 
 type Status = 'loading' | 'ok' | 'notfound' | 'error';
 
 // One collection: its books in order. The owner edits it, fills it, reorders it and can delete it.
 @Component({
   selector: 'app-collection-detail-page',
-  imports: [RouterLink, ReactiveFormsModule, AvatarComponent, CoverComponent, LikeButtonComponent, CollectionFormComponent],
+  imports: [RouterLink, ReactiveFormsModule, AvatarComponent, CoverComponent, LikeButtonComponent, CollectionFormComponent, ReportButtonComponent],
   template: `
     <div class="container page">
       @switch (status()) {
@@ -69,7 +71,10 @@ type Status = 'loading' | 'ok' | 'notfound' | 'error';
                     @if (c.visibility === 'public') { <app-like-button kind="collection" [boardId]="c.id" [startLiked]="c.likedByMe" [startCount]="c.likeCount" /> }
                     @if (c.isOwner) {
                       <button type="button" class="btn btn-ghost btn-small" (click)="editing.set(true)">Edit</button>
-                      <button type="button" class="link-danger" [disabled]="busy()" (click)="remove(c)">Delete collection</button>
+                    }
+                    <app-report-button targetType="collection" [targetId]="c.id" what="collection" [mine]="c.isOwner" />
+                    @if (c.isOwner || auth.isAdmin()) {
+                      <button type="button" class="link-danger" [disabled]="busy()" (click)="remove(c)">{{ auth.isAdmin() ? 'Remove collection (moderation)' : 'Delete collection' }}</button>
                     }
                   </div>
                 </div>
@@ -188,6 +193,7 @@ type Status = 'loading' | 'ok' | 'notfound' | 'error';
 export class CollectionDetailPage {
   readonly id = input.required<string>();   // route parameter /collections/:id
 
+  readonly auth = inject(AuthService);
   private readonly api = inject(CollectionService);
   private readonly books = inject(BookService);
   private readonly confirm = inject(ConfirmService);
@@ -286,7 +292,7 @@ export class CollectionDetailPage {
     if (!ok) return;
     this.busy.set(true);
     this.api.delete(c.id).subscribe({
-      next: () => { this.toasts.show('Collection deleted.', 'success'); this.router.navigate(['/collections'], { queryParams: { tab: 'mine' } }); },
+      next: () => { this.toasts.show('Collection deleted.', 'success'); this.router.navigate(['/collections'], { queryParams: this.auth.isAdmin() ? {} : { tab: 'mine' } }); },
       error: (e) => { this.busy.set(false); this.toasts.show(apiErrorMessages(e)[0], 'error'); },
     });
   }

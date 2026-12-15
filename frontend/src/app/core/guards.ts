@@ -22,3 +22,11 @@ export const guestGuard: CanActivateFn = () => {
   const router = inject(Router);
   return auth.isLoggedIn() ? router.createUrlTree(['/']) : true;
 };
+
+// Only readers: administrators moderate Curio, they have no library, challenge or collections of their own.
+export const readerGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (!auth.isLoggedIn()) return router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
+  return auth.isAdmin() ? router.createUrlTree(['/admin']) : true;
+};

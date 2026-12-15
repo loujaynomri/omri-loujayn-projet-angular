@@ -1,12 +1,12 @@
 const router = require('express').Router();
 const asyncHandler = require('../utils/asyncHandler');
 const HttpError = require('../utils/httpError');
-const { requireAuth } = require('../middleware/auth');
+const { requireReader } = require('../middleware/auth');
 const { validateYear, validateGoal } = require('../validators/challenge');
 const challenges = require('../services/challengeService');
 
 // The reading challenge is private: a reader only sees and changes their own.
-router.use(requireAuth);
+router.use(requireReader);
 
 const yearOrFail = (raw) => {
   const { errors, value } = validateYear(raw);

@@ -38,7 +38,7 @@ type Tab = 'browse' | 'mine';
 
       <div class="tabs" role="tablist" aria-label="Collections">
         <button type="button" role="tab" class="chip" [class.active]="tab() === 'browse'" [attr.aria-selected]="tab() === 'browse'" (click)="tab.set('browse')">Browse</button>
-        <button type="button" role="tab" class="chip" [class.active]="tab() === 'mine'" [attr.aria-selected]="tab() === 'mine'" (click)="tab.set('mine')">My collections</button>
+        @if (!auth.isAdmin()) { <button type="button" role="tab" class="chip" [class.active]="tab() === 'mine'" [attr.aria-selected]="tab() === 'mine'" (click)="tab.set('mine')">My collections</button> }
       </div>
 
       @if (tab() === 'browse') {
@@ -96,7 +96,7 @@ type Tab = 'browse' | 'mine';
 export class CollectionsPage {
   // /collections?tab=mine opens the reader's own collections
   readonly tabParam = input<string | undefined>(undefined, { alias: 'tab' });
-  readonly tab = linkedSignal<Tab>(() => (this.tabParam() === 'mine' ? 'mine' : 'browse'));
+  readonly tab = linkedSignal<Tab>(() => (this.tabParam() === 'mine' && !this.auth.isAdmin() ? 'mine' : 'browse'));
 
   readonly auth = inject(AuthService);
   private readonly api = inject(CollectionService);
