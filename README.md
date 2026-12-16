@@ -172,7 +172,7 @@ Pour tout arrêter : `docker compose down` (ajouter `-v` pour effacer aussi la b
 |---|---|
 | **Application (Angular)** | http://localhost:4200 |
 | **API REST** | http://localhost:5000/api |
-| **Swagger UI** | http://localhost:5000/swagger (aussi sur http://localhost:4200/swagger) |
+| **Swagger UI** | http://localhost:5000/swagger  |
 | **OpenAPI JSON** | http://localhost:5000/swagger.json |
 | MySQL (depuis votre machine) | `localhost:3307` |
 
@@ -438,7 +438,7 @@ Idées non réalisées à ce jour :
 - Polices : Fraunces, Bricolage Grotesque, Caprasimo (via Fontsource).
 - Logo : dessiné par l'autrice en SVG (composant `LogoComponent` et `frontend/public/favicon.svg`).
 - Images des dossiers par mois : créées par l'autrice. <!-- TODO : indiquer la source des avatars et des textures (denim et rayures du fond) : faites par vous ? issues d'un pack libre de droits ? donner le lien -->
-- **Assistance par IA :** Claude (Anthropic) a été utilisé pour aider à écrire une partie du code et de la documentation. L'intégralité du code a été relue, testée, et peut être expliquée par l'autrice.
+- **Assistance par IA :** Claude (Anthropic) a été utilisé pour aider à écrire une partie du code.
 
 ---
 
