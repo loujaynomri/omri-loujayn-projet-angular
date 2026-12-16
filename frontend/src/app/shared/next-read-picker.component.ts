@@ -1,13 +1,17 @@
-import { Component, computed, inject, input, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BookService } from '../core/book.service';
 import { LibraryService } from '../core/library.service';
-import { LibraryEntry } from '../core/models';
+import { BookSummary, Shelf } from '../core/models';
 import { ToastService } from '../core/toast.service';
 import { CoverComponent } from './cover.component';
 
 type Mode = 'wheel' | 'vending';
 
-// "Can't decide?" Two little games that choose the next book from the Want to read shelf: a spinning wheel and a vending machine.
+// "Can't decide?" Two little games that choose the next book: a spinning wheel and a vending machine.
+// The books come from the whole catalogue and are NEVER books already in the reader's library (the API excludes them).
+// Every "different books" / "restock" loads a fresh random set. On the result the reader can start the book, put it on
+// the Want to read shelf, or just open its page.
 @Component({
   selector: 'app-next-read-picker',
   imports: [RouterLink, CoverComponent],
@@ -16,7 +20,7 @@ type Mode = 'wheel' | 'vending';
       <div class="head">
         <div>
           <h2 id="pick-title">Pick your next read</h2>
-          <p class="muted">Can't decide? Let the Want to read shelf choose for you.</p>
+          <p class="muted">Can't decide? Let chance choose a book you have not shelved yet.</p>
         </div>
         <div class="tabs" role="tablist" aria-label="How to choose">
           <button type="button" role="tab" [attr.aria-selected]="mode() === 'wheel'" [class.on]="mode() === 'wheel'" (click)="mode.set('wheel')">Spin the wheel</button>
@@ -24,10 +28,14 @@ type Mode = 'wheel' | 'vending';
         </div>
       </div>
 
-      @if (pool().length < 2) {
+      @if (failed()) {
+        <div class="card empty"><p>We could not load books to choose from.</p><button type="button" class="btn btn-primary btn-small" (click)="load()">Try again</button></div>
+      } @else if (loading() && !books().length) {
+        <div class="card skel" aria-busy="true"></div>
+      } @else if (books().length < 2) {
         <div class="card empty">
-          <p>Add at least two books to your <strong>Want to read</strong> shelf and the game starts.</p>
-          <a routerLink="/" class="btn btn-primary btn-small">Find books</a>
+          <p>You have already shelved almost every book of the catalogue. Nothing new to draw!</p>
+          <a routerLink="/" class="btn btn-primary btn-small">Browse the catalogue</a>
         </div>
       } @else {
         <div class="stage">
@@ -35,18 +43,18 @@ type Mode = 'wheel' | 'vending';
             <div class="wheelbox">
               <div class="pointer" aria-hidden="true"></div>
               <div class="wheel" [style.background]="wheelBg()" [style.transform]="'rotate(' + rotation() + 'deg)'" [class.spinning]="spinning()">
-                @for (e of wheelBooks(); track e.id; let i = $index) {
-                  <span class="slot" [style.transform]="'rotate(' + (i * seg() + seg() / 2) + 'deg) translateY(-' + radius() + 'px)'"><app-cover [url]="e.book.coverUrl" [title]="e.book.title" /></span>
+                @for (b of wheelBooks(); track b.id; let i = $index) {
+                  <span class="slot" [style.transform]="'rotate(' + (i * seg() + seg() / 2) + 'deg) translateY(-' + radius() + 'px)'"><app-cover [url]="b.coverUrl" [title]="b.title" /></span>
                 }
               </div>
-              <button type="button" class="hub" [disabled]="spinning()" (click)="spin()" aria-label="Spin the wheel">{{ spinning() ? '…' : 'Spin' }}</button>
+              <button type="button" class="hub" [disabled]="spinning() || loading()" (click)="spin()" aria-label="Spin the wheel">{{ spinning() ? '…' : 'Spin' }}</button>
             </div>
           } @else {
             <div class="machine">
               <div class="glass">
-                @for (e of vendBooks(); track e.id; let i = $index) {
+                @for (b of vendBooks(); track b.id; let i = $index) {
                   <div class="cell">
-                    <span class="item" [class.drop]="dropped() === i" [style.--fall]="(2 - Math.floor(i / 3)) * 112 + 150 + 'px'"><app-cover [url]="e.book.coverUrl" [title]="e.book.title" /></span>
+                    <span class="item" [class.drop]="dropped() === i" [style.--fall]="(2 - Math.floor(i / 3)) * 112 + 150 + 'px'"><app-cover [url]="b.coverUrl" [title]="b.title" /></span>
                     <span class="num" aria-hidden="true">{{ i + 1 }}</span>
                   </div>
                 }
@@ -54,11 +62,11 @@ type Mode = 'wheel' | 'vending';
               <div class="panel">
                 <div class="screen" aria-live="polite">{{ dropped() === null ? 'Choose' : '#' + (dropped()! + 1) }}</div>
                 <div class="keys" role="group" aria-label="Choose a number">
-                  @for (e of vendBooks(); track e.id; let i = $index) {
+                  @for (b of vendBooks(); track b.id; let i = $index) {
                     <button type="button" [disabled]="busy()" (click)="vend(i)" [attr.aria-label]="'Number ' + (i + 1)">{{ i + 1 }}</button>
                   }
                 </div>
-                <div class="tray" aria-hidden="true">@if (landed()) { <span class="landed"><app-cover [url]="landed()!.book.coverUrl" [title]="landed()!.book.title" /></span> }</div>
+                <div class="tray" aria-hidden="true">@if (landed()) { <span class="landed"><app-cover [url]="landed()!.coverUrl" [title]="landed()!.title" /></span> }</div>
               </div>
             </div>
           }
@@ -66,21 +74,22 @@ type Mode = 'wheel' | 'vending';
           <div class="side">
             @if (picked(); as p) {
               <div class="result card" aria-live="polite">
-                <div class="rc"><app-cover [url]="p.book.coverUrl" [title]="p.book.title" /></div>
+                <div class="rc"><app-cover [url]="p.coverUrl" [title]="p.title" /></div>
                 <div>
                   <p class="label">Your next read</p>
-                  <h3>{{ p.book.title }}</h3>
-                  <p class="muted">{{ p.book.author.name }}</p>
+                  <h3>{{ p.title }}</h3>
+                  <p class="muted">{{ p.author.name }}@if (p.publicationYear) { · {{ p.publicationYear }} }</p>
                   <div class="acts">
-                    <button type="button" class="btn btn-primary btn-small" (click)="start(p)" [disabled]="starting()">Start reading</button>
-                    <a [routerLink]="['/books', p.book.id]" class="btn btn-ghost btn-small">Open the book</a>
+                    <button type="button" class="btn btn-primary btn-small" (click)="shelve(p, 'reading')" [disabled]="saving()">Start reading</button>
+                    <button type="button" class="btn btn-ghost btn-small" (click)="shelve(p, 'tbr')" [disabled]="saving()">Add to Want to read</button>
+                    <a [routerLink]="['/books', p.id]" class="btn btn-ghost btn-small">Open the book</a>
                   </div>
                 </div>
               </div>
             } @else {
               <p class="hint-box">{{ mode() === 'wheel' ? 'Press Spin and see where the wheel stops.' : 'Press a number. The book drops into the tray.' }}</p>
             }
-            <button type="button" class="link" [disabled]="busy()" (click)="shuffle()">{{ mode() === 'wheel' ? 'Put different books on the wheel' : 'Restock the machine' }}</button>
+            <button type="button" class="link" [disabled]="busy() || loading()" (click)="shuffle()">{{ loading() ? 'Loading new books…' : mode() === 'wheel' ? 'Put different books on the wheel' : 'Restock the machine' }}</button>
           </div>
         </div>
       }
@@ -93,6 +102,8 @@ type Mode = 'wheel' | 'vending';
     .tabs button { border: 0; background: none; padding: 7px 16px; border-radius: 999px; font-weight: 600; font-size: 0.88rem; color: var(--muted); }
     .tabs button.on { background: var(--btn); color: #fbf5e8; }
     .empty { padding: 22px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+    .skel { height: 300px; background: linear-gradient(90deg, var(--sand) 25%, var(--shimmer) 50%, var(--sand) 75%); background-size: 200% 100%; animation: shimmer 1.4s infinite; }
+    @keyframes shimmer { to { background-position: -200% 0; } }
     .stage { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 34px; align-items: center; }
     .side { display: grid; gap: 14px; justify-items: start; }
     .hint-box { color: var(--muted); font-size: 0.95rem; }
@@ -136,26 +147,37 @@ type Mode = 'wheel' | 'vending';
   `,
 })
 export class NextReadPickerComponent {
-  readonly entries = input.required<LibraryEntry[]>(); // the Want to read shelf
+  private readonly api = inject(BookService);
   private readonly library = inject(LibraryService);
   private readonly toasts = inject(ToastService);
   protected readonly Math = Math;
 
   readonly mode = signal<Mode>('wheel');
-  // a random order of the shelf, changed by the "different books" link
-  private readonly seed = signal(0);
-  readonly pool = computed(() => this.entries());
-  private readonly shuffled = computed(() => {
-    this.seed();
-    const list = [...this.pool()];
-    for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
-    return list;
-  });
-  readonly wheelBooks = computed(() => this.shuffled().slice(0, 8));
-  readonly vendBooks = computed(() => this.shuffled().slice(0, 9));
+  readonly books = signal<BookSummary[]>([]);   // random books, none of them in the reader's library
+  readonly loading = signal(false);
+  readonly failed = signal(false);
+  readonly picked = signal<BookSummary | null>(null);
+  readonly saving = signal(false);
 
-  readonly picked = signal<LibraryEntry | null>(null);
-  readonly starting = signal(false);
+  readonly wheelBooks = computed(() => this.books().slice(0, 8));
+  readonly vendBooks = computed(() => this.books().slice(0, 9));
+
+  constructor() { this.load(); }
+
+  // fetches a brand new random set (9 books: 8 for the wheel, 9 for the machine)
+  load(): void {
+    this.loading.set(true);
+    this.failed.set(false);
+    this.api.random(9).subscribe({
+      next: (list) => { this.books.set(list); this.loading.set(false); },
+      error: () => { this.loading.set(false); this.failed.set(this.books().length === 0); this.toasts.show('Could not load new books.', 'error'); },
+    });
+  }
+
+  shuffle(): void {
+    this.picked.set(null); this.dropped.set(null); this.landed.set(null);
+    this.load();
+  }
 
   // ---- wheel ----
   readonly rotation = signal(0);
@@ -184,7 +206,7 @@ export class NextReadPickerComponent {
 
   // ---- vending machine ----
   readonly dropped = signal<number | null>(null);
-  readonly landed = signal<LibraryEntry | null>(null);
+  readonly landed = signal<BookSummary | null>(null);
   readonly busy = computed(() => this.spinning() || this.vending());
   private readonly vending = signal(false);
 
@@ -199,17 +221,16 @@ export class NextReadPickerComponent {
     setTimeout(() => { this.picked.set(this.vendBooks()[i]); this.vending.set(false); }, 1800);
   }
 
-  shuffle(): void {
-    this.seed.update((v) => v + 1);
-    this.picked.set(null); this.dropped.set(null); this.landed.set(null);
-  }
-
-  // moves the chosen book from Want to read to Currently reading
-  start(entry: LibraryEntry): void {
-    this.starting.set(true);
-    this.library.update(entry.id, { status: 'reading' }).subscribe({
-      next: () => { this.starting.set(false); this.picked.set(null); this.toasts.show(`"${entry.book.title}" is now in Currently reading.`, 'success'); },
-      error: () => { this.starting.set(false); this.toasts.show('Could not start this book. Try again.', 'error'); },
+  // The chosen book goes to the library (Currently reading, or Want to read). From then on it can never be drawn again.
+  shelve(book: BookSummary, shelf: Shelf): void {
+    this.saving.set(true);
+    this.library.add(book.id, shelf).subscribe({
+      next: () => {
+        this.saving.set(false);
+        this.toasts.show(shelf === 'reading' ? `"${book.title}" is now in Currently reading.` : `"${book.title}" was added to Want to read.`, 'success');
+        this.shuffle(); // a new set, without this book
+      },
+      error: () => { this.saving.set(false); this.toasts.show('Could not add this book. It may already be in your library.', 'error'); },
     });
   }
 }

@@ -103,6 +103,15 @@ async function trendingBooks(limit) {
   return withGenres(rows);
 }
 
+// ---------- random books the reader has not shelved yet (the "pick your next read" games) ----------
+// Never returns a book that is already in the reader's library, whatever the shelf (Want to read, Currently reading, Read).
+async function randomUnshelved(userId, limit) {
+  const [rows] = await db.query(
+    `SELECT ${SUMMARY_COLUMNS} FROM books b JOIN authors a ON a.id = b.author_id ${COMMUNITY}
+     WHERE b.id NOT IN (SELECT book_id FROM user_books WHERE user_id = ?) ORDER BY RAND() LIMIT ?`, [userId, limit]);
+  return withGenres(rows);
+}
+
 // ---------- one book with all its details ----------
 async function getBook(id) {
   const [rows] = await db.query(
@@ -231,4 +240,4 @@ async function deleteBook(id) {
 }
 
 module.exports = {
-  topAuthors, listBooks, trendingBooks, getBook, relatedBooks, listGenres, createBook, updateBook, deleteBook };
+  topAuthors, randomUnshelved, listBooks, trendingBooks, getBook, relatedBooks, listGenres, createBook, updateBook, deleteBook };

@@ -1,116 +1,149 @@
 <div align="center">
 
-<img src="frontend/public/img/books-glasses.png" alt="Curio de Literatura" width="160" />
+<img src="frontend/public/favicon.svg" alt="Curio de Literatura" width="120" />
 
 # Curio de Literatura
 
-### *A cabinet of stories & curiosities.*
+### *Un cabinet d'histoires et de curiosités.*
 
-**Read. Remember. Collect. Connect.**
+**Lire. Se souvenir. Collectionner. Partager.**
 
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
 ![Node](https://img.shields.io/badge/Node.js-22-5FA04E?logo=nodedotjs&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4-000000?logo=express&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![OpenAPI](https://img.shields.io/badge/OpenAPI-3.0%20·%2066%20endpoints-6BA539?logo=swagger&logoColor=white)
+![OpenAPI](https://img.shields.io/badge/OpenAPI-3.0%20·%2077%20endpoints-6BA539?logo=swagger&logoColor=white)
 
-*Individual project for the **Angular Development** module (ICE4), by **Loujayn Omri**.*
+*Projet individuel du module **Angular Development** (ICE4), réalisé par **Loujayn Omri**.*
 
 </div>
 
 ---
 
-Curio is a literary curation platform. You **discover** books, **track** your reading, build a personal **board** for every book you read (favourite quotes, a moodboard, a Spotify soundtrack), gather books into themed **collections**, and **share** it all with a community of readers.
+Curio est une plateforme de curation littéraire. On y **découvre** des livres, on **suit** ses lectures, on compose un **board** personnel pour chaque livre lu (citations préférées, moodboard, bande-son Spotify), on réunit des livres dans des **collections** thématiques, on se fixe un **défi de lecture** annuel, et on **partage** le tout avec une communauté de lecteurs. Une équipe d'**administration** veille au catalogue et modère les contenus signalés.
 
-Think of it as a reading journal, a scrapbook and a playlist, all in one place.
+C'est à la fois un journal de lecture, un carnet de scrapbooking et une playlist, réunis au même endroit. L'interface est pensée comme une **reliure à anneaux** posée sur un bureau : cuir brun, papier à points, rubans de marque-page.
 
-## Table of contents
+## Table des matières
 
-1. [Features](#-features)
-2. [Quick start (one command)](#-quick-start-one-command)
-3. [Access URLs and demo accounts](#-access-urls-and-demo-accounts)
-4. [Screenshots](#-screenshots)
-5. [Architecture and database](#-architecture-and-database)
-6. [Angular principles, and where to find them](#-angular-principles-and-where-to-find-them)
-7. [REST API and Swagger UI](#-rest-api-and-swagger-ui)
-8. [Docker setup](#-docker-setup)
+1. [Fonctionnalités](#-fonctionnalités)
+2. [Démarrage rapide (une commande)](#-démarrage-rapide-une-commande)
+3. [Adresses et comptes de démonstration](#-adresses-et-comptes-de-démonstration)
+4. [Captures d'écran](#-captures-décran)
+5. [Architecture et base de données](#-architecture-et-base-de-données)
+6. [Principes Angular, et où les trouver](#-principes-angular-et-où-les-trouver)
+7. [API REST et Swagger UI](#-api-rest-et-swagger-ui)
+8. [Mise en place Docker](#-mise-en-place-docker)
 9. [Tests](#-tests)
-10. [Development without Docker](#-development-without-docker)
-11. [Project organisation and Git workflow](#-project-organisation-and-git-workflow)
-12. [Roadmap](#-roadmap)
-13. [Sources and credits](#-sources-and-credits)
-14. [Troubleshooting](#-troubleshooting)
+10. [Développement sans Docker](#-développement-sans-docker)
+11. [Organisation du projet et workflow Git](#-organisation-du-projet-et-workflow-git)
+12. [Feuille de route](#-feuille-de-route)
+13. [Sources et crédits](#-sources-et-crédits)
+14. [Dépannage](#-dépannage)
 
 ---
 
-## ✨ Features
+## ✨ Fonctionnalités
 
-### Three kinds of users
+### Trois types d'utilisateurs
 
-| Role | What they can do |
+| Rôle | Ce qu'il peut faire |
 |---|---|
-| **Guest** | Browse and search the catalogue (≈ 485 books, filters by genre, author, year range and minimum rating, shareable through the URL), open a book page, visit an author page, explore the community's public boards and collections, and public reader profiles |
-| **Reader** | Everything a guest can do, plus: build a personal library, rate and review, set reading dates, create a board per book, like and comment, create collections, customise the profile and the theme |
-| **Admin** | Everything a reader can do, plus: add, edit and delete books in the catalogue, and moderate comments, boards and collections (through the API / Swagger UI) |
+| **Invité** | Parcourir et rechercher le catalogue (≈ 485 livres, filtres par genre, auteur, plage d'années et note minimale, partageables par l'URL), ouvrir une page livre, visiter une page auteur, explorer les boards et collections publics de la communauté, consulter les profils publics des lecteurs |
+| **Lecteur** | Tout ce que fait un invité, plus : bibliothèque personnelle, notes et avis, dates de lecture, un board par livre, likes et commentaires, collections, **défi de lecture**, **signalement de contenus**, personnalisation du profil (bio, confidentialité des étagères) et du thème |
+| **Admin** | Un compte de **modération** : il gère le catalogue (ajout, modification, suppression de livres), traite les **signalements** depuis un tableau de bord, et peut supprimer les boards, collections et commentaires des lecteurs. Il n'a volontairement **ni bibliothèque, ni défi, ni collections, ni boards, ni commentaires, ni likes** : ce n'est pas un lecteur |
 
-### The library
+### La bibliothèque
 
-- Three shelves: **Want to read**, **Currently reading**, **Read**.
-- Star rating and a written review for every book.
-- **Month folders**: finished books are filed in one folder per month (`/library/read/2026/03`), with a year selector.
-- **Partial dates**: you may only remember *the month* you finished a book, and Curio accepts that.
+- Trois étagères : **À lire** (*Want to read*), **En cours** (*Currently reading*), **Lu** (*Read*).
+- Note en étoiles et avis écrit pour chaque livre.
+- **Dossiers par mois** : les livres terminés sont rangés dans un dossier par mois (`/library/read/2026/03`), avec un sélecteur d'année.
+- **Dates partielles** : on peut ne se souvenir que du *mois* où l'on a fini un livre, et Curio l'accepte.
+- Export CSV de la bibliothèque.
 
-### The Book Board
+### La page livre
 
-Every book on the *Reading* or *Read* shelf gets its own board:
+- Grande couverture, titre, auteur, courte accroche, genres et fiche détaillée (langue, année, ISBN).
+- **Deux notes distinctes, côte à côte** : la **note du catalogue** (issue du jeu de données importé) et la **moyenne des lecteurs Curio**, chacune avec son nombre de notes.
+- Avis des lecteurs, discussion (commentaires), livres similaires.
+- **Boards des lecteurs** : les 3 boards les plus aimés, puis un bouton « Afficher plus » qui ouvre la page Communauté déjà filtrée sur ce livre.
+- Un lecteur qui ouvre un livre depuis *Découvrir* voit toujours la **page publique**. Son propre board s'ouvre uniquement depuis sa bibliothèque (`/books/:id?view=mine`).
 
-- **Quotes** with page number, personal note and a card style.
-- **Moodboard**: upload up to 6 pictures (jpg, png or webp, 2 MB max each).
-- **Soundtrack**: paste a Spotify track, album or playlist link. Curio fetches the title and cover, and tints the card with the main colour of the album art.
-- **Public or private**, with comments that can be switched off.
+### Le Board d'un livre
+
+Chaque livre des étagères *En cours* ou *Lu* possède son propre board :
+
+- **Citations** avec numéro de page, note personnelle et style de carte (papier ligné, cuir, tissu, etc.).
+- **Moodboard** : jusqu'à 6 images à téléverser (jpg, png ou webp, 2 Mo maximum chacune).
+- **Bande-son** : on colle un lien Spotify (titre, album ou playlist). Curio récupère le titre et la pochette, et teinte la carte avec la couleur dominante de la pochette.
+- **Public ou privé**, avec des commentaires que l'on peut désactiver.
 
 ### Collections
 
-Themed lists of books, like *Books for Autumn* or *Dark Academia*:
+Des listes de livres thématiques, comme *Livres d'automne* ou *Dark Academia* :
 
-- Create, edit and delete collections. Each one has a title, a description, an optional cover picture and a visibility (public or private).
-- **Add books** from the catalogue (live search on the collection page) or straight from any **book page** with the *Add to a collection* button, which can also start a new collection on the spot.
-- **Reorder** the books (they are shown in numbered order, like books on a plank) and remove them.
-- A book can belong to several collections, but only once to the same one.
-- Public collections have **likes**, appear in the **Community** page (Collections tab), on the **Collections** page and on the owner's **public profile**.
-- Empty collections stay out of the public lists until they contain a first book.
+- Créer, modifier et supprimer des collections. Chacune a un titre, une description, une image de couverture facultative et une visibilité (publique ou privée).
+- **Ajouter des livres** depuis le catalogue (recherche en direct sur la page de la collection) ou directement depuis n'importe quelle **page livre** avec le bouton *Ajouter à une collection*, qui peut aussi créer une nouvelle collection sur place.
+- **Réordonner** les livres (affichés dans un ordre numéroté, comme des livres sur une étagère) et les retirer.
+- Un livre peut appartenir à plusieurs collections, mais une seule fois à la même.
+- Les collections publiques ont des **likes**, apparaissent dans la page **Communauté** (onglet Collections), dans la page **Collections** et sur le **profil public** de leur auteur.
+- Une collection vide n'apparaît pas dans les listes publiques tant qu'elle ne contient pas un premier livre.
 
-### Community
+### Défi de lecture
 
-- Public boards and public collections from other readers, with **likes** (and **comments** on boards).
-- Public reader profiles. Each reader decides which shelves are visible.
-- Comments on book pages, and an author page with a short bio and photo from Wikipedia.
+Une page dédiée (`/challenge`) pour se fixer un objectif de lecture annuel :
 
-### Small details that make it feel finished
+- **Objectif de l'année** (par exemple « 40 livres en 2026 »), barre de progression, nombre de jours restants, et un message sur le **rythme** (« en avance » ou « en retard sur le programme »). Des confettis tombent une fois quand l'objectif est atteint.
+- La progression est **calculée** à partir des livres de l'étagère *Lu* dont la date de fin tombe dans l'année (un livre sans date compte pour l'année où il a été ajouté).
+- **Starter pack** : les livres terminés dans l'année, présentés dans un emballage « blister » avec leurs couvertures.
+- **15 succès** en forme de marque-pages : 12 « Lecteur de janvier… décembre » (au moins un livre terminé ce mois-là), plus « À mi-chemin », « Objectif atteint » et « Cinq en un mois ».
+- Graphique des **livres par mois**, et un sélecteur d'année pour revoir les années passées.
+- **Choisis ta prochaine lecture** : deux mini-jeux, une **roue** et un **distributeur automatique**. Ils tirent au hasard des livres **du catalogue qui ne sont dans aucune étagère du lecteur** (ni À lire, ni En cours, ni Lu), et chaque « Mettre d'autres livres sur la roue » ou « Réapprovisionner » charge un tout nouveau lot. Quand un livre est tiré, on peut **commencer à le lire**, l'**ajouter à sa liste À lire** ou **ouvrir sa page**.
 
-- Light and dark theme, remembered in the browser.
-- Confirmation pop-up inside the app (no browser `confirm()` box) before every deletion.
-- Toast notifications and a friendly 404 page.
-- Lazy-loaded pages, so the first download stays small.
+### Signalements et modération
 
-### Business rules enforced (front and back)
+- Un lecteur peut **signaler** un board, une image d'un board, un commentaire de board, un commentaire de livre ou une collection, depuis un petit bouton « Signaler ». Une boîte de dialogue demande un **motif** (liste : image inappropriée, propos racistes ou haineux, harcèlement, violence, contenu sexuel, spam, droit d'auteur, autre) et un **champ libre** pour quelques mots (obligatoire, 5 caractères minimum, si le motif est « autre »).
+- Le lecteur signalé n'est jamais informé de l'identité de la personne qui a signalé.
+- Le tableau de bord **admin** (`/admin`, réservé à l'administrateur) affiche des chiffres (signalements ouverts, traités, rejetés, lecteurs, livres, boards et collections publics), les motifs les plus fréquents, et la liste des signalements filtrable par statut et par type. Chaque signalement montre l'auteur du signalement, le motif, ses mots, et un aperçu du contenu.
+- L'admin tranche : **Supprimer le contenu** (ce qui clôt aussi tous les autres signalements ouverts sur ce même contenu) ou **Rejeter** le signalement, avec une note facultative conservée dans l'historique. Chaque signalement garde une **copie du contenu** : on peut encore le relire après sa suppression.
+- La page **Livres** (`/admin/books`) permet à l'admin de rechercher, ajouter, modifier et supprimer des livres du catalogue.
 
-- A book appears only once per library.
-- A reading or finishing date cannot be in the future, nor before the book's publication year.
-- The finish date cannot be before the start date.
-- Setting a finish date on a *Currently reading* book moves it to *Read*.
-- A board exists only while the book is on the *Reading* or *Read* shelf. Removing the book removes the board.
-- Only the owner of a comment, the owner of the board, or an admin can delete it.
-- A collection holds at most 100 books, and a reader can have at most 50 collections.
-- Only the owner can edit a collection or change its books. The owner or an admin can delete it.
-- A private collection behaves as if it did not exist (404) for everyone except its owner.
+### Communauté
+
+- Boards et collections publics des autres lecteurs, avec des **likes** (et des **commentaires** sur les boards).
+- Profils publics. Chaque lecteur décide quelles étagères sont visibles, et peut rédiger une **bio**.
+- Commentaires sur les pages livres, et page auteur avec courte biographie et photo issues de Wikipédia.
+- Encadré « Auteurs célèbres » sur la page Découvrir, avec le **vrai nombre de livres** de chaque auteur dans le catalogue.
+
+### Petits détails qui donnent un rendu abouti
+
+- Trois thèmes mémorisés dans le navigateur : papier **sauge** (bureau en jean brun), papier **bleu** (lin rayé) et thème **sombre** (brun expresso).
+- Fenêtre de confirmation dans l'application (pas de `confirm()` du navigateur) avant chaque suppression.
+- Notifications « toast » et page 404 soignée.
+- Pages chargées à la demande (*lazy loading*), pour un premier téléchargement léger.
+- Un logo dessiné en SVG (trois livres dans une alcôve voûtée, avec un marque-page bordeaux) et une typographie à deux familles : Fraunces pour les titres, Bricolage Grotesque pour l'interface, Caprasimo pour le mot « curio ».
+
+### Règles métier appliquées (côté interface et côté serveur)
+
+- Un livre n'apparaît qu'une seule fois par bibliothèque.
+- Une date de lecture ou de fin ne peut pas être dans le futur, ni antérieure à l'année de publication du livre.
+- La date de fin ne peut pas précéder la date de début.
+- Renseigner une date de fin sur un livre *En cours* le déplace vers *Lu*.
+- Un board n'existe que tant que le livre est sur l'étagère *En cours* ou *Lu*. Retirer le livre supprime le board.
+- Seul l'auteur d'un commentaire, le propriétaire du board, ou un admin peut le supprimer.
+- Une collection contient au plus 100 livres, et un lecteur peut avoir au plus 50 collections.
+- Seul le propriétaire peut modifier une collection ou ses livres. Le propriétaire ou un admin peut la supprimer.
+- Une collection privée se comporte comme si elle n'existait pas (404) pour tout le monde sauf son propriétaire.
+- Un objectif de lecture est un entier entre 1 et 1000, et ne peut être fixé que pour l'année en cours ou la suivante.
+- On ne peut signaler ni son propre contenu, ni un contenu privé ou supprimé. Un lecteur n'a qu'un signalement ouvert par contenu, et 20 signalements au maximum par jour.
+- Un compte admin n'a ni bibliothèque, ni défi, ni collection, ni board, ni commentaire, ni like (l'API répond 403). Il garde le droit de **supprimer** les contenus des lecteurs, pour la modération.
 
 ---
 
-## 🚀 Quick start (one command)
+## 🚀 Démarrage rapide (une commande)
 
-**Prerequisites:** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (running) and Git.
+**Prérequis :** [Docker Desktop](https://www.docker.com/products/docker-desktop/) (lancé) et Git.
 
 ```bash
 git clone https://github.com/loujaynomri/omri-loujayn-projet-angular.git
@@ -118,76 +151,86 @@ cd omri-loujayn-projet-angular
 docker compose up --build
 ```
 
-That is all. No `.env` file is required: every variable has a development default.
+C'est tout. Aucun fichier `.env` n'est nécessaire : chaque variable a une valeur par défaut pour le développement.
 
-On the **first start** the database is created and filled automatically with **485 books, 310 authors and 25 genres**, and two demo accounts are created.
+Au **premier démarrage**, la base de données est créée et remplie automatiquement avec **485 livres, 310 auteurs et 25 genres**, et deux comptes de démonstration sont créés. Les tables du défi de lecture (`reading_goals`) et des signalements (`reports`) sont créées ou mises à jour automatiquement par l'API au démarrage (`backend/src/services/migrate.js`) : il n'y a aucun script SQL à lancer à la main.
 
-**Optional:** to change passwords, ports or the JWT secret:
+**Facultatif :** pour changer les mots de passe, les ports ou le secret JWT :
 
 ```bash
 cp .env.example .env      # Linux / macOS
 copy .env.example .env    # Windows
 ```
 
-To stop everything: `docker compose down` (add `-v` to also erase the database and uploaded images).
+Pour tout arrêter : `docker compose down` (ajouter `-v` pour effacer aussi la base de données et les images téléversées).
 
 ---
 
-## 🔗 Access URLs and demo accounts
+## 🔗 Adresses et comptes de démonstration
 
 | Service | URL |
 |---|---|
 | **Application (Angular)** | http://localhost:4200 |
-| **REST API** | http://localhost:5000/api |
-| **Swagger UI** | http://localhost:5000/swagger (also at http://localhost:4200/swagger) |
+| **API REST** | http://localhost:5000/api |
+| **Swagger UI** | http://localhost:5000/swagger (aussi sur http://localhost:4200/swagger) |
 | **OpenAPI JSON** | http://localhost:5000/swagger.json |
-| MySQL (from your machine) | `localhost:3307` |
+| MySQL (depuis votre machine) | `localhost:3307` |
 
-| Account | E-mail | Password | Username |
+| Compte | E-mail | Mot de passe | Nom d'utilisateur |
 |---|---|---|---|
-| Admin | `admin@curio.local` | `Admin123!` (or `ADMIN_PASSWORD` from `.env`) | `admin` |
-| Reader (demo) | `reader@curio.local` | `Reader123!` | `demo_reader` |
+| Admin | `admin@curio.local` | `Admin123!` (ou `ADMIN_PASSWORD` du `.env`) | `admin` |
+| Lecteur (démo) | `reader@curio.local` | `Reader123!` | `demo_reader` |
 
-> These are development credentials for the demo. Change them in `.env` for anything else.
+> Ce sont des identifiants de développement pour la démonstration. Changez-les dans le `.env` pour tout autre usage.
 
----
-
-## 📸 Screenshots
-
-> Replace each image by a real capture (see `docs/screenshots/`).
-
-| Discover | Book page |
-|---|---|
-| ![Discover](docs/screenshots/discover.png) | ![Book page](docs/screenshots/book-detail.png) |
-
-| My library | Month folders |
-|---|---|
-| ![Library](docs/screenshots/library.png) | ![Month folders](docs/screenshots/month-folders.png) |
-
-| Book board | Community |
-|---|---|
-| ![Board](docs/screenshots/board.png) | ![Community](docs/screenshots/community.png) |
-
-| Collections | A collection |
-|---|---|
-| ![Collections](docs/screenshots/collections.png) | ![Collection detail](docs/screenshots/collection-detail.png) |
-
-| Settings (dark theme) | Reader profile |
-|---|---|
-| ![Settings](docs/screenshots/settings-dark.png) | ![Profile](docs/screenshots/profile.png) |
+**Conseil pour la démonstration :** connectez-vous d'abord en lecteur pour créer un board public et poster un commentaire, puis signalez ce commentaire avec un second compte, et enfin connectez-vous en admin (vous arrivez directement sur le tableau de bord de modération) pour traiter le signalement.
 
 ---
 
-## 🏗 Architecture and database
+## 📸 Captures d'écran
+
+> Remplacer chaque image par une vraie capture (voir `docs/screenshots/`).
+
+| Découvrir | Page livre |
+|---|---|
+| ![Découvrir](docs/screenshots/discover.png) | ![Page livre](docs/screenshots/book-detail.png) |
+
+| Ma bibliothèque | Dossiers par mois |
+|---|---|
+| ![Bibliothèque](docs/screenshots/library.png) | ![Dossiers par mois](docs/screenshots/month-folders.png) |
+
+| Board d'un livre | Communauté |
+|---|---|
+| ![Board](docs/screenshots/board.png) | ![Communauté](docs/screenshots/community.png) |
+
+| Collections | Une collection |
+|---|---|
+| ![Collections](docs/screenshots/collections.png) | ![Détail d'une collection](docs/screenshots/collection-detail.png) |
+
+| Défi de lecture | Choisis ta prochaine lecture |
+|---|---|
+| ![Défi de lecture](docs/screenshots/challenge.png) | ![Roue et distributeur](docs/screenshots/next-read.png) |
+
+| Signaler un contenu | Tableau de bord admin |
+|---|---|
+| ![Signalement](docs/screenshots/report-dialog.png) | ![Modération](docs/screenshots/admin-reports.png) |
+
+| Réglages (thème sombre) | Profil d'un lecteur |
+|---|---|
+| ![Réglages](docs/screenshots/settings-dark.png) | ![Profil](docs/screenshots/profile.png) |
+
+---
+
+## 🏗 Architecture et base de données
 
 ```mermaid
 flowchart LR
-    B([Browser])
+    B([Navigateur])
     subgraph Docker Compose
         F["frontend<br/>Angular + Nginx"]
         A["backend<br/>Node.js / Express<br/>JWT · Swagger UI"]
         D[("db<br/>MySQL 8.0")]
-        U[/"uploads volume<br/>(moodboard images)"/]
+        U[/"volume uploads<br/>(images des moodboards)"/]
     end
     B -- ":4200" --> F
     F -- "/api/*, /uploads/*" --> A
@@ -196,109 +239,121 @@ flowchart LR
     A --- U
 ```
 
-| Layer | Technology | Role |
+| Couche | Technologie | Rôle |
 |---|---|---|
-| Frontend | Angular 22 (standalone components, Signals, reactive forms) | User interface, served by **Nginx**, which also forwards `/api`, `/swagger` and `/uploads` to the API |
-| API | Node.js 22, Express 4, JWT, bcrypt, Multer, swagger-jsdoc | Business rules, security, file uploads, OpenAPI documentation |
-| Database | MySQL 8.0 | Books, users, libraries, boards. Schema and seed run automatically on first start |
-| Containers | Docker, Docker Compose | One-command launch, with a healthcheck so the API waits for MySQL |
+| Frontend | Angular 22 (composants standalone, Signals, formulaires réactifs) | Interface utilisateur, servie par **Nginx**, qui transmet aussi `/api`, `/swagger` et `/uploads` à l'API |
+| API | Node.js 22, Express 4, JWT, bcrypt, Multer, swagger-jsdoc | Règles métier, sécurité, téléversement de fichiers, documentation OpenAPI |
+| Base de données | MySQL 8.0 | Livres, utilisateurs, bibliothèques, boards, collections, objectifs, signalements. Schéma et données initiales exécutés au premier démarrage |
+| Conteneurs | Docker, Docker Compose | Lancement en une commande, avec un *healthcheck* pour que l'API attende MySQL |
 
-### Entity-relationship diagram
+### Diagramme entité-association
 
 ```mermaid
 erDiagram
-    USERS ||--o{ USER_BOOKS : "owns"
-    BOOKS ||--o{ USER_BOOKS : "is shelved in"
-    AUTHORS ||--o{ BOOKS : "writes"
+    USERS ||--o{ USER_BOOKS : "possède"
+    BOOKS ||--o{ USER_BOOKS : "est rangé dans"
+    AUTHORS ||--o{ BOOKS : "écrit"
     BOOKS }o--o{ GENRES : "book_genres"
-    USER_BOOKS ||--o| BOARDS : "has at most one"
-    BOARDS ||--o{ QUOTES : "contains"
-    BOARDS ||--o{ BOARD_IMAGES : "contains"
-    BOARDS ||--o{ SOUNDTRACKS : "contains"
-    BOARDS ||--o{ BOARD_COMMENTS : "receives"
-    BOARDS ||--o{ BOARD_LIKES : "receives"
-    USERS ||--o{ BOARD_COMMENTS : "writes"
-    USERS ||--o{ BOARD_LIKES : "gives"
-    USERS ||--o{ BOOK_COMMENTS : "writes"
-    BOOKS ||--o{ BOOK_COMMENTS : "receives"
-    USERS ||--o{ COLLECTIONS : "curates"
+    USER_BOOKS ||--o| BOARDS : "a au plus un"
+    BOARDS ||--o{ QUOTES : "contient"
+    BOARDS ||--o{ BOARD_IMAGES : "contient"
+    BOARDS ||--o{ SOUNDTRACKS : "contient"
+    BOARDS ||--o{ BOARD_COMMENTS : "reçoit"
+    BOARDS ||--o{ BOARD_LIKES : "reçoit"
+    USERS ||--o{ BOARD_COMMENTS : "écrit"
+    USERS ||--o{ BOARD_LIKES : "donne"
+    USERS ||--o{ BOOK_COMMENTS : "écrit"
+    BOOKS ||--o{ BOOK_COMMENTS : "reçoit"
+    USERS ||--o{ COLLECTIONS : "compose"
     COLLECTIONS }o--o{ BOOKS : "collection_books"
-    COLLECTIONS ||--o{ COLLECTION_LIKES : "receives"
-    USERS ||--o{ COLLECTION_LIKES : "gives"
+    COLLECTIONS ||--o{ COLLECTION_LIKES : "reçoit"
+    USERS ||--o{ COLLECTION_LIKES : "donne"
+    USERS ||--o{ READING_GOALS : "se fixe"
+    USERS ||--o{ REPORTS : "signale"
 
     USERS { int id PK "username, email, password_hash, role, bio, avatar_path" }
     BOOKS { int id PK "title, author_id FK, description, isbn, publication_year, cover_url" }
     USER_BOOKS { int id PK "user_id FK, book_id FK, status, rating, review, start_date, finish_date" }
     BOARDS { int id PK "user_book_id FK UNIQUE, title, visibility, comments_enabled" }
     COLLECTIONS { int id PK "user_id FK, title, description, cover_url, visibility" }
+    READING_GOALS { int user_id PK "FK vers users"
+        smallint year PK "année du défi"
+        smallint goal "nombre de livres visé" }
+    REPORTS { int id PK "reporter_id FK, target_type, target_id, category, reason, status, snapshot, resolved_by FK" }
 ```
 
-Key design choices:
+Choix de conception importants :
 
-- `user_books` has a **unique (user, book)** key: a book is shelved once per reader.
-- `boards.user_book_id` is **UNIQUE**: at most one board per reader per book.
-- `collection_books` is the **many-to-many** junction between collections and books (primary key = collection + book), with a `display_order` column for the numbered order.
-- Foreign keys use `ON DELETE CASCADE`, so deleting a library entry cleans its board, quotes, images and soundtracks.
-- A month-only date is stored as the 1st (start) or last day (finish) of the month, with a `precision` column (`day` / `month`).
+- `user_books` a une clé **unique (utilisateur, livre)** : un livre n'est rangé qu'une fois par lecteur.
+- `boards.user_book_id` est **UNIQUE** : au plus un board par lecteur et par livre.
+- `collection_books` est la table de jonction **plusieurs-à-plusieurs** entre collections et livres (clé primaire = collection + livre), avec une colonne `display_order` pour l'ordre numéroté.
+- Les clés étrangères utilisent `ON DELETE CASCADE` : supprimer une entrée de bibliothèque nettoie son board, ses citations, ses images et ses bandes-son.
+- Une date au mois près est stockée au 1er (début) ou au dernier jour (fin) du mois, avec une colonne `precision` (`day` / `month`).
+- `reading_goals` a pour clé primaire **(utilisateur, année)** : un seul objectif par lecteur et par année. La **progression n'est jamais stockée** : elle est calculée à partir de `user_books` (livres *Lu* dont la date de fin tombe dans l'année), donc elle ne peut pas se désynchroniser.
+- `reports` désigne son contenu par un couple **(`target_type`, `target_id`)** sans clé étrangère vers le contenu : un signalement survit à la suppression du contenu. La colonne `snapshot` conserve une copie du contenu signalé, et `resolved_by`, `resolved_at`, `action_taken` et `admin_note` gardent la trace de la décision de l'administrateur.
 
-The full schema is in [`database/init/01-schema.sql`](database/init/01-schema.sql).
+Le schéma complet est dans [`database/init/01-schema.sql`](database/init/01-schema.sql).
 
 ---
 
-## 🅰️ Angular principles, and where to find them
+## 🅰️ Principes Angular, et où les trouver
 
-| Required principle | Where to find it |
+| Principe demandé | Où le trouver |
 |---|---|
-| **Reusable components** (`input()` / `output()` / `@Input`) | `shared/`: `book-card`, `star-rating`, `like-button`, `cover`, `avatar`, `board-card`, `collection-card`, `quote-card`, `playlist-card`, `filter-panel`, `month-year-picker`… (e.g. `like-button` emits `changed` and works for boards *and* collections through its `kind` input, `star-rating` takes the rating as input) |
-| **Control-flow directives** | `@if`, `@for`, `@switch` across the templates (e.g. [`discover.page.html`](frontend/src/app/pages/discover/discover.page.html), [`settings.page.html`](frontend/src/app/pages/settings/settings.page.html)) |
-| **Custom pipes** | [`shared/pipes.ts`](frontend/src/app/shared/pipes.ts): `ratingLabel` (4.3 → "Loved it"), `compactNumber` (4942365 → "4.9M"), `readingStatus`, `readDate` ("2026-03" → "March 2026") |
-| **Services and dependency injection** | [`core/`](frontend/src/app/core): `BookService`, `LibraryService`, `BoardService`, `CollectionService`, `AuthService`, `AccountService`, `ReaderService`, `SpotifyService`, `WikipediaService`, `ThemeService`, `ToastService`, `ConfirmService`, all injected with `inject()` |
-| **Routing and route parameters** | [`app.routes.ts`](frontend/src/app/app.routes.ts): `/books/:id`, `/boards/:id`, `/authors/:name`, `/profile/:username`, `/collections/:id`, `/library/read/:year/:month`; lazy loading with `loadComponent`; `withComponentInputBinding()` hands route parameters to components as inputs |
-| **Reactive forms and custom validators** | Login, register, settings, entry editor, filters, comments, collection form. Validators in [`shared/validators.ts`](frontend/src/app/shared/validators.ts): `passwordStrength`, `fieldsMatch`, `rangeOrder`, `dateOrder`, `dateRange`, `optionalHttpUrl` |
-| **HttpClient, full CRUD** | Books (admin CRUD), library entries, boards, quotes, soundtracks, images, comments, likes, **collections** (create, edit, delete, add / remove / reorder books): see the `core/*.service.ts` files |
-| **State management with Signals** | `signal()` / `computed()` in services (e.g. `AuthService.isAdmin`, `LibraryService`) and in components |
-| **Unit tests** | 16 spec files, 72 test cases: see [Tests](#-tests) |
-| **Bonus: Guards** | [`core/guards.ts`](frontend/src/app/core/guards.ts): `authGuard` (redirects to `/login?returnUrl=…`), `guestGuard`, `adminGuard` |
-| **Bonus: Interceptors** | [`core/interceptors.ts`](frontend/src/app/core/interceptors.ts): `authInterceptor` adds the JWT to every `/api` call; `errorInterceptor` shows a toast on network or server errors and logs out on an expired session |
+| **Composants réutilisables** (`input()` / `output()` / `@Input`) | `shared/` : `book-card`, `star-rating`, `like-button`, `cover`, `avatar`, `board-card`, `collection-card`, `quote-card`, `playlist-card`, `filter-panel`, `month-year-picker`, `challenge-goal`, `challenge-pack`, `challenge-achievements`, `next-read-picker`, `report-button`… (par exemple `like-button` émet `changed` et sert aux boards *et* aux collections grâce à son entrée `kind`, `report-button` reçoit le type et l'identifiant du contenu à signaler) |
+| **Directives de flux de contrôle** | `@if`, `@for`, `@switch` dans tous les gabarits (par exemple [`discover.page.html`](frontend/src/app/pages/discover/discover.page.html), [`settings.page.html`](frontend/src/app/pages/settings/settings.page.html)) |
+| **Pipes personnalisés** | [`shared/pipes.ts`](frontend/src/app/shared/pipes.ts) : `ratingLabel` (4,3 → « Loved it »), `compactNumber` (4942365 → « 4.9M »), `readingStatus`, `readDate` (« 2026-03 » → « March 2026 ») |
+| **Services et injection de dépendances** | [`core/`](frontend/src/app/core) : `BookService`, `LibraryService`, `BoardService`, `CollectionService`, `ChallengeService`, `ReportService`, `AdminService`, `AuthService`, `AccountService`, `ReaderService`, `SpotifyService`, `WikipediaService`, `ThemeService`, `ToastService`, `ConfirmService`, tous injectés avec `inject()` |
+| **Routage et paramètres de route** | [`app.routes.ts`](frontend/src/app/app.routes.ts) : `/books/:id`, `/boards/:id`, `/authors/:name`, `/profile/:username`, `/collections/:id`, `/library/read/:year/:month`, `/challenge`, `/admin`, `/admin/books` ; chargement à la demande avec `loadComponent` ; `withComponentInputBinding()` transmet les paramètres de route (et de requête) aux composants sous forme d'entrées |
+| **Formulaires réactifs et validateurs personnalisés** | Connexion, inscription, réglages (dont la bio), éditeur d'entrée, filtres, commentaires, formulaire de collection, objectif de lecture, boîte de dialogue de signalement, formulaire d'ajout de livre (admin). Validateurs dans [`shared/validators.ts`](frontend/src/app/shared/validators.ts) : `passwordStrength`, `fieldsMatch`, `rangeOrder`, `dateOrder`, `dateRange`, `optionalHttpUrl` |
+| **HttpClient, CRUD complet** | Livres (CRUD admin depuis la page `/admin/books`), entrées de bibliothèque, boards, citations, bandes-son, images, commentaires, likes, **collections** (créer, modifier, supprimer, ajouter / retirer / réordonner des livres), **objectif de lecture** (`GET`, `PUT`, `DELETE`), **signalements** (`POST`, décision de l'admin) : voir les fichiers `core/*.service.ts` |
+| **Gestion d'état avec les Signals** | `signal()` / `computed()` / `effect()` dans les services (par exemple `AuthService.isAdmin`, `LibraryService`) et dans les composants (filtres de l'admin, tirage de la roue, état du défi) |
+| **Tests unitaires** | 20 fichiers de spécifications, 88 cas de test : voir [Tests](#-tests) |
+| **Bonus : Guards** | [`core/guards.ts`](frontend/src/app/core/guards.ts) : `authGuard` (redirige vers `/login?returnUrl=…`), `guestGuard`, `adminGuard`, `readerGuard` (renvoie un admin vers son tableau de bord : il n'a pas de bibliothèque) |
+| **Bonus : Interceptors** | [`core/interceptors.ts`](frontend/src/app/core/interceptors.ts) : `authInterceptor` ajoute le JWT à chaque appel `/api` ; `errorInterceptor` affiche un toast en cas d'erreur réseau ou serveur et déconnecte l'utilisateur quand la session a expiré |
 
 ---
 
-## 📖 REST API and Swagger UI
+## 📖 API REST et Swagger UI
 
-**66 endpoints, every one documented** in OpenAPI 3.0 (description, parameters, request body, response codes, schemas). Protected routes show a padlock. To try them: `POST /api/auth/login`, copy the token, click **Authorize**, paste it.
+**77 endpoints, tous documentés** en OpenAPI 3.0 (description, paramètres, corps de requête, codes de réponse, schémas). Les routes protégées affichent un cadenas. Pour les essayer : `POST /api/auth/login`, copier le jeton, cliquer sur **Authorize**, le coller.
 
 ![Swagger UI](docs/screenshots/swagger.png)
 
-| Tag | Endpoints | Access |
+| Tag | Endpoints | Accès |
 |---|---:|---|
 | Health | 1 | public |
-| Auth | 3 | register, login, who am I |
-| Books | 12 | read: public. Create / update / delete: **admin**. Book comments: logged-in readers |
+| Auth | 3 | inscription, connexion, « qui suis-je » |
+| Books | 13 | lecture : public. Création / modification / suppression : **admin**. Commentaires de livres : lecteurs connectés. Tirage de livres non rangés (`/books/random`) : lecteurs |
 | Genres | 1 | public |
-| Library | 8 | reader (own library only) |
-| Boards | 4 | owner (private boards), public boards readable by all |
-| Quotes, Soundtracks, Images | 9 | board owner |
-| Community | 7 | public boards, likes, comments |
-| **Collections** | 11 | read public ones: everyone. Create, edit, fill, reorder: owner. Delete: owner or admin. Likes: logged-in readers |
-| Readers | 3 | public profiles, shelves and collections (respecting each reader's privacy settings) |
-| Spotify | 1 | title, cover and colour of a Spotify link |
-| Account | 6 | reader (username, e-mail, password, bio, privacy, delete account) |
+| Library | 8 | lecteur (sa propre bibliothèque uniquement) |
+| Boards | 4 | propriétaire (boards privés), boards publics lisibles par tous |
+| Quotes, Soundtracks, Images | 9 | propriétaire du board |
+| Community | 7 | boards publics, likes, commentaires |
+| **Collections** | 13 | lecture des collections publiques : tout le monde. Création, modification, remplissage, ordre : propriétaire. Suppression : propriétaire ou admin. Likes : lecteurs connectés |
+| Readers | 3 | profils publics, étagères et collections (selon la confidentialité choisie par chaque lecteur) |
+| Spotify | 1 | titre, pochette et couleur d'un lien Spotify |
+| Account | 6 | lecteur (nom d'utilisateur, e-mail, mot de passe, bio, confidentialité, suppression du compte) |
+| **Challenges** | 3 | lecteur : voir, fixer ou retirer son objectif de lecture d'une année |
+| **Reports** | 2 | lecteur : liste des motifs et envoi d'un signalement |
+| **Admin** | 3 | **admin uniquement** : chiffres du tableau de bord, liste des signalements, décision (supprimer le contenu ou rejeter) |
 
-The documentation is written next to the code, as JSDoc comments in [`backend/src/routes/`](backend/src/routes), and assembled in [`backend/src/swagger.js`](backend/src/swagger.js).
+La documentation est écrite à côté du code, sous forme de commentaires JSDoc dans [`backend/src/routes/`](backend/src/routes), et assemblée dans [`backend/src/swagger.js`](backend/src/swagger.js).
 
 ---
 
-## 🐳 Docker setup
+## 🐳 Mise en place Docker
 
-| File | Purpose |
+| Fichier | Rôle |
 |---|---|
-| [`docker-compose.yml`](docker-compose.yml) | 3 services: `db`, `backend`, `frontend`. The API waits for MySQL (`healthcheck`). Named volumes keep the database and the uploads |
-| [`frontend/Dockerfile`](frontend/Dockerfile) | **Multi-stage**: Node 22 builds Angular, then Nginx serves the result |
-| [`backend/Dockerfile`](backend/Dockerfile) | Node 22 Alpine, production dependencies only |
-| [`frontend/nginx.conf`](frontend/nginx.conf) | Serves Angular, falls back to `index.html` for Angular routes, proxies `/api`, `/swagger`, `/uploads` |
-| [`database/init/`](database/init) | `01-schema.sql` and `02-seed.sql`: run automatically the first time MySQL starts |
-| [`.dockerignore`](.dockerignore) (root, frontend, backend) | Keeps images small |
-| [`.env.example`](.env.example) | Template of every variable. **No secret is committed** |
+| [`docker-compose.yml`](docker-compose.yml) | 3 services : `db`, `backend`, `frontend`. L'API attend MySQL (`healthcheck`). Des volumes nommés conservent la base et les téléversements |
+| [`frontend/Dockerfile`](frontend/Dockerfile) | **Multi-étapes** : Node 22 compile Angular, puis Nginx sert le résultat |
+| [`backend/Dockerfile`](backend/Dockerfile) | Node 22 Alpine, dépendances de production uniquement |
+| [`frontend/nginx.conf`](frontend/nginx.conf) | Sert Angular, renvoie `index.html` pour les routes Angular, relaie `/api`, `/swagger`, `/uploads` |
+| [`database/init/`](database/init) | `01-schema.sql` et `02-seed.sql` : exécutés automatiquement au premier démarrage de MySQL |
+| [`backend/src/services/migrate.js`](backend/src/services/migrate.js) | À chaque démarrage de l'API : crée ou met à jour les tables ajoutées après le schéma initial (`reading_goals`, `reports`, tables des collections) |
+| [`.dockerignore`](.dockerignore) (racine, frontend, backend) | Garde des images légères |
+| [`.env.example`](.env.example) | Modèle de toutes les variables. **Aucun secret n'est versionné** |
 
 ---
 
@@ -310,28 +365,28 @@ npm install
 npx ng test --watch=false
 ```
 
-16 spec files, 72 test cases (Vitest through the Angular CLI):
+20 fichiers de spécifications, 88 cas de test (Vitest via l'Angular CLI) :
 
-- **Services** with `HttpTestingController`: `AuthService`, `BookService`, `LibraryService`, `BoardService`, `CollectionService`, `ConfirmService`, `ThemeService`.
-- **Component**: `BookCardComponent`.
-- **Pure logic**: custom pipes, custom validators (including `optionalHttpUrl`), partial dates, month folders, filters, Spotify link parsing, author facts.
+- **Services** avec `HttpTestingController` : `AuthService`, `BookService`, `LibraryService`, `BoardService`, `CollectionService`, `ChallengeService`, `ReportService`, `AdminService`, `ConfirmService`, `ThemeService`.
+- **Composant** : `BookCardComponent`.
+- **Logique pure** : pipes personnalisés, validateurs personnalisés (dont `optionalHttpUrl`), dates partielles, dossiers par mois, filtres, analyse des liens Spotify, faits sur les auteurs, phrases du défi de lecture (en avance, en retard, objectif atteint…).
 
 ---
 
-## 🛠 Development without Docker
+## 🛠 Développement sans Docker
 
 ```bash
-# 1. Database: a local MySQL 8 with the schema and seed from database/init/
-# 2. API (variables DB_*, JWT_SECRET... in a .env at the repo root)
+# 1. Base de données : un MySQL 8 local avec le schéma et les données de database/init/
+# 2. API (variables DB_*, JWT_SECRET... dans un .env à la racine du dépôt)
 cd backend && npm install && npm run dev
 
-# 3. Frontend (calls to /api are proxied to http://localhost:5000, see proxy.conf.json)
+# 3. Frontend (les appels à /api sont relayés vers http://localhost:5000, voir proxy.conf.json)
 cd frontend && npm install && npm start
 ```
 
 ---
 
-## 🗂 Project organisation and Git workflow
+## 🗂 Organisation du projet et workflow Git
 
 ```
 omri-loujayn-projet-angular/
@@ -341,53 +396,62 @@ omri-loujayn-projet-angular/
 ├── frontend/            Angular + Dockerfile + nginx.conf
 │   └── src/app/
 │       ├── core/        services, guards, interceptors
-│       ├── shared/      reusable components, pipes, validators
-│       ├── layout/      navbar, footer, toasts, confirm dialog
-│       └── pages/       discover, book-detail, board, library, community, settings…
-├── backend/             Express API + Dockerfile
+│       ├── shared/      composants réutilisables, pipes, validateurs
+│       ├── layout/      barre latérale, pied de page, toasts, fenêtre de confirmation
+│       └── pages/       discover, book-detail, board, library, collections, challenge,
+│                        community, settings, admin (signalements, livres)…
+├── backend/             API Express + Dockerfile
 │   └── src/             routes, services, validators, middleware, swagger.js
-├── database/init/       schema + seed (run by MySQL on first start)
-├── docs/                design documents and screenshots
-├── rapport/             report (PDF)
-└── presentation/        slides
+├── database/init/       schéma + données initiales (exécutés par MySQL au premier démarrage)
+├── docs/                documents de conception et captures d'écran
+├── rapport/             rapport (PDF)
+└── presentation/        diaporama
 ```
 
-**Project management**
+**Gestion de projet**
 
-- GitHub Projects Kanban: **[Suivi du projet - Curio de Literatura](https://github.com/users/loujaynomri/projects/1)** (Backlog, À faire, En cours, En revue, Terminé), one Issue per task.
-- One branch per feature (`feature/library`, `feature/book-board`, `feature/community`…), merged through a Pull Request that closes its Issue.
-- Regular commits, with clear messages, throughout the project.
-
----
-
-## 🧭 Roadmap
-
-Planned, not implemented yet:
-
-- Reading challenges with a progress ring (the table exists in the schema, the API and the page do not)
+- Kanban GitHub Projects : **[Suivi du projet - Curio de Literatura](https://github.com/users/loujaynomri/projects/1)** (Backlog, À faire, En cours, En revue, Terminé), une Issue par tâche.
+- Une branche par fonctionnalité (`feature/library`, `feature/book-board`, `feature/community`, `feature/collections`, `feature/challenge`, `feature/moderation`…), fusionnée par une Pull Request qui ferme son Issue.
+- Des commits réguliers, avec des messages clairs, tout au long du projet.
 
 ---
 
-## 🙏 Sources and credits
+## 🧭 Feuille de route
 
-- Book data: [Goodbooks-10k](https://github.com/zygmuntz/goodbooks-10k) and its [extended version](https://github.com/malcolmosh/goodbooks-10k-extended), plus a hand-picked list of trending titles.
-- Covers: [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers).
-- Author photo and bio: [Wikipedia REST API](https://en.wikipedia.org/api/rest_v1/).
-- Music: Spotify oEmbed (no key required).
-- Skeletons generated with [Angular CLI](https://angular.dev/tools/cli).
-- Documentation: [Angular](https://angular.dev), [Express](https://expressjs.com), [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc), [MySQL](https://dev.mysql.com/doc/).
-- Libraries: `express`, `mysql2`, `jsonwebtoken`, `bcryptjs`, `multer`, `cors`, `dotenv`, `swagger-ui-express`, `swagger-jsdoc`, `jpeg-js`.
-- Fonts: Fraunces, Bricolage Grotesque, Caprasimo (via Fontsource).
-- Month-folder images: created by the author. <!-- TODO: add the source of the avatars and textures (made by you? a free pack? give the link) -->
-- **AI assistance:** Claude (Anthropic) was used to help with parts of the code and documentation. All of the code was reviewed, tested and can be explained by the author.
+Idées non réalisées à ce jour :
+
+- Livre du mois, avec nominations et votes de la communauté.
+- Sanctions plus fines pour l'administrateur (avertir ou suspendre un lecteur, en plus de supprimer un contenu).
+- Défis personnalisés avec un titre et des dates libres (aujourd'hui : un objectif par année civile).
 
 ---
 
-## 🩹 Troubleshooting
+## 🙏 Sources et crédits
 
-| Problem | Fix |
+- Données des livres : [Goodbooks-10k](https://github.com/zygmuntz/goodbooks-10k) et sa [version étendue](https://github.com/malcolmosh/goodbooks-10k-extended), plus une liste choisie à la main de titres tendance.
+- Couvertures : [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers).
+- Photo et biographie des auteurs : [Wikipedia REST API](https://en.wikipedia.org/api/rest_v1/).
+- Musique : oEmbed de Spotify (aucune clé requise).
+- Squelettes générés avec l'[Angular CLI](https://angular.dev/tools/cli).
+- Documentation : [Angular](https://angular.dev), [Express](https://expressjs.com), [swagger-jsdoc](https://github.com/Surnet/swagger-jsdoc), [MySQL](https://dev.mysql.com/doc/).
+- Bibliothèques : `express`, `mysql2`, `jsonwebtoken`, `bcryptjs`, `multer`, `cors`, `dotenv`, `swagger-ui-express`, `swagger-jsdoc`, `jpeg-js`.
+- Polices : Fraunces, Bricolage Grotesque, Caprasimo (via Fontsource).
+- Logo : dessiné par l'autrice en SVG (composant `LogoComponent` et `frontend/public/favicon.svg`).
+- Images des dossiers par mois : créées par l'autrice. <!-- TODO : indiquer la source des avatars et des textures (denim et rayures du fond) : faites par vous ? issues d'un pack libre de droits ? donner le lien -->
+- **Assistance par IA :** Claude (Anthropic) a été utilisé pour aider à écrire une partie du code et de la documentation. L'intégralité du code a été relue, testée, et peut être expliquée par l'autrice.
+
+---
+
+## 🩹 Dépannage
+
+Cette section est destinée à toute personne qui lance le projet (par exemple pour l'évaluer) : elle recense les petits soucis courants et leur solution.
+
+| Problème | Solution |
 |---|---|
-| Tables are missing or the data looks wrong | The SQL scripts only run on the **first** start. Reset with `docker compose down -v`, then `docker compose up --build` (**this erases the database and the uploads**) |
-| A port is already in use (4200, 5000, 3307) | Change `FRONTEND_PORT`, `BACKEND_PORT` or `DB_PORT_HOST` in `.env` |
-| The API restarts while MySQL boots | Normal for a few seconds: the API waits for the database healthcheck |
-| `docker compose` is not recognised | Update Docker Desktop (Compose v2 is required) |
+| Des tables manquent ou les données semblent incorrectes | Les scripts SQL ne s'exécutent qu'au **premier** démarrage. Réinitialiser avec `docker compose down -v`, puis `docker compose up --build` (**cela efface la base de données et les téléversements**) |
+| L'API affiche « Start-up tasks failed » dans ses journaux | La base n'était pas encore prête ou est inaccessible. Vérifier `docker compose logs db`, puis relancer `docker compose up` : la mise à jour automatique des tables (`reading_goals`, `reports`) se rejoue à chaque démarrage |
+| Un port est déjà utilisé (4200, 5000, 3307) | Changer `FRONTEND_PORT`, `BACKEND_PORT` ou `DB_PORT_HOST` dans le `.env` |
+| L'API redémarre pendant que MySQL démarre | Normal pendant quelques secondes : l'API attend le *healthcheck* de la base |
+| `docker compose` n'est pas reconnu | Mettre à jour Docker Desktop (Compose v2 est requis) |
+| Le compte admin ne voit ni « Ma bibliothèque » ni « Défi » | C'est voulu : l'admin modère, il n'est pas lecteur. Pour tester ces pages, utiliser le compte `reader@curio.local` |
+| L'ancienne icône ou l'ancien style s'affiche encore après une mise à jour | Le navigateur garde des fichiers en cache : recharger sans cache (Ctrl + F5), ou fermer puis rouvrir l'onglet |

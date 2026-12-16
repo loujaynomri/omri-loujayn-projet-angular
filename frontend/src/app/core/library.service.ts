@@ -33,7 +33,8 @@ export class LibraryService {
 
   // Loads the library once per session (call it from any page that needs it)
   ensureLoaded(): void {
-    if (!this._loaded() && this.auth.isLoggedIn()) this.load().subscribe();
+    // administrators have no library (the API answers 403), so there is nothing to wait for
+    if (!this._loaded() && this.auth.isLoggedIn() && !this.auth.isAdmin()) this.load().subscribe();
   }
 
   load(): Observable<LibraryEntry[]> {

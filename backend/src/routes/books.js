@@ -110,6 +110,28 @@ router.get('/top-authors', asyncHandler(async (req, res) => {
   res.json(await books.topAuthors(limit));
 }));
 
+/**
+ * @openapi
+ * /api/books/random:
+ *   get:
+ *     tags: [Books]
+ *     summary: Random books that are not in my library
+ *     description: Different books at every call, never a book already on one of my shelves (Want to read, Currently reading or Read). Readers only.
+ *     security: [{ bearerAuth: [] }]
+ *     parameters:
+ *       - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 20, default: 9 } }
+ *     responses:
+ *       200:
+ *         description: Book summaries
+ *         content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/BookSummary' } } } }
+ *       401: { $ref: '#/components/responses/Unauthorized' }
+ *       403: { description: Administrators have no library }
+ */
+router.get('/random', requireReader, asyncHandler(async (req, res) => {
+  const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 9, 1), 20);
+  res.json(await books.randomUnshelved(req.user.id, limit));
+}));
+
 router.get('/trending', asyncHandler(async (req, res) => {
   res.json(await books.trendingBooks(intParam(req.query.limit, { name: 'limit', def: 12, min: 1, max: 50 })));
 }));

@@ -3,7 +3,6 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { catchError, of, switchMap, tap } from 'rxjs';
 import { ChallengeService } from '../../core/challenge.service';
 import { ConfirmService } from '../../core/confirm.service';
-import { LibraryService } from '../../core/library.service';
 import { Challenge } from '../../core/models';
 import { ToastService } from '../../core/toast.service';
 import { ChallengeAchievementsComponent } from '../../shared/challenge-achievements.component';
@@ -54,7 +53,7 @@ type State = { status: 'loading' } | { status: 'error' } | { status: 'ok'; data:
               </div>
             </div>
 
-            <app-next-read-picker [entries]="library.tbr()" />
+            <app-next-read-picker />
           }
         }
       }
@@ -85,7 +84,6 @@ export class ChallengePage {
   private readonly confirm = inject(ConfirmService);
   private readonly toasts = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
-  readonly library = inject(LibraryService);
 
   readonly year = signal(new Date().getFullYear());
   readonly state = signal<State>({ status: 'loading' });
@@ -94,7 +92,6 @@ export class ChallengePage {
   readonly years = computed(() => this.data()?.years ?? []);
 
   constructor() {
-    this.library.ensureLoaded();
     // load the challenge of the selected year (a new choice cancels the previous request)
     toObservable(this.year).pipe(
       tap(() => this.state.set({ status: 'loading' })),

@@ -32,6 +32,11 @@ export class BookService {
     return this.http.get<{ id: number; name: string; bookCount: number }[]>(`${this.url}/top-authors`, { params: { limit } });
   }
 
+  // Different random books at each call, never one that is already in the reader's library (the games of the challenge page)
+  random(limit = 9): Observable<BookSummary[]> {
+    return this.http.get<BookSummary[]>(`${this.url}/random`, { params: { limit } });
+  }
+
   trending(limit = 12): Observable<BookSummary[]> {
     return this.http.get<BookSummary[]>(`${this.url}/trending`, { params: { limit } });
   }
