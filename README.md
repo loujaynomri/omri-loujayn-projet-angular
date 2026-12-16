@@ -422,7 +422,6 @@ Idées non réalisées à ce jour :
 
 - Livre du mois, avec nominations et votes de la communauté.
 - Sanctions plus fines pour l'administrateur (avertir ou suspendre un lecteur, en plus de supprimer un contenu).
-- Défis personnalisés avec un titre et des dates libres (aujourd'hui : un objectif par année civile).
 
 ---
 
