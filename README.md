@@ -174,14 +174,14 @@ Pour tout arrêter : `docker compose down` (ajouter `-v` pour effacer aussi la b
 | **API REST** | http://localhost:5000/api |
 | **Swagger UI** | http://localhost:5000/swagger  |
 | **OpenAPI JSON** | http://localhost:5000/swagger.json |
-| MySQL (depuis votre machine) | `localhost:3307` |
+| MySQL (depuis ma machine) | `localhost:3307` |
 
 | Compte | E-mail | Mot de passe | Nom d'utilisateur |
 |---|---|---|---|
 | Admin | `admin@curio.local` | `Admin123!` (ou `ADMIN_PASSWORD` du `.env`) | `admin` |
 | Lecteur (démo) | `reader@curio.local` | `Reader123!` | `demo_reader` |
 
-> Ce sont des identifiants de développement pour la démonstration. Changez-les dans le `.env` pour tout autre usage.
+
 
 **Conseil pour la démonstration :** connectez-vous d'abord en lecteur pour créer un board public et poster un commentaire, puis signalez ce commentaire avec un second compte, et enfin connectez-vous en admin (vous arrivez directement sur le tableau de bord de modération) pour traiter le signalement.
 
@@ -189,7 +189,7 @@ Pour tout arrêter : `docker compose down` (ajouter `-v` pour effacer aussi la b
 
 ## 📸 Captures d'écran
 
-> Remplacer chaque image par une vraie capture (voir `docs/screenshots/`).
+
 
 | Découvrir | Page livre |
 |---|---|
