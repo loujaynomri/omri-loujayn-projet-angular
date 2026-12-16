@@ -91,7 +91,7 @@ export class BookDetailPage {
   readonly onBoardShelf = computed(() => { const e = this.entry(); return !!e && (e.status === 'reading' || e.status === 'read'); });
   readonly boardMode = computed(() => this.onBoardShelf() && this.view() === 'mine');
   // while the library is loading we do not know yet which page to show
-  readonly deciding = computed(() => this.auth.isLoggedIn() && !this.library.loaded());
+  readonly deciding = computed(() => this.auth.isLoggedIn() && !this.auth.isAdmin() && !this.library.loaded());
   private creating = false;
 
   constructor() {

@@ -187,20 +187,7 @@ CREATE TABLE book_comments (
   INDEX idx_book_comments_book (book_id)
 );
 
--- ---------- CHALLENGES ----------
-CREATE TABLE challenges (
-  id           INT AUTO_INCREMENT PRIMARY KEY,
-  user_id      INT NOT NULL,
-  title        VARCHAR(150) NOT NULL,
-  description  VARCHAR(300) NULL,
-  target_count INT NOT NULL CHECK (target_count > 0),
-  start_date   DATE NOT NULL,
-  end_date     DATE NOT NULL,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-  CHECK (end_date >= start_date)
-);
--- Progress = COUNT of user_books with status='read' and finish_date between start_date and end_date.
--- No extra table needed.
+
 
 -- ---------- REPORTS (flag a board that breaks the rules) ----------
 CREATE TABLE reports (
